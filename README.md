@@ -22,7 +22,7 @@ Open them from Esc > Options > AddOns > SellAll, or `/sellall config`.
 
 - **When a vendor opens:** do nothing, Sell Junk (the default), Sell up to a quality, or Sell All.
 - **Include white crafting materials** (off by default): when off, selling up to Common or higher keeps white trade goods and reagents, while white gear and weapons still sell. It applies to auto-marking too. Items marked Junk always sell.
-- **Auto-mark Junk** (off by default, needs Faves): unmarked items at or below a quality you pick are marked Junk when they land in your bags. Each item is only auto-marked once, so if you change it back it stays changed.
+- **Auto-mark Junk** (off by default, needs Faves): unmarked items at or below a quality you pick are marked Junk when they land in your bags. Each item is only auto-marked once, so if you change it back it stays changed. When Faves does its own auto-marking (Junk and Mail, in `/faves settings`), SellAll leaves it to Faves and the panel links there instead.
 - **Faves:** whether new marks apply to all your characters or just this one.
 
 ## Commands

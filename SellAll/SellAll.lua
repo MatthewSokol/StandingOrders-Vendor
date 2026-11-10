@@ -235,8 +235,12 @@ end
 -- Auto-marking Junk (needs Faves). Unmarked items at or below the chosen quality become Junk when
 -- they land in your bags. Each item ID is only auto-marked once, so if you change it back, it stays.
 
+-- Faves can do its own auto-marking (Junk and Mail, set in /faves settings). Then SellAll's is off,
+-- so the two never fight over an item (e.g. SellAll junking a white material Faves marked Mail).
+local function FavesAutoMarks() return KS and KS.AUTO_MARKS end
+
 local function AutoMark()
-  if not (KS and db.autoMark) then return end
+  if not (KS and db.autoMark) or FavesAutoMarks() then return end
   local marked = {}
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
@@ -262,7 +266,7 @@ end
 
 local autoMarkQueued = false
 local function QueueAutoMark()
-  if autoMarkQueued or not (KS and db and db.autoMark) then return end
+  if autoMarkQueued or not (KS and db and db.autoMark) or FavesAutoMarks() then return end
   autoMarkQueued = true
   C_Timer.After(0.5, function()
     autoMarkQueued = false
@@ -477,21 +481,34 @@ local function CreatePanel()
   prev = matsNote
 
   local h2 = Header(panel, "Auto-mark Junk", prev)
-  local mark = Check(panel, "Mark new items as Junk when they're this quality or lower:", h2, 0, -6, function(self)
-    db.autoMark = self:GetChecked() and true or false
-    if db.autoMark then AutoMark() end
-  end)
-  local mPick = CreateQualityPicker(panel, 110, function() return db.autoMarkQuality end, function(q)
-    db.autoMarkQuality = q
-    AutoMark()
-  end)
-  mPick:SetPoint("LEFT", mark.Text, "RIGHT", 8, 0)
-  local markNote = Note(panel, KS
-    and "Only unmarked items, and each item only once: if you change an auto-marked item's level, it stays changed. Items with no vendor price and VendorFlip's held items are left alone."
-    or ("|cffff8040Needs Faves (" .. FAVES_URL .. "): Junk marks are kept by Faves.|r"), mark, 26, -2)
-  panelRefreshers[#panelRefreshers + 1] = function()
-    mark:SetChecked(db.autoMark)
-    mark:SetEnabled(KS ~= nil)
+  local markNote
+  if FavesAutoMarks() then
+    markNote = Note(panel, "Faves marks new items as Junk or Mail for you. Choose what it marks in Faves' settings.", h2, 0, -6)
+    local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    open:SetSize(150, 22)
+    open:SetPoint("TOPLEFT", markNote, "BOTTOMLEFT", 0, -6)
+    open:SetText("Open Faves settings")
+    open:SetScript("OnClick", function()
+      if KS.OpenSettings then KS.OpenSettings() elseif SlashCmdList.FAVES then SlashCmdList.FAVES("settings") end
+    end)
+    markNote = open
+  else
+    local mark = Check(panel, "Mark new items as Junk when they're this quality or lower:", h2, 0, -6, function(self)
+      db.autoMark = self:GetChecked() and true or false
+      if db.autoMark then AutoMark() end
+    end)
+    local mPick = CreateQualityPicker(panel, 110, function() return db.autoMarkQuality end, function(q)
+      db.autoMarkQuality = q
+      AutoMark()
+    end)
+    mPick:SetPoint("LEFT", mark.Text, "RIGHT", 8, 0)
+    markNote = Note(panel, KS
+      and "Only unmarked items, and each item only once: if you change an auto-marked item's level, it stays changed. Items with no vendor price and VendorFlip's held items are left alone."
+      or ("|cffff8040Needs Faves (" .. FAVES_URL .. "): Junk marks are kept by Faves.|r"), mark, 26, -2)
+    panelRefreshers[#panelRefreshers + 1] = function()
+      mark:SetChecked(db.autoMark)
+      mark:SetEnabled(KS ~= nil)
+    end
   end
 
   local h3 = Header(panel, "Faves", markNote)
@@ -586,8 +603,10 @@ local function Status()
   print("  vendor open: " .. tostring(merchantOpen) .. ", when a vendor opens: " .. ModeText())
   print("  up to a quality: " .. QualityText(db.quality) .. ", white crafting materials " ..
     (db.includeWhiteMats and "included" or "kept"))
+  if FavesAutoMarks() then print("  auto-mark Junk: done by Faves (/faves settings)") else
   print("  auto-mark Junk: " .. (db.autoMark and ("on, " .. QualityText(db.autoMarkQuality) .. " and lower") or "off") ..
     (KS and "" or " (needs Faves)"))
+  end
   local VF = _G.VendorFlip
   print("  VendorFlip's held flips (to post / to disenchant): " ..
     ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
