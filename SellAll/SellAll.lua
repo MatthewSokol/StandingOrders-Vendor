@@ -237,12 +237,127 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Guard: disenchant / prospect / mill (cancel the targeting cursor before the click lands)
 
-local function DestructiveSpellTargeting()
-  if not (SpellIsTargeting() and IsCurrentSpell) then return false end
-  for _, spellID in ipairs(DESTRUCTIVE_SPELLS) do
-    if IsCurrentSpell(spellID) then return true, spellID end
+-- IsCurrentSpell alone isn't reliable while a spell waits for its target, so we also remember what
+-- started the targeting cursor: every way to cast (action bar, macro, /cast, spellbook) or use an
+-- item (oils, scrolls) is hooked. When we can't tell, a protected item stays protected.
+
+local castRecord        -- { kind = "spell"|"item"|"craft"|"other", id, name, time }
+local targetStart = -1  -- GetTime() when the current targeting cursor appeared
+local wasTargeting = false
+local destructiveNames  -- localized spell name (lower case) -> spell ID, built on first use
+
+local function SpellNameAndID(spell)
+  if spell == nil then return end
+  if C_Spell and C_Spell.GetSpellInfo then
+    local info = C_Spell.GetSpellInfo(spell)
+    if info then return info.name, info.spellID end
+  elseif GetSpellInfo then
+    local name, _, _, _, _, _, id = GetSpellInfo(spell)
+    return name, id
   end
-  return false
+end
+
+local function IsDestructive(id, name)
+  if id then
+    for _, d in ipairs(DESTRUCTIVE_SPELLS) do
+      if d == id then return true, d end
+    end
+  end
+  if not destructiveNames then
+    destructiveNames = {}
+    for _, d in ipairs(DESTRUCTIVE_SPELLS) do
+      local n = SpellNameAndID(d)
+      if n then destructiveNames[n:lower()] = d end
+    end
+  end
+  local d = name and destructiveNames[name:lower()]
+  return d ~= nil, d
+end
+
+local function Record(kind, spell)
+  local name, id
+  if kind == "spell" then
+    name, id = SpellNameAndID(spell)
+    if not name and type(spell) == "string" then name = spell end
+    if not id and type(spell) == "number" then id = spell end
+  end
+  castRecord = { kind = kind, id = id, name = name, time = GetTime() }
+  Debug("cast/use recorded: %s %s %s", kind, tostring(name), tostring(id))
+end
+
+local function HookCasts()
+  hooksecurefunc("CastSpellByName", function(spell)
+    if type(spell) ~= "string" then return end
+    spell = spell:gsub("^!", "")
+    spell = spell:gsub("%s*%(.-%)%s*$", "") -- drop "(Rank 1)"
+    Record("spell", spell)
+  end)
+  if CastSpellByID then hooksecurefunc("CastSpellByID", function(id) Record("spell", id) end) end
+  if CastSpell then
+    hooksecurefunc("CastSpell", function(index, book)
+      local id
+      if GetSpellBookItemInfo then
+        local ok, _, sid = pcall(GetSpellBookItemInfo, index, book)
+        if ok then id = sid end
+      end
+      Record("spell", id)
+    end)
+  end
+  if C_SpellBook and C_SpellBook.CastSpellBookItem then
+    hooksecurefunc(C_SpellBook, "CastSpellBookItem", function(slot, bank)
+      local info = C_SpellBook.GetSpellBookItemInfo and C_SpellBook.GetSpellBookItemInfo(slot, bank)
+      Record("spell", info and (info.spellID or info.actionID))
+    end)
+  end
+  hooksecurefunc("UseAction", function(slot)
+    local t, id = GetActionInfo(slot)
+    if t == "spell" then
+      Record("spell", id)
+    elseif t == "macro" then
+      -- The macro's own /cast or /use was already recorded inside this call; only add the spell
+      -- when the macro reports one.
+      local sid = GetMacroSpell and GetMacroSpell(id)
+      if sid then Record("spell", sid) end
+    elseif t == "item" then
+      Record("item")
+    end
+  end)
+  hooksecurefunc(C, "UseContainerItem", function() Record("item") end)
+  if UseItemByName then hooksecurefunc("UseItemByName", function() Record("item") end) end
+  if C_Item and C_Item.UseItemByName then hooksecurefunc(C_Item, "UseItemByName", function() Record("item") end) end
+  -- Enchanting from the profession window targets an item too, and is allowed on locked items.
+  if DoCraft then hooksecurefunc("DoCraft", function() Record("craft") end) end
+  if DoTradeSkill then hooksecurefunc("DoTradeSkill", function() Record("craft") end) end
+  if C_TradeSkillUI and C_TradeSkillUI.CraftRecipe then
+    hooksecurefunc(C_TradeSkillUI, "CraftRecipe", function() Record("craft") end)
+  end
+end
+
+local function OnSpellCastChanged()
+  local now = SpellIsTargeting()
+  if now and not wasTargeting then targetStart = GetTime() end
+  wasTargeting = now
+end
+
+-- What the targeting cursor will do to the item you click: "destructive", "safe" or "unknown".
+local function TargetingKind()
+  if IsCurrentSpell then
+    for _, d in ipairs(DESTRUCTIVE_SPELLS) do
+      if IsCurrentSpell(d) then return "destructive", d, "IsCurrentSpell" end
+    end
+  end
+  local r = castRecord
+  -- The record counts only if it came from the cast that put this cursor up (same moment).
+  if r and math.abs(r.time - targetStart) <= 1 then
+    if r.kind == "spell" then
+      local destructive, d = IsDestructive(r.id, r.name)
+      if destructive then return "destructive", d, "recorded cast" end
+      return "safe", r.id, "recorded cast"
+    elseif r.kind == "item" or r.kind == "craft" then
+      return "safe", nil, "recorded " .. r.kind
+    end
+  end
+  return "unknown", nil, "no matching cast"
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -331,10 +446,15 @@ local function PreClick(btn, mouse)
     return
   end
 
-  local destructive, spellID = DestructiveSpellTargeting()
-  if destructive then
-    Debug("click on item %d while targeting spell %d", info.itemID, spellID)
-    local action = spellID == 13262 and "disenchant" or (spellID == 31252 and "prospect" or "mill")
+  if SpellIsTargeting() then
+    local kind, spellID, how = TargetingKind()
+    Debug("targeting click on %s (%s): %s, spell %s, via %s", info.hyperlink, NAMES[SA.GetLevel(info.itemID)],
+      kind, tostring(spellID), how)
+    if kind == "safe" then return end
+    local action = "use that spell on"
+    if spellID == 13262 then action = "disenchant"
+    elseif spellID == 31252 then action = "prospect"
+    elseif spellID == 51005 then action = "mill" end
     if SA.Guard(info.itemID, info.hyperlink, action) then
       SpellStopTargeting()
       btn.sellAllHandled, btn.sellAllCursorEmpty = true, GetCursorInfo() == nil
@@ -357,7 +477,8 @@ local function HookButton(btn)
 end
 
 local function UpdateFrame(frame)
-  if not (frame and frame.EnumerateValidItems and frame:IsShown()) then return end
+  -- Hook even while hidden: the default UI can fill a bag frame just before showing it.
+  if not (frame and frame.EnumerateValidItems) then return end
   for _, btn in frame:EnumerateValidItems() do
     HookButton(btn)
     UpdateButton(btn)
@@ -383,6 +504,9 @@ end
 local function HookBags()
   for _, frame in ipairs(BagFrames()) do
     if frame.UpdateItems then hooksecurefunc(frame, "UpdateItems", UpdateFrame) end
+    frame:HookScript("OnShow", function(self)
+      C_Timer.After(0, function() UpdateFrame(self) end)
+    end)
   end
 end
 
@@ -446,7 +570,8 @@ local function Status()
   Print("Status:")
   print("  vendor open: " .. tostring(merchantOpen) .. ", auto-sell Junk: " .. tostring(db.autoJunk))
   print("  bag buttons hooked: " .. hookedCount .. " (open your bags to hook more)")
-  print("  disenchant guard: " .. (IsCurrentSpell and "on" or "OFF (IsCurrentSpell missing)"))
+  print("  disenchant guard: on (IsCurrentSpell " .. (IsCurrentSpell and "available" or "missing") ..
+    ", last cast: " .. (castRecord and (castRecord.kind .. " " .. tostring(castRecord.name or castRecord.id)) or "none") .. ")")
   print("  destroy guard: " .. (StaticPopup_Show and "on" or "OFF"))
   print("  tooltip line: " .. ((TooltipDataProcessor and "on") or "OFF"))
   print("  trade/mail/vendor buyback guards: on")
@@ -499,6 +624,7 @@ f:RegisterEvent("MERCHANT_UPDATE")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("TRADE_PLAYER_ITEM_CHANGED")
 f:RegisterEvent("MAIL_SEND_INFO_UPDATE")
+f:RegisterEvent("CURRENT_SPELL_CAST_CHANGED")
 
 f:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
@@ -508,6 +634,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     if db.autoJunk == nil then db.autoJunk = true end
   elseif event == "PLAYER_LOGIN" then
     HookBags()
+    HookCasts()
     HookTooltip()
     HookDestroy()
     CreateMerchantButton()
@@ -519,6 +646,8 @@ f:SetScript("OnEvent", function(_, event, arg1)
     merchantOpen = false
   elseif event == "MERCHANT_UPDATE" then
     QueueRescue()
+  elseif event == "CURRENT_SPELL_CAST_CHANGED" then
+    OnSpellCastChanged()
   elseif event == "BAG_UPDATE_DELAYED" then
     RefreshBags()
     if merchantOpen then QueueRescue() end
