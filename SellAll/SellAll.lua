@@ -100,13 +100,32 @@ local function HeldByVendorFlip(id)
   return ok and held == true
 end
 
+-- Crafting materials: Trade Goods (cloth, herbs, ore, leather...) and Reagents, or anything the client
+-- flags as a crafting reagent.
+local TRADEGOODS = (Enum and Enum.ItemClass and Enum.ItemClass.Tradegoods) or 7
+local REAGENT = (Enum and Enum.ItemClass and Enum.ItemClass.Reagent) or 5
+local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+
+local function IsCraftingMat(id)
+  local classID = GetItemInfoInstant and select(6, GetItemInfoInstant(id))
+  if classID == TRADEGOODS or classID == REAGENT then return true end
+  return select(17, GetItemInfo(id)) == true
+end
+
+-- White (Common) crafting materials are kept out of "up to a quality" selling and auto-marking
+-- unless the setting to include them is on. Gear, weapons and everything else white still count.
+local function KeepWhiteMat(id, quality)
+  return quality == 1 and not db.includeWhiteMats and IsCraftingMat(id)
+end
+
 -- Filters get (level, itemID, quality).
 local function SellAllFilter(level, id) return level == JUNK or (level == NORMAL and not HeldByVendorFlip(id)) end
 local function JunkFilter(level) return level == JUNK end
 local function UpToFilter(maxQuality)
   return function(level, id, quality)
     if level == JUNK then return true end
-    return level == NORMAL and quality ~= nil and quality <= maxQuality and not HeldByVendorFlip(id)
+    return level == NORMAL and quality ~= nil and quality <= maxQuality and not KeepWhiteMat(id, quality)
+      and not HeldByVendorFlip(id)
   end
 end
 
@@ -226,6 +245,7 @@ local function AutoMark()
       if id and not info.hasNoValue and info.quality and info.quality <= db.autoMarkQuality
           and not db.autoMarked[id] and KS.GetLevel(id) == NORMAL
           and not (KS.GetItemScope and KS.GetItemScope(id)) -- marked Normal on purpose
+          and not KeepWhiteMat(id, info.quality)
           and not HeldByVendorFlip(id) then
         db.autoMarked[id] = true
         KS.SetLevel(id, JUNK, info.hyperlink, { quiet = true })
@@ -364,6 +384,9 @@ local function CreateMerchantButtons()
   Tip(upTo, function(tip)
     tip:AddLine("Sell up to " .. QualityText(db.quality))
     tip:AddLine("Sells every bag item of this quality or lower, plus Junk. Click the arrow (or right-click) to pick the quality.", 1, 1, 1, true)
+    if db.quality >= 1 and not db.includeWhiteMats then
+      tip:AddLine("Keeps white crafting materials (cloth, herbs, ore...). Change that in /sellall config.", 1, 1, 1, true)
+    end
     ProtectionLine(tip)
   end)
   pick:Refresh()
@@ -444,6 +467,14 @@ local function CreatePanel()
   panelRefreshers[#panelRefreshers + 1] = function()
     for mode, cb in pairs(radios) do cb:SetChecked(db.autopilot == mode) end
   end
+
+  local h1b = Header(panel, "Selling up to a quality", prev)
+  local mats = Check(panel, "Include white crafting materials (cloth, herbs, ore, leather...)", h1b, 0, -6, function(self)
+    db.includeWhiteMats = self:GetChecked() and true or false
+  end)
+  local matsNote = Note(panel, "Off: \"up to Common\" or higher sells white gear and weapons but keeps white crafting materials. Also applies to auto-marking Junk. Items marked Junk always sell.", mats, 26, -2)
+  panelRefreshers[#panelRefreshers + 1] = function() mats:SetChecked(db.includeWhiteMats) end
+  prev = matsNote
 
   local h2 = Header(panel, "Auto-mark Junk", prev)
   local mark = Check(panel, "Mark new items as Junk when they're this quality or lower:", h2, 0, -6, function(self)
@@ -553,6 +584,8 @@ end
 local function Status()
   Print("Status:")
   print("  vendor open: " .. tostring(merchantOpen) .. ", when a vendor opens: " .. ModeText())
+  print("  up to a quality: " .. QualityText(db.quality) .. ", white crafting materials " ..
+    (db.includeWhiteMats and "included" or "kept"))
   print("  auto-mark Junk: " .. (db.autoMark and ("on, " .. QualityText(db.autoMarkQuality) .. " and lower") or "off") ..
     (KS and "" or " (needs Faves)"))
   local VF = _G.VendorFlip
@@ -640,6 +673,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     if db.quality == nil then db.quality = 1 end
     if db.autoMark == nil then db.autoMark = false end
     if db.autoMarkQuality == nil then db.autoMarkQuality = 0 end
+    if db.includeWhiteMats == nil then db.includeWhiteMats = false end
     db.autoMarked = db.autoMarked or {}
   elseif event == "PLAYER_LOGIN" then
     MigrateLevels()

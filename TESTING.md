@@ -19,6 +19,10 @@ Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
 - [ ] Three buttons under the vendor window: Sell All, Up to <quality> with an arrow, Junk; they don't overlap the Merchant/Buyback tabs
 - [ ] The arrow (and right-clicking Up to) opens a quality menu, Poor to Epic, each name in its color
 - [ ] Up to Common sells grays and whites plus Junk, and keeps greens and better
+- [ ] Up to Common keeps white crafting materials (Linen Cloth, Peacebloom, Copper Ore) but sells white gear and weapons
+- [ ] With "Include white crafting materials" ticked, Up to Common sells them too
+- [ ] A white crafting material marked Junk in Faves still sells
+- [ ] Faves Mail items are never sold by Sell All, Up to or Junk, and never auto-marked Junk
 - [ ] The picked quality is remembered after /reload
 - [ ] `/sellall upto uncommon` sells up to green and updates the button
 
