@@ -4,8 +4,9 @@
 
 First release.
 
-- **Sell All** button under every vendor window, and `/sellall`. It sells every bag item with a vendor price, with no confirmation.
-- **Works with Faves** for item protection. Sell All skips Confirm and Locked items, and Junk items sell automatically when a vendor opens (`/sellall auto` turns that off).
+- **Three vendor buttons:** Sell All, Up to *quality* (with a quality picker, Poor to Epic), and Junk. No confirmation.
+- **Settings panel** (`/sellall config`): what to do when a vendor opens (nothing, Sell Junk, Sell up to a quality, or Sell All; Sell Junk by default), and auto-marking new low-quality items as Junk (off by default).
+- **Works with Faves** for item protection: every button skips Confirm, Locked and Always on me items, and Junk means Faves Junk. Choose whether new marks apply to all characters or just one.
 - **Runs without Faves** too: it warns at login that nothing is protected, and Junk means gray items.
-- **VendorFlip:** Sell All skips items VendorFlip is holding.
+- **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
 - Item levels set in earlier SellAll test builds move to Faves automatically.

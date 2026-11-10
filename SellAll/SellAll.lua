@@ -1,6 +1,6 @@
--- SellAll: one-click "sell everything" for vendors. Item protection lives in Faves (an optional
--- dependency): with it, Sell All skips Confirm/Locked items and Junk items sell when a vendor opens.
--- Without it SellAll still works, warns at login, and falls back to gray items as Junk.
+-- SellAll: one-click selling at vendors, three ways: Sell All, Sell up to a quality, and Sell Junk.
+-- Item protection lives in Faves (an optional dependency): with it, every mode skips Confirm/Locked
+-- items and Junk means Faves Junk. Without it SellAll still works, warns at login, and Junk means gray.
 
 local ADDON = ...
 local SA = {}
@@ -18,24 +18,12 @@ local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local NUM_BAGS = NUM_BAG_SLOTS or 4
 local FAVES_URL = "curseforge.com/wow/addons/faves"
 
+-- Qualities the "up to" picker offers: Poor (gray) to Epic.
+local MAX_QUALITY = 4
+local AUTOPILOT_MODES = { "off", "junk", "quality", "all" }
+
 local db
 local merchantOpen = false
-
--- An item's level: Faves' when it's installed. Without Faves, levels kept by SellAll test builds
--- (SellAllDB.items, left in place so Faves can import them later) still count, and gray items are Junk.
-local function Level(id)
-  if KS then return KS.GetLevel(id) end
-  local kept = id and db and db.items and db.items[id]
-  if kept then return kept end
-  local quality = id and select(3, GetItemInfo(id))
-  return quality == 0 and JUNK or NORMAL
-end
-
--- Older addons (VendorFlip) ask SellAll about locks; they're Faves' answers when it's installed.
-SA.GetLevel = Level
-SA.IsLocked = function(id) return Level(id) >= CONFIRM end
-SA.Guard = KS and KS.Guard or function() return false end
-SA.SetLevel = KS and KS.SetLevel or function() end
 
 ---------------------------------------------------------------------------------------------------
 -- Output
@@ -60,11 +48,51 @@ local function Money(copper)
   return GetMoneyString and GetMoneyString(copper) or (copper .. "c")
 end
 
+local QUALITY_FALLBACK = { [0] = "Poor", "Common", "Uncommon", "Rare", "Epic" }
+
+local function QualityName(q)
+  return _G["ITEM_QUALITY" .. q .. "_DESC"] or QUALITY_FALLBACK[q] or tostring(q)
+end
+
+-- The quality's name in its own color.
+local function QualityText(q)
+  local hex
+  if C_Item and C_Item.GetItemQualityColor then
+    local ok, _, _, _, h = pcall(C_Item.GetItemQualityColor, q)
+    if ok then hex = h end
+  end
+  if not hex and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q] then hex = ITEM_QUALITY_COLORS[q].hex end
+  if type(hex) == "string" then
+    if hex:sub(1, 2) == "|c" then return hex .. QualityName(q) .. "|r" end
+    return "|c" .. hex .. QualityName(q) .. "|r"
+  end
+  return QualityName(q)
+end
+
+---------------------------------------------------------------------------------------------------
+-- Levels (Faves when it's installed)
+
+-- Without Faves, levels kept by SellAll test builds (SellAllDB.items, left in place so Faves can
+-- import them later) still count, and gray items are Junk.
+local function Level(id, quality)
+  if KS then return KS.GetLevel(id) end
+  local kept = id and db and db.items and db.items[id]
+  if kept then return kept end
+  if quality == nil and id then quality = select(3, GetItemInfo(id)) end
+  return quality == 0 and JUNK or NORMAL
+end
+
+-- Older addons (VendorFlip) ask SellAll about locks; they're Faves' answers when it's installed.
+SA.GetLevel = function(id) return Level(id) end
+SA.IsLocked = function(id) return Level(id) >= CONFIRM end
+SA.Guard = KS and KS.Guard or function() return false end
+SA.SetLevel = KS and KS.SetLevel or function() end
+
 ---------------------------------------------------------------------------------------------------
 -- Selling
 
--- Items VendorFlip bought to post on the AH or to disenchant (its flip ledger). Sell All leaves them
--- alone; Junk is your own call, so the Junk run still sells them.
+-- Items VendorFlip bought to post on the AH or to disenchant (its flip ledger). Sell All and Sell up
+-- to a quality leave them alone; Junk is your own call, so Junk runs still sell them.
 local function HeldByVendorFlip(id)
   local VF = _G.VendorFlip
   if not (VF and VF.IsHeld and id) then return false end
@@ -72,11 +100,22 @@ local function HeldByVendorFlip(id)
   return ok and held == true
 end
 
+-- Filters get (level, itemID, quality).
 local function SellAllFilter(level, id) return level == JUNK or (level == NORMAL and not HeldByVendorFlip(id)) end
 local function JunkFilter(level) return level == JUNK end
+local function UpToFilter(maxQuality)
+  return function(level, id, quality)
+    if level == JUNK then return true end
+    return level == NORMAL and quality ~= nil and quality <= maxQuality and not HeldByVendorFlip(id)
+  end
+end
 
 -- For VendorFlip's autopilot: this version skips its held flips and calls back when done.
 SA.SkipsHeldFlips = true
+
+local function Allowed(filter, info)
+  return filter(Level(info.itemID, info.quality), info.itemID, info.quality)
+end
 
 -- Sellable slots that pass the filter. `pending` counts matching slots still locked by an earlier sale.
 local function Collect(filter)
@@ -84,7 +123,7 @@ local function Collect(filter)
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
       local info = C.GetContainerItemInfo(bag, slot)
-      if info and info.itemID and not info.hasNoValue and filter(Level(info.itemID), info.itemID) then
+      if info and info.itemID and not info.hasNoValue and Allowed(filter, info) then
         if info.isLocked then
           pending = pending + 1
         else
@@ -106,7 +145,7 @@ local function StartSelling(filter, label, quiet, onDone)
   end
   local queue = Collect(filter)
   if #queue == 0 then
-    if not quiet then Print("Nothing to sell.") end
+    if not quiet then Print("%s: nothing to sell.", label) end
     if onDone then onDone(0, 0, 0) end
     return
   end
@@ -134,7 +173,7 @@ local function StartSelling(filter, label, quiet, onDone)
       if not item then break end
       local info = C.GetContainerItemInfo(item.bag, item.slot)
       -- Bags can change mid-run: only sell a slot that still holds the same, still-allowed item.
-      if info and info.itemID == item.id and not info.isLocked and filter(Level(info.itemID), info.itemID) then
+      if info and info.itemID == item.id and not info.isLocked and Allowed(filter, info) then
         C.UseContainerItem(item.bag, item.slot)
       end
     end
@@ -158,31 +197,312 @@ local function StartSelling(filter, label, quiet, onDone)
   Step()
 end
 
-function SA:SellAll(onDone) StartSelling(SellAllFilter, "Sell All", nil, onDone) end
+function SA:SellAll(onDone, quiet) StartSelling(SellAllFilter, "Sell All", quiet, onDone) end
 function SA:SellJunk(quiet) StartSelling(JunkFilter, "Junk", quiet) end
+function SA:SellUpTo(quality, quiet, onDone)
+  quality = quality or db.quality
+  StartSelling(UpToFilter(quality), "Up to " .. QualityText(quality), quiet, onDone)
+end
+
+-- What the autopilot does when a vendor opens (Settings > AddOns > SellAll).
+local function RunAutopilot()
+  local mode = db.autopilot
+  if mode == "junk" then SA:SellJunk(true)
+  elseif mode == "quality" then SA:SellUpTo(db.quality, true)
+  elseif mode == "all" then SA:SellAll(nil, true) end
+end
 
 ---------------------------------------------------------------------------------------------------
--- The vendor button
+-- Auto-marking Junk (needs Faves). Unmarked items at or below the chosen quality become Junk when
+-- they land in your bags. Each item ID is only auto-marked once, so if you change it back, it stays.
 
-local function CreateMerchantButton()
-  if not MerchantFrame or SellAllMerchantButton then return end
-  local b = CreateFrame("Button", "SellAllMerchantButton", MerchantFrame, "UIPanelButtonTemplate")
-  b:SetSize(90, 22)
-  b:SetText("Sell All")
-  b:SetPoint("TOPRIGHT", MerchantFrame, "BOTTOMRIGHT", 0, -2)
-  b:SetScript("OnClick", function() SA:SellAll() end)
-  b:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:AddLine("Sell All")
-    GameTooltip:AddLine("Sells every bag item with a vendor price, no confirmation.", 1, 1, 1, true)
-    if KS then
-      GameTooltip:AddLine("Skips items Faves has as Confirm or Locked, and what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
-    else
-      GameTooltip:AddLine("Faves isn't installed, so no items are protected. Get Faves to mark items to keep.", 1, 0.5, 0.25, true)
+local function AutoMark()
+  if not (KS and db.autoMark) then return end
+  local marked = {}
+  for bag = 0, NUM_BAGS do
+    for slot = 1, C.GetContainerNumSlots(bag) do
+      local info = C.GetContainerItemInfo(bag, slot)
+      local id = info and info.itemID
+      if id and not info.hasNoValue and info.quality and info.quality <= db.autoMarkQuality
+          and not db.autoMarked[id] and KS.GetLevel(id) == NORMAL
+          and not (KS.GetItemScope and KS.GetItemScope(id)) -- marked Normal on purpose
+          and not HeldByVendorFlip(id) then
+        db.autoMarked[id] = true
+        KS.SetLevel(id, JUNK, info.hyperlink, { quiet = true })
+        marked[#marked + 1] = info.hyperlink
+      end
     end
+  end
+  if #marked > 0 then
+    local shown = table.concat(marked, ", ", 1, math.min(#marked, 5))
+    if #marked > 5 then shown = shown .. (" and %d more"):format(#marked - 5) end
+    Print("Marked as Junk: %s.", shown)
+  end
+end
+
+local autoMarkQueued = false
+local function QueueAutoMark()
+  if autoMarkQueued or not (KS and db and db.autoMark) then return end
+  autoMarkQueued = true
+  C_Timer.After(0.5, function()
+    autoMarkQueued = false
+    AutoMark()
+  end)
+end
+
+---------------------------------------------------------------------------------------------------
+-- Quality picker: a button showing the chosen quality in its color; click it for a menu.
+
+local pickers = {}
+
+local function RefreshPickers()
+  for _, p in ipairs(pickers) do p:Refresh() end
+end
+
+-- get() returns the current quality, set(q) stores a new one.
+local function CreateQualityPicker(parent, width, get, set, tooltip)
+  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  b:SetSize(width, 22)
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  local arrow = b:CreateTexture(nil, "OVERLAY")
+  arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+  arrow:SetRotation(-math.pi / 2)
+  arrow:SetSize(10, 10)
+  if width < 30 then arrow:SetPoint("CENTER") else arrow:SetPoint("RIGHT", -6, 0) end
+  function b:Refresh()
+    self:SetText(QualityText(get()) .. "   ")
+  end
+  b:SetScript("OnClick", function(self, mouse)
+    if MenuUtil and MenuUtil.CreateContextMenu then
+      MenuUtil.CreateContextMenu(self, function(_, root)
+        for q = 0, MAX_QUALITY do
+          root:CreateRadio(QualityText(q), function() return get() == q end, function()
+            set(q)
+            RefreshPickers()
+          end)
+        end
+      end)
+    else
+      -- No menu API on this client: left-click steps up, right-click steps down.
+      local q = get() + (mouse == "RightButton" and -1 or 1)
+      if q > MAX_QUALITY then q = 0 elseif q < 0 then q = MAX_QUALITY end
+      set(q)
+      RefreshPickers()
+    end
+  end)
+  if tooltip then
+    b:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      tooltip(GameTooltip)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", GameTooltip_Hide)
+  end
+  b:Refresh()
+  pickers[#pickers + 1] = b
+  return b
+end
+
+---------------------------------------------------------------------------------------------------
+-- The vendor buttons: [Sell All] [Up to <quality> v] [Junk], right-aligned under the vendor window.
+
+local function ProtectionLine(tip)
+  if KS then
+    tip:AddLine("Skips items Faves has as Confirm, Locked or Always on me.", 1, 1, 1, true)
+  else
+    tip:AddLine("Faves isn't installed, so no items are protected. Get Faves to mark items to keep.", 1, 0.5, 0.25, true)
+  end
+end
+
+local function Tip(button, build)
+  button:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    build(GameTooltip)
+    GameTooltip:AddLine("Settings: /sellall config", 0.6, 0.6, 0.6)
     GameTooltip:Show()
   end)
-  b:SetScript("OnLeave", GameTooltip_Hide)
+  button:SetScript("OnLeave", GameTooltip_Hide)
+end
+
+local function SmallButton(name, parent, text, width)
+  local b = CreateFrame("Button", name, parent, "UIPanelButtonTemplate")
+  b:SetSize(width, 22)
+  b:SetText(text)
+  return b
+end
+
+local function CreateMerchantButtons()
+  if not MerchantFrame or SellAllMerchantButton then return end
+
+  local junk = SmallButton("SellAllJunkButton", MerchantFrame, "Junk", 46)
+  junk:SetPoint("TOPRIGHT", MerchantFrame, "BOTTOMRIGHT", 0, -2)
+  junk:SetScript("OnClick", function() SA:SellJunk() end)
+  Tip(junk, function(tip)
+    tip:AddLine("Sell Junk")
+    tip:AddLine(KS and "Sells only items marked Junk in Faves." or "Sells only gray items.", 1, 1, 1, true)
+  end)
+
+  -- "Up to <quality>" sells; its arrow (or a right-click) picks the quality.
+  local upTo = SmallButton("SellAllUpToButton", MerchantFrame, "", 62)
+  local pick = CreateQualityPicker(MerchantFrame, 22, function() return db.quality end,
+    function(q) db.quality = q end, function(tip)
+      tip:AddLine("Sell up to which quality?")
+    end)
+  pick:SetPoint("RIGHT", junk, "LEFT", -2, 0)
+  pick:SetText("")
+  pick.Refresh = function(self)
+    self:SetText("")
+    upTo:SetText(QualityText(db.quality))
+    upTo:SetWidth(math.max(62, upTo:GetFontString():GetStringWidth() + 18))
+  end
+  upTo:SetPoint("RIGHT", pick, "LEFT", 0, 0)
+  upTo:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  upTo:SetScript("OnClick", function(_, mouse)
+    if mouse == "RightButton" then return pick:Click("LeftButton") end
+    SA:SellUpTo(db.quality)
+  end)
+  Tip(upTo, function(tip)
+    tip:AddLine("Sell up to " .. QualityText(db.quality))
+    tip:AddLine("Sells every bag item of this quality or lower, plus Junk. Click the arrow (or right-click) to pick the quality.", 1, 1, 1, true)
+    ProtectionLine(tip)
+  end)
+  pick:Refresh()
+
+  local all = SmallButton("SellAllMerchantButton", MerchantFrame, "Sell All", 64)
+  all:SetPoint("RIGHT", upTo, "LEFT", -2, 0)
+  all:SetScript("OnClick", function() SA:SellAll() end)
+  Tip(all, function(tip)
+    tip:AddLine("Sell All")
+    tip:AddLine("Sells every bag item with a vendor price, no confirmation.", 1, 1, 1, true)
+    ProtectionLine(tip)
+    tip:AddLine("Also skips what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
+  end)
+end
+
+---------------------------------------------------------------------------------------------------
+-- Settings panel (Esc > Options > AddOns > SellAll, or /sellall config)
+
+local category
+local panelRefreshers = {}
+
+local function RefreshPanel()
+  for _, fn in ipairs(panelRefreshers) do fn() end
+end
+
+local function Check(panel, text, anchor, x, y, onClick)
+  local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+  cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", x or 0, y or -2)
+  cb.Text:SetText(text)
+  cb:SetScript("OnClick", onClick)
+  return cb
+end
+
+local function Note(panel, text, anchor, x, y)
+  local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  fs:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", x or 0, y or -4)
+  fs:SetWidth(560)
+  fs:SetJustifyH("LEFT")
+  fs:SetText(text)
+  return fs
+end
+
+local function Header(panel, text, anchor, y)
+  local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  if anchor then fs:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, y or -18) else fs:SetPoint("TOPLEFT", 16, -16) end
+  fs:SetText(text)
+  return fs
+end
+
+local AUTOPILOT_TEXT = {
+  off = "Do nothing",
+  junk = "Sell Junk",
+  quality = "Sell up to a quality (the one picked here and on the vendor button):",
+  all = "Sell All (everything with a vendor price that isn't protected)",
+}
+
+local function CreatePanel()
+  local panel = CreateFrame("Frame")
+  panel.name = "SellAll"
+
+  local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+  title:SetPoint("TOPLEFT", 16, -16)
+  title:SetText("SellAll")
+
+  local h1 = Header(panel, "When a vendor opens", title, -16)
+  local prev = h1
+  local radios = {}
+  for _, mode in ipairs(AUTOPILOT_MODES) do
+    local cb = Check(panel, AUTOPILOT_TEXT[mode], prev, 0, prev == h1 and -6 or -2, function()
+      db.autopilot = mode
+      RefreshPanel()
+    end)
+    radios[mode] = cb
+    prev = cb
+  end
+  local qPick = CreateQualityPicker(panel, 110, function() return db.quality end, function(q) db.quality = q end)
+  qPick:SetPoint("LEFT", radios.quality.Text, "RIGHT", 8, 0)
+  panelRefreshers[#panelRefreshers + 1] = function()
+    for mode, cb in pairs(radios) do cb:SetChecked(db.autopilot == mode) end
+  end
+
+  local h2 = Header(panel, "Auto-mark Junk", prev)
+  local mark = Check(panel, "Mark new items as Junk when they're this quality or lower:", h2, 0, -6, function(self)
+    db.autoMark = self:GetChecked() and true or false
+    if db.autoMark then AutoMark() end
+  end)
+  local mPick = CreateQualityPicker(panel, 110, function() return db.autoMarkQuality end, function(q)
+    db.autoMarkQuality = q
+    AutoMark()
+  end)
+  mPick:SetPoint("LEFT", mark.Text, "RIGHT", 8, 0)
+  local markNote = Note(panel, KS
+    and "Only unmarked items, and each item only once: if you change an auto-marked item's level, it stays changed. Items with no vendor price and VendorFlip's held items are left alone."
+    or ("|cffff8040Needs Faves (" .. FAVES_URL .. "): Junk marks are kept by Faves.|r"), mark, 26, -2)
+  panelRefreshers[#panelRefreshers + 1] = function()
+    mark:SetChecked(db.autoMark)
+    mark:SetEnabled(KS ~= nil)
+  end
+
+  local h3 = Header(panel, "Faves", markNote)
+  local last
+  if KS and KS.GetScope then
+    local acct = Check(panel, "New marks apply to all my characters", h3, 0, -6, function()
+      KS.SetScope("account")
+      RefreshPanel()
+    end)
+    local char = Check(panel, "New marks apply to this character only", acct, 0, -2, function()
+      KS.SetScope("char")
+      RefreshPanel()
+    end)
+    last = Note(panel, "Alt+Click an item in your bags to change its level. Alt+Shift+Left-click moves an item's mark between all characters and this character only.", char, 26, -2)
+    panelRefreshers[#panelRefreshers + 1] = function()
+      acct:SetChecked(KS.GetScope() ~= "char")
+      char:SetChecked(KS.GetScope() == "char")
+    end
+  else
+    last = Note(panel, "|cffff8040Faves isn't installed, so no items are protected.|r Get Faves (" .. FAVES_URL ..
+      ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
+  end
+
+  panel:SetScript("OnShow", RefreshPanel)
+
+  if Settings and Settings.RegisterCanvasLayoutCategory then
+    category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+    Settings.RegisterAddOnCategory(category)
+  elseif InterfaceOptions_AddCategory then
+    InterfaceOptions_AddCategory(panel)
+    category = panel
+  end
+end
+
+function SA:OpenSettings()
+  if not category then return end
+  if Settings and Settings.OpenToCategory and category.GetID then
+    Settings.OpenToCategory(category:GetID())
+  elseif InterfaceOptionsFrame_OpenToCategory then
+    InterfaceOptionsFrame_OpenToCategory(category)
+    InterfaceOptionsFrame_OpenToCategory(category)
+  end
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -196,7 +516,7 @@ local function MigrateLevels()
   if n > 0 then Print("Moved %d item levels to Faves, which now handles item protection.", n) end
 end
 
--- Without Faves, say so at every login: Sell All then sells everything with a vendor price.
+-- Without Faves, say so at every login: nothing is protected.
 local function WarnNoFaves()
   if KS then return end
   Print("|cffff8040Faves isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
@@ -206,11 +526,21 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Slash commands
 
+local MODE_NAMES = { off = "do nothing", junk = "sell Junk", quality = "sell up to a quality", all = "Sell All" }
+
+local function ModeText()
+  local text = MODE_NAMES[db.autopilot]
+  if db.autopilot == "quality" then text = text .. " (" .. QualityText(db.quality) .. ")" end
+  return text
+end
+
 local function Help()
   Print("Commands:")
-  print("  /sellall - sell everything except Confirm/Locked items and VendorFlip's held flips (vendor must be open)")
+  print("  /sellall - sell everything except protected items and VendorFlip's held flips (vendor must be open)")
+  print("  /sellall upto [poor|common|uncommon|rare|epic] - sell that quality and lower (default: the one picked)")
   print("  /sellall junk - sell only Junk items")
-  print("  /sellall auto - toggle selling Junk when a vendor opens (now " .. (db.autoJunk and "on" or "off") .. ")")
+  print("  /sellall auto off|junk|quality|all - what to do when a vendor opens (now: " .. ModeText() .. ")")
+  print("  /sellall config - open the settings")
   print("  /sellall status - show settings")
   print("  /sellall debug - toggle debug messages")
   if KS then
@@ -222,11 +552,28 @@ end
 
 local function Status()
   Print("Status:")
-  print("  vendor open: " .. tostring(merchantOpen) .. ", auto-sell Junk: " .. tostring(db.autoJunk))
+  print("  vendor open: " .. tostring(merchantOpen) .. ", when a vendor opens: " .. ModeText())
+  print("  auto-mark Junk: " .. (db.autoMark and ("on, " .. QualityText(db.autoMarkQuality) .. " and lower") or "off") ..
+    (KS and "" or " (needs Faves)"))
   local VF = _G.VendorFlip
   print("  VendorFlip's held flips (to post / to disenchant): " ..
     ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
   print("  item protection: " .. (KS and "Faves (/faves status)" or ("|cffff8040none, Faves isn't installed|r (" .. FAVES_URL .. ")")))
+end
+
+local function ParseQuality(word)
+  word = word and word:lower()
+  if not word or word == "" then return nil end
+  local n = tonumber(word)
+  if n and n >= 0 and n <= MAX_QUALITY then return n end
+  for q = 0, MAX_QUALITY do
+    if QUALITY_FALLBACK[q]:lower() == word or QualityName(q):lower() == word then return q end
+  end
+  if word == "gray" or word == "grey" then return 0 end
+  if word == "white" then return 1 end
+  if word == "green" then return 2 end
+  if word == "blue" then return 3 end
+  if word == "purple" then return 4 end
 end
 
 SLASH_SELLALL1 = "/sellall"
@@ -237,9 +584,25 @@ SlashCmdList.SELLALL = function(msg)
     SA:SellAll()
   elseif cmd == "junk" and rest == "" then
     SA:SellJunk()
+  elseif cmd == "upto" then
+    local q = ParseQuality(rest)
+    if rest ~= "" and not q then return Err("Pick poor, common, uncommon, rare or epic.") end
+    if q then
+      db.quality = q
+      RefreshPickers()
+    end
+    SA:SellUpTo(db.quality)
   elseif cmd == "auto" then
-    db.autoJunk = not db.autoJunk
-    Print("Auto-sell Junk when a vendor opens: %s.", db.autoJunk and "on" or "off")
+    local mode = rest:lower()
+    if MODE_NAMES[mode] then
+      db.autopilot = mode
+      RefreshPanel()
+    elseif rest ~= "" then
+      return Err("Use /sellall auto off, junk, quality or all.")
+    end
+    Print("When a vendor opens: %s.", ModeText())
+  elseif cmd == "config" or cmd == "settings" or cmd == "options" then
+    SA:OpenSettings()
   elseif cmd == "status" then
     Status()
   elseif cmd == "debug" then
@@ -265,20 +628,31 @@ f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("MERCHANT_SHOW")
 f:RegisterEvent("MERCHANT_CLOSED")
+f:RegisterEvent("BAG_UPDATE_DELAYED")
 
 f:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
     SellAllDB = SellAllDB or {}
     db = SellAllDB
-    if db.autoJunk == nil then db.autoJunk = true end
+    -- Settings. Defaults: sell Junk at vendors, no auto-marking. (autoJunk was the old on/off switch.)
+    if db.autopilot == nil then db.autopilot = (db.autoJunk == false) and "off" or "junk" end
+    db.autoJunk = nil
+    if db.quality == nil then db.quality = 1 end
+    if db.autoMark == nil then db.autoMark = false end
+    if db.autoMarkQuality == nil then db.autoMarkQuality = 0 end
+    db.autoMarked = db.autoMarked or {}
   elseif event == "PLAYER_LOGIN" then
     MigrateLevels()
-    CreateMerchantButton()
+    CreateMerchantButtons()
+    CreatePanel()
     C_Timer.After(5, WarnNoFaves)
+    QueueAutoMark()
   elseif event == "MERCHANT_SHOW" then
     merchantOpen = true
-    if db.autoJunk then C_Timer.After(0.3, function() SA:SellJunk(true) end) end
+    C_Timer.After(0.3, RunAutopilot)
   elseif event == "MERCHANT_CLOSED" then
     merchantOpen = false
+  elseif event == "BAG_UPDATE_DELAYED" then
+    QueueAutoMark()
   end
 end)
