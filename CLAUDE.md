@@ -15,3 +15,4 @@ WoW **Forever** addon (interface 16001, modern `C_Container` and bag frame APIs)
 - Every action that would lose an item must go through `SA.Guard(itemID, link, action)`. Add new guards (auction house, a future confirm window) there instead of writing separate checks.
 - Levels: Junk 1, Normal 2 (stored as nil), Confirm 3, Locked 4. Confirm acts as Locked until a confirm window is built.
 - Don't replace Blizzard functions (`UseContainerItem`, `C_AuctionHouse.*`) to block actions: that taints them. Block before the action (PreClick, cancelling targeting) or undo it afterwards (buyback, removing trade/mail items).
+- Releases: `TESTING.md` is the pre-release checklist (open it as a GitHub issue to tick items off). `package.ps1` builds `dist/SellAll-<version>.zip` from the `.toc` version; upload it to CurseForge with the `CHANGELOG.md` entry.

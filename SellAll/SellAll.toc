@@ -1,8 +1,12 @@
 ## Interface: 16001
 ## Title: SellAll
 ## Notes: One-click Sell All at vendors, with Junk / Confirm / Locked item levels that vendor, disenchant, destroy, trade and mail all honor.
+## Author: MatthewSokol
 ## Version: 1.0.0
 ## SavedVariables: SellAllDB
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
+## Category: Inventory
+## X-Website: https://github.com/MatthewSokol/SellAll
+## X-License: MIT
 
 SellAll.lua
