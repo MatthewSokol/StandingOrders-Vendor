@@ -1,8 +1,9 @@
 ## Interface: 16001
 ## Title: SellAll
-## Notes: One-click Sell All at vendors, with Junk / Confirm / Locked item levels that vendor, disenchant, destroy, trade and mail all honor.
+## Notes: One-click Sell All at vendors. Skips items Keepsake protects, and sells Keepsake Junk items when a vendor opens.
 ## Author: MatthewSokol
 ## Version: 1.0.0
+## Dependencies: Keepsake
 ## SavedVariables: SellAllDB
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
 ## Category: Inventory

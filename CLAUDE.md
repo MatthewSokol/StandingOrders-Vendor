@@ -1,6 +1,6 @@
 # SellAll
 
-WoW **Forever** addon (interface 16001, modern `C_Container` and bag frame APIs). The addon lives in `SellAll/`; `README.md` documents its features.
+WoW **Forever** addon (interface 16001, modern `C_Container` and bag frame APIs). The addon lives in `SellAll/`; `README.md` documents its features. Item protection (levels, guards, Alt+Click, the intro) lives in the separate Keepsake addon (`C:\Users\Matt\code\Keepsake`), a required dependency.
 
 ## Workflow after every edit (always, without being asked)
 
@@ -12,7 +12,7 @@ WoW **Forever** addon (interface 16001, modern `C_Container` and bag frame APIs)
 
 ## Notes
 
-- Every action that would lose an item must go through `SA.Guard(itemID, link, action)`. Add new guards (auction house, a future confirm window) there instead of writing separate checks.
-- Levels: Junk 1, Normal 2 (stored as nil), Confirm 3, Locked 4. Confirm acts as Locked until a confirm window is built.
-- Don't replace Blizzard functions (`UseContainerItem`, `C_AuctionHouse.*`) to block actions: that taints them. Block before the action (PreClick, cancelling targeting) or undo it afterwards (buyback, removing trade/mail items).
+- Use Keepsake for anything about item levels or locks (`Keepsake.GetLevel`, `IsLocked`, `Guard`). `SellAll.IsLocked`/`Guard`/`GetLevel` are kept only as aliases for VendorFlip.
+- Don't replace Blizzard functions (`UseContainerItem`) to change selling: that taints them.
+- Install Keepsake too when testing (`install.ps1` in its repo): SellAll won't load without it.
 - Releases: `TESTING.md` is the pre-release checklist (open it as a GitHub issue to tick items off). `package.ps1` builds `dist/SellAll-<version>.zip` from the `.toc` version; upload it to CurseForge with the `CHANGELOG.md` entry.
