@@ -100,8 +100,20 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Selling
 
-local function SellAllFilter(level) return level <= NORMAL end
+-- Items VendorFlip bought to post on the AH or to disenchant (its flip ledger). Sell All leaves them
+-- alone; Junk is your own call, so the Junk run still sells them.
+local function HeldByVendorFlip(id)
+  local VF = _G.VendorFlip
+  if not (VF and VF.IsHeld and id) then return false end
+  local ok, held = pcall(VF.IsHeld, id)
+  return ok and held == true
+end
+
+local function SellAllFilter(level, id) return level == JUNK or (level == NORMAL and not HeldByVendorFlip(id)) end
 local function JunkFilter(level) return level == JUNK end
+
+-- For VendorFlip's autopilot: this version skips its held flips and calls back when done.
+SA.SkipsHeldFlips = true
 
 -- Sellable slots that pass the filter. `pending` counts matching slots still locked by an earlier sale.
 local function Collect(filter)
@@ -109,7 +121,7 @@ local function Collect(filter)
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
       local info = C.GetContainerItemInfo(bag, slot)
-      if info and info.itemID and not info.hasNoValue and filter(SA.GetLevel(info.itemID)) then
+      if info and info.itemID and not info.hasNoValue and filter(SA.GetLevel(info.itemID), info.itemID) then
         if info.isLocked then
           pending = pending + 1
         else
@@ -123,7 +135,8 @@ end
 
 local run = 0
 
-local function StartSelling(filter, label, quiet)
+-- onDone(soldStacks, moneyGained, stacksLeft): called when the run ends (not if a newer run replaced it).
+local function StartSelling(filter, label, quiet, onDone)
   if not merchantOpen then
     if not quiet then Err("Talk to a vendor first.") end
     return
@@ -131,6 +144,7 @@ local function StartSelling(filter, label, quiet)
   local queue = Collect(filter)
   if #queue == 0 then
     if not quiet then Print("Nothing to sell.") end
+    if onDone then onDone(0, 0, 0) end
     return
   end
 
@@ -143,9 +157,10 @@ local function StartSelling(filter, label, quiet)
   local function Finish()
     if id ~= run then return end
     local left = #(Collect(filter))
-    Print("%s: sold %d of %d stacks for %s.", label, math.max(0, startCount - left), startCount,
-      Money(GetMoney() - startMoney))
+    local sold, gained = math.max(0, startCount - left), GetMoney() - startMoney
+    Print("%s: sold %d of %d stacks for %s.", label, sold, startCount, Money(gained))
     if left > 0 and merchantOpen then Print("%d left (the vendor was busy). Click again to sell the rest.", left) end
+    if onDone then onDone(sold, gained, left) end
   end
 
   function Step()
@@ -156,7 +171,7 @@ local function StartSelling(filter, label, quiet)
       if not item then break end
       local info = C.GetContainerItemInfo(item.bag, item.slot)
       -- Bags can change mid-run: only sell a slot that still holds the same, still-allowed item.
-      if info and info.itemID == item.id and not info.isLocked and filter(SA.GetLevel(info.itemID)) then
+      if info and info.itemID == item.id and not info.isLocked and filter(SA.GetLevel(info.itemID), info.itemID) then
         C.UseContainerItem(item.bag, item.slot)
       end
     end
@@ -180,7 +195,7 @@ local function StartSelling(filter, label, quiet)
   Step()
 end
 
-function SA:SellAll() StartSelling(SellAllFilter, "Sell All") end
+function SA:SellAll(onDone) StartSelling(SellAllFilter, "Sell All", nil, onDone) end
 function SA:SellJunk(quiet) StartSelling(JunkFilter, "Junk", quiet) end
 
 ---------------------------------------------------------------------------------------------------
@@ -393,7 +408,7 @@ local function CreateMerchantButton()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine("Sell All")
     GameTooltip:AddLine("Sells every bag item with a vendor price, no confirmation.", 1, 1, 1, true)
-    GameTooltip:AddLine("Skips Confirm and Locked items.", 1, 1, 1, true)
+    GameTooltip:AddLine("Skips Confirm and Locked items, and what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", GameTooltip_Hide)
@@ -417,7 +432,7 @@ end
 
 local function Help()
   Print("Commands:")
-  print("  /sellall - sell everything except Confirm/Locked items (vendor must be open)")
+  print("  /sellall - sell everything except Confirm/Locked items and VendorFlip's held flips (vendor must be open)")
   print("  /sellall junk - sell only Junk items")
   print("  /sellall junk|normal|confirm|lock <item link or ID> - set an item's level")
   print("  /sellall list - show marked items")
@@ -435,6 +450,9 @@ local function Status()
   print("  destroy guard: " .. (StaticPopup_Show and "on" or "OFF"))
   print("  tooltip line: " .. ((TooltipDataProcessor and "on") or "OFF"))
   print("  trade/mail/vendor buyback guards: on")
+  local VF = _G.VendorFlip
+  print("  VendorFlip's held flips (to post / to disenchant): " ..
+    ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
   if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("ArkInventory") then
     print("  |cffffd100ArkInventory is loaded: Alt+Click, bag icons and the disenchant guard only work in the default bags.|r")
   end

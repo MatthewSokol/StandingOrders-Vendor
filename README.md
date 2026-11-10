@@ -5,6 +5,7 @@ A World of Warcraft **Forever** addon (interface 16001). It sells everything in 
 ## Selling
 
 - **Sell All** button under every vendor window, or `/sellall`. It sells every bag item that has a vendor price, except Confirm and Locked items.
+- **VendorFlip:** Sell All also skips what VendorFlip is holding: items it bought to post on the AH or to disenchant, and the materials it's posting. Junk items still sell, because marking something Junk is your own call. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
 - **Junk** items sell automatically when you open a vendor. Turn this off with `/sellall auto`.
 - `/sellall junk` sells only Junk items.
 
