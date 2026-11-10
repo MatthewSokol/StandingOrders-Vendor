@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: SellAll
+## Notes: One-click Sell All at vendors, with Junk / Confirm / Locked item levels that vendor, disenchant, destroy, trade and mail all honor.
+## Version: 1.0.0
+## SavedVariables: SellAllDB
+## IconTexture: Interface\Icons\INV_Misc_Coin_01
+
+SellAll.lua
