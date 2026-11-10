@@ -2,7 +2,7 @@
 
 A World of Warcraft **Forever** addon (interface 16001). It sells everything in your bags with one click, with no confirmation.
 
-Requires **[Faves](https://github.com/MatthewSokol/Faves)**, which handles item protection: mark an item Locked in Faves and Sell All never sells it (and neither does anything else).
+Works best with **[Faves](https://github.com/MatthewSokol/Faves)**, which handles item protection: mark an item Locked in Faves and Sell All never sells it (and neither does anything else). SellAll runs without Faves, but then nothing is protected: it warns you at login, and Junk means gray items.
 
 ## Selling
 

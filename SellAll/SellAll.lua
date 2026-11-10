@@ -1,29 +1,41 @@
--- SellAll: one-click "sell everything" for vendors. Item protection lives in Faves (a required
--- dependency): Sell All skips Confirm/Locked items, and Junk items sell when a vendor opens.
+-- SellAll: one-click "sell everything" for vendors. Item protection lives in Faves (an optional
+-- dependency): with it, Sell All skips Confirm/Locked items and Junk items sell when a vendor opens.
+-- Without it SellAll still works, warns at login, and falls back to gray items as Junk.
 
 local ADDON = ...
 local SA = {}
 _G.SellAll = SA
 
-local KS = _G.Faves
-local L = KS.LEVELS
-local JUNK, NORMAL = L.JUNK, L.NORMAL
-
--- Older addons (VendorFlip) ask SellAll about locks; they're Faves' answers now.
-SA.LEVELS = L
-SA.GetLevel = KS.GetLevel
-SA.IsLocked = KS.IsLocked
-SA.Guard = KS.Guard
-SA.SetLevel = KS.SetLevel
+local KS = _G.Faves -- loaded first when installed (## OptionalDeps: Faves)
+local JUNK, NORMAL, CONFIRM, LOCK = 1, 2, 3, 4
+SA.LEVELS = KS and KS.LEVELS or { JUNK = JUNK, NORMAL = NORMAL, CONFIRM = CONFIRM, LOCK = LOCK }
 
 -- Selling pace, matching what this client's vendors accept without dropping sales.
 local BATCH, DELAY, SETTLE, MAX_PASSES, MAX_SETTLES = 4, 0.1, 0.5, 3, 6
 
 local C = C_Container
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local NUM_BAGS = NUM_BAG_SLOTS or 4
+local FAVES_URL = "curseforge.com/wow/addons/faves"
 
 local db
 local merchantOpen = false
+
+-- An item's level: Faves' when it's installed. Without Faves, levels kept by SellAll test builds
+-- (SellAllDB.items, left in place so Faves can import them later) still count, and gray items are Junk.
+local function Level(id)
+  if KS then return KS.GetLevel(id) end
+  local kept = id and db and db.items and db.items[id]
+  if kept then return kept end
+  local quality = id and select(3, GetItemInfo(id))
+  return quality == 0 and JUNK or NORMAL
+end
+
+-- Older addons (VendorFlip) ask SellAll about locks; they're Faves' answers when it's installed.
+SA.GetLevel = Level
+SA.IsLocked = function(id) return Level(id) >= CONFIRM end
+SA.Guard = KS and KS.Guard or function() return false end
+SA.SetLevel = KS and KS.SetLevel or function() end
 
 ---------------------------------------------------------------------------------------------------
 -- Output
@@ -72,7 +84,7 @@ local function Collect(filter)
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
       local info = C.GetContainerItemInfo(bag, slot)
-      if info and info.itemID and not info.hasNoValue and filter(KS.GetLevel(info.itemID), info.itemID) then
+      if info and info.itemID and not info.hasNoValue and filter(Level(info.itemID), info.itemID) then
         if info.isLocked then
           pending = pending + 1
         else
@@ -122,7 +134,7 @@ local function StartSelling(filter, label, quiet, onDone)
       if not item then break end
       local info = C.GetContainerItemInfo(item.bag, item.slot)
       -- Bags can change mid-run: only sell a slot that still holds the same, still-allowed item.
-      if info and info.itemID == item.id and not info.isLocked and filter(KS.GetLevel(info.itemID), info.itemID) then
+      if info and info.itemID == item.id and not info.isLocked and filter(Level(info.itemID), info.itemID) then
         C.UseContainerItem(item.bag, item.slot)
       end
     end
@@ -163,7 +175,11 @@ local function CreateMerchantButton()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine("Sell All")
     GameTooltip:AddLine("Sells every bag item with a vendor price, no confirmation.", 1, 1, 1, true)
-    GameTooltip:AddLine("Skips items Faves has as Confirm or Locked, and what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
+    if KS then
+      GameTooltip:AddLine("Skips items Faves has as Confirm or Locked, and what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
+    else
+      GameTooltip:AddLine("Faves isn't installed, so no items are protected. Get Faves to mark items to keep.", 1, 0.5, 0.25, true)
+    end
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", GameTooltip_Hide)
@@ -173,11 +189,18 @@ end
 -- Moving levels from SellAll test builds (SellAllDB.items) into Faves, once.
 
 local function MigrateLevels()
-  if type(db.items) ~= "table" then return end
+  if not KS or type(db.items) ~= "table" then return end
   local n = KS.ImportLevels(db.items)
   db.items = nil
   db.log, db.introSeen = nil, nil -- now kept by Faves
   if n > 0 then Print("Moved %d item levels to Faves, which now handles item protection.", n) end
+end
+
+-- Without Faves, say so at every login: Sell All then sells everything with a vendor price.
+local function WarnNoFaves()
+  if KS then return end
+  Print("|cffff8040Faves isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
+    "Get Faves (%s) to mark items Junk, Confirm or Locked.", FAVES_URL)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -190,7 +213,11 @@ local function Help()
   print("  /sellall auto - toggle selling Junk when a vendor opens (now " .. (db.autoJunk and "on" or "off") .. ")")
   print("  /sellall status - show settings")
   print("  /sellall debug - toggle debug messages")
-  print("  Item levels (Junk, Confirm, Locked) are set with Faves: Alt+Click items in your bags, or /faves help.")
+  if KS then
+    print("  Item levels (Junk, Confirm, Locked) are set with Faves: Alt+Click items in your bags, or /faves help.")
+  else
+    print("  Without Faves, Junk means gray items. Install Faves (" .. FAVES_URL .. ") to mark items Junk, Confirm or Locked.")
+  end
 end
 
 local function Status()
@@ -199,7 +226,7 @@ local function Status()
   local VF = _G.VendorFlip
   print("  VendorFlip's held flips (to post / to disenchant): " ..
     ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
-  print("  item protection: Faves (/faves status)")
+  print("  item protection: " .. (KS and "Faves (/faves status)" or ("|cffff8040none, Faves isn't installed|r (" .. FAVES_URL .. ")")))
 end
 
 SLASH_SELLALL1 = "/sellall"
@@ -222,7 +249,11 @@ SlashCmdList.SELLALL = function(msg)
     Help()
   else
     -- Commands that moved to Faves (levels, list, intro, log): pass them on.
-    SlashCmdList.FAVES(msg)
+    if SlashCmdList.FAVES then
+      SlashCmdList.FAVES(msg)
+    else
+      Print("Item levels need Faves (%s). /sellall help lists SellAll's own commands.", FAVES_URL)
+    end
   end
 end
 
@@ -243,6 +274,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
   elseif event == "PLAYER_LOGIN" then
     MigrateLevels()
     CreateMerchantButton()
+    C_Timer.After(5, WarnNoFaves)
   elseif event == "MERCHANT_SHOW" then
     merchantOpen = true
     if db.autoJunk then C_Timer.After(0.3, function() SA:SellJunk(true) end) end

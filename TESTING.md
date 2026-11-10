@@ -7,7 +7,9 @@ Item protection (Disenchant, destroy, trade, mail, buyback, Alt+Click) is tested
 Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
 
 ## 1. Install
-- [ ] With Faves disabled, SellAll doesn't load (the AddOns list says it's missing a dependency) and there are no Lua errors
+- [ ] With Faves disabled, SellAll still loads with no Lua errors, and warns in chat at login that nothing is protected
+- [ ] Without Faves: the Sell All button tooltip says nothing is protected, `/sellall status` shows "none", Junk auto-sell sells only gray items, and `/sellall lock <item>` suggests getting Faves
+- [ ] Without Faves: items marked in an older SellAll build are still skipped by Sell All
 - [ ] With both enabled, `/reload` a few times: no errors at login or at a vendor
 - [ ] Delete `WTF\Account\<account>\SavedVariables\SellAll.lua`, log in: no Lua errors, auto-sell Junk is on
 - [ ] Items marked in an older SellAll build show the same levels in Faves, and the "Moved N item levels" message shows once only
@@ -27,10 +29,10 @@ Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
 - [ ] After a selling session, opening the bank, the auction house and talents shows no "AddOn has been blocked" messages
 
 ## 3. Release
-- [ ] Faves is released on CurseForge first (or at the same time)
+- [ ] Faves is released on CurseForge first (or at the same time), so the warning's link works
 - [ ] `powershell -File ./package.ps1` builds `dist\SellAll-<version>.zip`
 - [ ] The zip unpacks to a single `SellAll\` folder, and that install loads in game
 - [ ] CurseForge project created; its ID added to the `.toc` as `## X-Curse-Project-ID:`
-- [ ] Faves added as a **Required Dependency** on the SellAll CurseForge project, so the app installs it too
+- [ ] Faves added as an **Optional Dependency** on the SellAll CurseForge project
 - [ ] Release tagged on `main` (for example `v1.0.0`) and pushed
 - [ ] Zip uploaded to CurseForge with the `CHANGELOG.md` entry as the release notes
