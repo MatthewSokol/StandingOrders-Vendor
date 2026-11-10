@@ -18,6 +18,7 @@ First release.
   - Destroy: the delete popup closes.
   - Trade and mail: the item is removed from the window.
 - **VendorFlip:** Sell All skips items VendorFlip is holding.
+- **One-time intro** listing what protection covers and what it doesn't yet (`/sellall intro` reopens it).
 
 **Known limits:**
 - Auction house posting isn't guarded yet.

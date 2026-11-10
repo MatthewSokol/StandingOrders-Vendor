@@ -687,6 +687,7 @@ local function Help()
   print("  /sellall list - show marked items")
   print("  /sellall auto - toggle selling Junk when a vendor opens (now " .. (db.autoJunk and "on" or "off") .. ")")
   print("  /sellall status - check which guards are active")
+  print("  /sellall intro - what Confirm and Locked protect (and what they don't yet)")
   print("  /sellall log [n] - show the last n guard log lines (default 25)")
   print("  /sellall debug - toggle debug messages")
   print("  In bags: Alt+Left-click raises protection, Alt+Right-click lowers it.")
@@ -707,6 +708,72 @@ local function Status()
   if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("ArkInventory") then
     print("  |cffffd100ArkInventory is loaded: Alt+Click, bag icons and the disenchant guard only work in the default bags.|r")
   end
+end
+
+---------------------------------------------------------------------------------------------------
+-- One-time intro: what Confirm/Locked protect, and what they don't yet. Shown until "Got it" is
+-- clicked; bump INTRO_VERSION when the list changes so everyone sees the new one once.
+
+local INTRO_VERSION = 1
+local INTRO_TEXT = table.concat({
+  "|cffffd100Confirm|r (star icon) and |cffff4040Locked|r (key icon) items are protected. Alt+Left-click an item in your bags to protect it more, Alt+Right-click to protect it less. For now Confirm works the same as Locked.",
+  "",
+  "|cff33ff99Protected against|r",
+  "- Sell All and Junk auto-sell: the item is skipped",
+  "- Selling it any other way: it's bought straight back while the vendor is open",
+  "- Disenchant, Prospecting, Milling: the click is blocked",
+  "- Destroying: the delete popup closes",
+  "- Trade and mail: the item is taken back out",
+  "",
+  "|cff33ff99Still allowed|r",
+  "- Enchants, oils and scrolls",
+  "",
+  "|cffff8040Not protected yet|r",
+  "- Auction house posting",
+  "- Using or eating the item, or handing it to an NPC",
+  "- Closing the vendor right after a sale, before it can be bought back",
+  "- ArkInventory bags: no Alt+Click, icons or Disenchant block",
+}, "\n")
+
+local intro
+
+function SA:ShowIntro()
+  if not intro then
+    intro = CreateFrame("Frame", "SellAllIntro", UIParent, "BasicFrameTemplateWithInset")
+    intro:SetPoint("CENTER")
+    intro:SetFrameStrata("DIALOG")
+    intro:SetClampedToScreen(true)
+    intro:EnableMouse(true)
+    intro:SetMovable(true)
+    intro:RegisterForDrag("LeftButton")
+    intro:SetScript("OnDragStart", intro.StartMoving)
+    intro:SetScript("OnDragStop", intro.StopMovingOrSizing)
+
+    local title = intro:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    title:SetPoint("TOP", 0, -5)
+    title:SetText("SellAll: what Confirm and Locked protect")
+
+    local body = intro:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    body:SetPoint("TOPLEFT", 18, -38)
+    body:SetWidth(444)
+    body:SetJustifyH("LEFT")
+    body:SetSpacing(2)
+    body:SetText(INTRO_TEXT)
+
+    local ok = CreateFrame("Button", nil, intro, "UIPanelButtonTemplate")
+    ok:SetSize(110, 24)
+    ok:SetPoint("BOTTOM", 0, 14)
+    ok:SetText("Got it")
+    ok:SetScript("OnClick", function()
+      db.introSeen = INTRO_VERSION
+      intro:Hide()
+      Print("You can reopen this with /sellall intro.")
+    end)
+
+    intro:SetSize(480, body:GetStringHeight() + 38 + 54)
+    tinsert(UISpecialFrames, "SellAllIntro") -- Esc closes it (it shows again next login until "Got it")
+  end
+  intro:Show()
 end
 
 local LEVEL_CMDS = { junk = JUNK, normal = NORMAL, confirm = CONFIRM, lock = LOCK, locked = LOCK }
@@ -730,6 +797,8 @@ SlashCmdList.SELLALL = function(msg)
     Print("Auto-sell Junk when a vendor opens: %s.", db.autoJunk and "on" or "off")
   elseif cmd == "status" then
     Status()
+  elseif cmd == "intro" or cmd == "protect" then
+    SA:ShowIntro()
   elseif cmd == "log" then
     local log = db.log or {}
     local n = tonumber(rest) or 25
@@ -770,6 +839,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     HookTooltip()
     HookDestroy()
     CreateMerchantButton()
+    if db.introSeen ~= INTRO_VERSION then C_Timer.After(4, function() SA:ShowIntro() end) end
   elseif event == "MERCHANT_SHOW" then
     merchantOpen = true
     if db.autoJunk then C_Timer.After(0.3, function() SA:SellJunk(true) end) end

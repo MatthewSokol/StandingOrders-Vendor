@@ -5,6 +5,9 @@ Run through this before each CurseForge release. To check items off, open a GitH
 Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
 
 ## 1. Fresh install
+- [ ] The intro window appears a few seconds after the first login; "Got it" closes it and it doesn't come back
+- [ ] Esc closes the intro without acknowledging it, so it shows again next login
+- [ ] `/sellall intro` reopens it
 - [ ] Delete `WTF\Account\<account>\SavedVariables\SellAll.lua`, log in: no Lua errors
 - [ ] `/sellall list` says nothing is marked
 - [ ] `/sellall status` shows every guard on
@@ -12,6 +15,8 @@ Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
 - [ ] `/reload` a few times: no errors at login or when the bags first open
 
 ## 2. Disenchant guard
+- [ ] With Disenchant targeting up, Confirm/Locked bag slots turn red; hovering one shows the tooltip plus a "blocked" line
+- [ ] `/sellall log` shows "targeting started: destructive" and "blocker caught click" lines
 - [ ] Disenchant from an action bar button, then click a Locked item: targeting cancels, error shown, item kept
 - [ ] Same with a `/cast Disenchant` macro
 - [ ] Same with Disenchant cast from the spellbook

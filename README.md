@@ -29,7 +29,7 @@ Every action that would lose an item goes through one check, `SellAll.Guard(item
 | Action | How it's blocked |
 |---|---|
 | Vendor | Sell All skips it. Anything else that sells it (right-click, dragging it to the vendor, other addons' auto-sell) is **bought straight back**. |
-| Disenchant / Prospect / Mill | The spell's targeting cursor is cancelled before your click reaches the item |
+| Disenchant / Prospect / Mill | While the spell's targeting cursor is up, protected bag slots are covered in red and the click is blocked |
 | Destroy | The delete confirmation is closed and the item goes back to your bag |
 | Trade | The item is taken back out of the trade window |
 | Mail | The attachment is removed |
@@ -40,4 +40,4 @@ Other addons can call `SellAll.IsLocked(itemID)` to respect locks too.
 
 ## Commands
 
-`/sellall help`, `/sellall status` (which guards are active), `/sellall debug`.
+`/sellall help`, `/sellall intro` (what protection covers, also shown once on first login), `/sellall status` (which guards are active), `/sellall log` (recent guard decisions), `/sellall debug`.
