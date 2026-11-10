@@ -48,6 +48,18 @@ local function Debug(msg, ...)
   if db and db.debug then Print("|cff888888[debug]|r " .. msg, ...) end
 end
 
+-- Always-on log of guard decisions, kept in SavedVariables (SellAllDB.log) so a miss can be
+-- diagnosed after /reload. Also echoed to chat with /sellall debug.
+local function Log(msg, ...)
+  if select("#", ...) > 0 then msg = msg:format(...) end
+  if db then
+    db.log = db.log or {}
+    table.insert(db.log, date("%m-%d %H:%M:%S ") .. msg)
+    while #db.log > 200 do table.remove(db.log, 1) end
+  end
+  Debug(msg)
+end
+
 local function Err(msg)
   UIErrorsFrame:AddMessage(msg, 1, 0.2, 0.2)
   Print("|cffff4040%s|r", msg)
@@ -282,7 +294,7 @@ local function Record(kind, spell)
     if not id and type(spell) == "number" then id = spell end
   end
   castRecord = { kind = kind, id = id, name = name, time = GetTime() }
-  Debug("cast/use recorded: %s %s %s", kind, tostring(name), tostring(id))
+  Log("cast/use recorded: %s %s %s", kind, tostring(name), tostring(id))
 end
 
 local function HookCasts()
@@ -448,7 +460,7 @@ local function PreClick(btn, mouse)
 
   if SpellIsTargeting() then
     local kind, spellID, how = TargetingKind()
-    Debug("targeting click on %s (%s): %s, spell %s, via %s", info.hyperlink, NAMES[SA.GetLevel(info.itemID)],
+    Log("targeting click on %s (%s): %s, spell %s, via %s", info.hyperlink, NAMES[SA.GetLevel(info.itemID)],
       kind, tostring(spellID), how)
     if kind == "safe" then return end
     local action = "use that spell on"
@@ -511,6 +523,119 @@ local function HookBags()
 end
 
 ---------------------------------------------------------------------------------------------------
+-- Disenchant guard, part 2: while a destructive (or unidentified) targeting cursor is up, cover each
+-- Confirm/Locked bag slot with a blocker that takes the click, so the click never reaches the item.
+-- This doesn't depend on the bag button's own click handlers, which PreClick alone did.
+
+local blockers = {}      -- item button -> blocker
+local anyBlocker = false
+local blockSpell         -- spell ID of the current cursor, when known
+
+local function BlockAction()
+  if blockSpell == 31252 then return "prospect" end
+  if blockSpell == 51005 then return "mill" end
+  if blockSpell == 13262 then return "disenchant" end
+  return "use that spell on"
+end
+
+local function GetBlocker(btn)
+  local b = blockers[btn]
+  if b then return b end
+  b = CreateFrame("Button", nil, btn)
+  b:SetAllPoints(btn)
+  b:SetFrameLevel(btn:GetFrameLevel() + 10)
+  b:RegisterForClicks("AnyDown")
+  local tex = b:CreateTexture(nil, "OVERLAY")
+  tex:SetAllPoints()
+  tex:SetColorTexture(1, 0, 0, 0.35)
+  b:SetScript("OnClick", function()
+    local bag, slot = ButtonSlot(btn)
+    local info = bag and slot and C.GetContainerItemInfo(bag, slot)
+    SpellStopTargeting()
+    Log("blocker caught click on %s", info and info.hyperlink or "?")
+    if info then SA.Guard(info.itemID, info.hyperlink, BlockAction()) end
+  end)
+  b:SetScript("OnEnter", function(self)
+    local bag, slot = ButtonSlot(btn)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    if bag and slot then GameTooltip:SetBagItem(bag, slot) end
+    GameTooltip:AddLine("Protected by SellAll: this click is blocked.", 1, 0.3, 0.3)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", GameTooltip_Hide)
+  b:Hide()
+  blockers[btn] = b
+  return b
+end
+
+local watchTargeting = false
+
+local function UpdateBlockers()
+  local targeting = SpellIsTargeting()
+  if targeting and not watchTargeting then
+    -- Also caught here in case CURRENT_SPELL_CAST_CHANGED didn't fire for this cursor.
+    if GetTime() - targetStart > 1 then targetStart = GetTime() end
+    local kind, spellID, how = TargetingKind()
+    Log("targeting started: %s, spell %s, via %s (bag buttons hooked: %d)", kind, tostring(spellID), how, hookedCount)
+  end
+  watchTargeting = targeting
+
+  local on, spellID = false, nil
+  if targeting then
+    local kind
+    kind, spellID = TargetingKind()
+    on = kind ~= "safe"
+  end
+  if not on and not anyBlocker then return end
+  blockSpell = spellID
+
+  anyBlocker = false
+  for btn in pairs(hooked) do
+    local want = false
+    if on and btn:IsVisible() then
+      local bag, slot = ButtonSlot(btn)
+      local info = bag and slot and C.GetContainerItemInfo(bag, slot)
+      want = (info and info.itemID and SA.IsLocked(info.itemID)) and true or false
+    end
+    if want then
+      GetBlocker(btn):Show()
+      anyBlocker = true
+    elseif blockers[btn] then
+      blockers[btn]:Hide()
+    end
+  end
+end
+
+local watcher = CreateFrame("Frame")
+local sinceUpdate = 0
+watcher:SetScript("OnUpdate", function(_, elapsed)
+  sinceUpdate = sinceUpdate + elapsed
+  if sinceUpdate < 0.05 then return end
+  sinceUpdate = 0
+  UpdateBlockers()
+end)
+
+-- Last line of defence for diagnosis: a destructive cast was sent at a protected item anyway.
+local function OnSpellcastSent(target, spellID)
+  if not IsDestructive(spellID) then return end
+  Log("destructive cast sent: spell %s on '%s'", tostring(spellID), tostring(target))
+  if not target or target == "" then return end
+  for bag = 0, NUM_BAGS do
+    for slot = 1, C.GetContainerNumSlots(bag) do
+      local info = C.GetContainerItemInfo(bag, slot)
+      if info and info.itemID and SA.IsLocked(info.itemID) and GetItemInfo(info.itemID) == target then
+        Log("MISSED: %s is %s but the cast went through. targeting kind %s, blockers %s, record %s",
+          info.hyperlink, NAMES[SA.GetLevel(info.itemID)], (TargetingKind()), tostring(anyBlocker),
+          castRecord and (castRecord.kind .. " " .. tostring(castRecord.name or castRecord.id)) or "none")
+        Err(("SellAll couldn't stop this cast on %s. Details are in /sellall log.")
+          :format(info.hyperlink))
+        return
+      end
+    end
+  end
+end
+
+---------------------------------------------------------------------------------------------------
 -- Tooltip line and the vendor button
 
 local function HookTooltip()
@@ -562,6 +687,7 @@ local function Help()
   print("  /sellall list - show marked items")
   print("  /sellall auto - toggle selling Junk when a vendor opens (now " .. (db.autoJunk and "on" or "off") .. ")")
   print("  /sellall status - check which guards are active")
+  print("  /sellall log [n] - show the last n guard log lines (default 25)")
   print("  /sellall debug - toggle debug messages")
   print("  In bags: Alt+Left-click raises protection, Alt+Right-click lowers it.")
 end
@@ -604,6 +730,11 @@ SlashCmdList.SELLALL = function(msg)
     Print("Auto-sell Junk when a vendor opens: %s.", db.autoJunk and "on" or "off")
   elseif cmd == "status" then
     Status()
+  elseif cmd == "log" then
+    local log = db.log or {}
+    local n = tonumber(rest) or 25
+    Print("Last %d guard log lines (of %d):", math.min(n, #log), #log)
+    for i = math.max(1, #log - n + 1), #log do print("  " .. log[i]) end
   elseif cmd == "debug" then
     db.debug = not db.debug
     Print("Debug messages %s.", db.debug and "on" or "off")
@@ -625,8 +756,9 @@ f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("TRADE_PLAYER_ITEM_CHANGED")
 f:RegisterEvent("MAIL_SEND_INFO_UPDATE")
 f:RegisterEvent("CURRENT_SPELL_CAST_CHANGED")
+f:RegisterUnitEvent("UNIT_SPELLCAST_SENT", "player")
 
-f:SetScript("OnEvent", function(_, event, arg1)
+f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
   if event == "ADDON_LOADED" and arg1 == ADDON then
     SellAllDB = SellAllDB or {}
     db = SellAllDB
@@ -648,6 +780,8 @@ f:SetScript("OnEvent", function(_, event, arg1)
     QueueRescue()
   elseif event == "CURRENT_SPELL_CAST_CHANGED" then
     OnSpellCastChanged()
+  elseif event == "UNIT_SPELLCAST_SENT" then
+    OnSpellcastSent(arg2, arg4) -- unit, target, castGUID, spellID
   elseif event == "BAG_UPDATE_DELAYED" then
     RefreshBags()
     if merchantOpen then QueueRescue() end
