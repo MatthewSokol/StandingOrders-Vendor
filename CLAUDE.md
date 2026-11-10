@@ -1,6 +1,6 @@
 # SellAll
 
-WoW **Forever** addon (interface 16001, modern `C_Container` and bag frame APIs). The addon lives in `SellAll/`; `README.md` documents its features. Item protection (levels, guards, Alt+Click, the intro) lives in the separate Keepsake addon (`C:\Users\Matt\code\Keepsake`), a required dependency.
+WoW **Forever** addon (interface 16001, modern `C_Container` and bag frame APIs). The addon lives in `SellAll/`; `README.md` documents its features. Item protection (levels, guards, Alt+Click, the intro) lives in the separate Faves addon (`C:\Users\Matt\code\Faves`), a required dependency.
 
 ## Workflow after every edit (always, without being asked)
 
@@ -12,7 +12,7 @@ WoW **Forever** addon (interface 16001, modern `C_Container` and bag frame APIs)
 
 ## Notes
 
-- Use Keepsake for anything about item levels or locks (`Keepsake.GetLevel`, `IsLocked`, `Guard`). `SellAll.IsLocked`/`Guard`/`GetLevel` are kept only as aliases for VendorFlip.
+- Use Faves for anything about item levels or locks (`Faves.GetLevel`, `IsLocked`, `Guard`). `SellAll.IsLocked`/`Guard`/`GetLevel` are kept only as aliases for VendorFlip.
 - Don't replace Blizzard functions (`UseContainerItem`) to change selling: that taints them.
-- Install Keepsake too when testing (`install.ps1` in its repo): SellAll won't load without it.
+- Install Faves too when testing (`install.ps1` in its repo): SellAll won't load without it.
 - Releases: `TESTING.md` is the pre-release checklist (open it as a GitHub issue to tick items off). `package.ps1` builds `dist/SellAll-<version>.zip` from the `.toc` version; upload it to CurseForge with the `CHANGELOG.md` entry.

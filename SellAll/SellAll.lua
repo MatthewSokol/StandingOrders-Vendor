@@ -1,15 +1,15 @@
--- SellAll: one-click "sell everything" for vendors. Item protection lives in Keepsake (a required
+-- SellAll: one-click "sell everything" for vendors. Item protection lives in Faves (a required
 -- dependency): Sell All skips Confirm/Locked items, and Junk items sell when a vendor opens.
 
 local ADDON = ...
 local SA = {}
 _G.SellAll = SA
 
-local KS = _G.Keepsake
+local KS = _G.Faves
 local L = KS.LEVELS
 local JUNK, NORMAL = L.JUNK, L.NORMAL
 
--- Older addons (VendorFlip) ask SellAll about locks; they're Keepsake's answers now.
+-- Older addons (VendorFlip) ask SellAll about locks; they're Faves' answers now.
 SA.LEVELS = L
 SA.GetLevel = KS.GetLevel
 SA.IsLocked = KS.IsLocked
@@ -163,21 +163,21 @@ local function CreateMerchantButton()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine("Sell All")
     GameTooltip:AddLine("Sells every bag item with a vendor price, no confirmation.", 1, 1, 1, true)
-    GameTooltip:AddLine("Skips items Keepsake has as Confirm or Locked, and what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
+    GameTooltip:AddLine("Skips items Faves has as Confirm or Locked, and what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", GameTooltip_Hide)
 end
 
 ---------------------------------------------------------------------------------------------------
--- Moving levels from SellAll test builds (SellAllDB.items) into Keepsake, once.
+-- Moving levels from SellAll test builds (SellAllDB.items) into Faves, once.
 
 local function MigrateLevels()
   if type(db.items) ~= "table" then return end
   local n = KS.ImportLevels(db.items)
   db.items = nil
-  db.log, db.introSeen = nil, nil -- now kept by Keepsake
-  if n > 0 then Print("Moved %d item levels to Keepsake, which now handles item protection.", n) end
+  db.log, db.introSeen = nil, nil -- now kept by Faves
+  if n > 0 then Print("Moved %d item levels to Faves, which now handles item protection.", n) end
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -190,7 +190,7 @@ local function Help()
   print("  /sellall auto - toggle selling Junk when a vendor opens (now " .. (db.autoJunk and "on" or "off") .. ")")
   print("  /sellall status - show settings")
   print("  /sellall debug - toggle debug messages")
-  print("  Item levels (Junk, Confirm, Locked) are set with Keepsake: Alt+Click items in your bags, or /keepsake help.")
+  print("  Item levels (Junk, Confirm, Locked) are set with Faves: Alt+Click items in your bags, or /faves help.")
 end
 
 local function Status()
@@ -199,7 +199,7 @@ local function Status()
   local VF = _G.VendorFlip
   print("  VendorFlip's held flips (to post / to disenchant): " ..
     ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
-  print("  item protection: Keepsake (/keepsake status)")
+  print("  item protection: Faves (/faves status)")
 end
 
 SLASH_SELLALL1 = "/sellall"
@@ -221,8 +221,8 @@ SlashCmdList.SELLALL = function(msg)
   elseif cmd == "help" then
     Help()
   else
-    -- Commands that moved to Keepsake (levels, list, intro, log): pass them on.
-    SlashCmdList.KEEPSAKE(msg)
+    -- Commands that moved to Faves (levels, list, intro, log): pass them on.
+    SlashCmdList.FAVES(msg)
   end
 end
 
