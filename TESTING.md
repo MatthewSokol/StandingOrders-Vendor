@@ -4,7 +4,7 @@ Run through this before each CurseForge release. To check items off, open a GitH
 
 Item protection (Disenchant, destroy, trade, mail, buyback, Alt+Click) is tested in Faves' own checklist.
 
-Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
+Before you start: `/reload`, `/sellall debug`, and keep BugSack (or Mechanic's Errors tab, `/mech errors`) open. The release process and what counts as a green run are in [RELEASING.md](RELEASING.md).
 
 ## 1. Install
 - [ ] With Faves disabled, SellAll still loads with no Lua errors, and warns in chat at login that nothing is protected
@@ -42,7 +42,7 @@ Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
 - [ ] The chat summary shows the right gold amount
 - [ ] Closing the vendor mid-run stops selling, and nothing gets used or equipped
 - [ ] Junk items auto-sell when a vendor opens
-- [ ] `/sellall auto` turns Junk auto-sell off, and on again
+- [ ] `/sellall auto off` stops selling when a vendor opens, and `/sellall auto junk` turns it back on
 - [ ] `/sellall junk` sells only Junk items
 - [ ] Items with no vendor price (hearthstone, quest items) are skipped quietly
 - [ ] Sell All skips items VendorFlip is holding
@@ -50,11 +50,21 @@ Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
 - [ ] VendorFlip still refuses to disenchant Locked items (it asks SellAll, which asks Faves)
 - [ ] After a selling session, opening the bank, the auction house and talents shows no "AddOn has been blocked" messages
 
-## 5. Release
+## 5. Self-tests and Mechanic
+- [ ] `/sellall test` says "6 passed, 0 failed" (with Faves, and again with Faves disabled: then it adds a note that Faves isn't installed)
+- [ ] With Mechanic: `/mech tests` lists SellAll with Filters, Commands and Environment; **Run All** passes them all and prints "Tests complete" with no error
+- [ ] With Mechanic and `/sellall debug` on, opening a vendor shows SellAll lines in `/mech console`
+- [ ] `/mech errors` is empty after the Buttons and Selling sections
+- [ ] With Mechanic disabled, SellAll loads with no errors and nothing mentions Mechanic
+
+## 6. Release
+See [RELEASING.md](RELEASING.md) for the full steps. Tick these off as you go:
+- [ ] Green run: `node tools/check-all.js --release` passes, `mech addon.validate SellAll` and `mech addon.lint SellAll` are clean
+- [ ] No character or player names in the repo, its history, screenshots or the CurseForge page
 - [ ] Faves is released on CurseForge first (or at the same time), so the warning's link works
-- [ ] `powershell -File ./package.ps1` builds `dist\SellAll-<version>.zip`
-- [ ] The zip unpacks to a single `SellAll\` folder, and that install loads in game
+- [ ] `powershell -ExecutionPolicy Bypass -File ./package.ps1` builds `dist\SellAll-<version>.zip`, and the listed entries are all `SellAll/...`
+- [ ] That zip, unpacked into a clean AddOns folder, loads in game after a full restart
 - [ ] CurseForge project created; its ID added to the `.toc` as `## X-Curse-Project-ID:`
 - [ ] Faves added as an **Optional Dependency** on the SellAll CurseForge project
-- [ ] Release tagged on `main` (for example `v1.0.0`) and pushed
+- [ ] Lightweight tag on `main` (`git tag v<version>`) pushed
 - [ ] Zip uploaded to CurseForge with the `CHANGELOG.md` entry as the release notes

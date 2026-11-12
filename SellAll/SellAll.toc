@@ -3,7 +3,7 @@
 ## Notes: One-click Sell All at vendors. Skips items Faves protects, and sells Faves Junk items when a vendor opens.
 ## Author: MatthewSokol
 ## Version: 1.0.0
-## OptionalDeps: Faves
+## OptionalDeps: Faves, !Mechanic
 ## SavedVariables: SellAllDB
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
 ## Category: Inventory
@@ -11,3 +11,5 @@
 ## X-License: MIT
 
 SellAll.lua
+Tests.lua
+Mechanic.lua

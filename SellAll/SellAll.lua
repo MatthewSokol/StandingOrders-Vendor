@@ -33,8 +33,17 @@ local function Print(msg, ...)
   DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99SellAll|r: " .. msg)
 end
 
+-- Debug lines are always kept (the last 200) so Mechanic's console can show them; /sellall debug
+-- also prints them. SA.OnDebug is set by Mechanic.lua when Mechanic is installed.
+local debugBuffer = {}
+SA.debugBuffer = debugBuffer
+
 local function Debug(msg, ...)
-  if db and db.debug then Print("|cff888888[debug]|r " .. msg, ...) end
+  if select("#", ...) > 0 then msg = msg:format(...) end
+  debugBuffer[#debugBuffer + 1] = msg
+  if #debugBuffer > 200 then table.remove(debugBuffer, 1) end
+  if SA.OnDebug then SA.OnDebug(msg) end
+  if db and db.debug then Print("|cff888888[debug]|r %s", msg) end
 end
 
 local function Err(msg)
@@ -226,6 +235,7 @@ end
 -- What the autopilot does when a vendor opens (Settings > AddOns > SellAll).
 local function RunAutopilot()
   local mode = db.autopilot
+  Debug("Vendor opened, autopilot: %s", tostring(mode))
   if mode == "junk" then SA:SellJunk(true)
   elseif mode == "quality" then SA:SellUpTo(db.quality, true)
   elseif mode == "all" then SA:SellAll(nil, true) end
@@ -257,6 +267,7 @@ local function AutoMark()
       end
     end
   end
+  Debug("Auto-mark: %d items marked Junk", #marked)
   if #marked > 0 then
     local shown = table.concat(marked, ", ", 1, math.min(#marked, 5))
     if #marked > 5 then shown = shown .. (" and %d more"):format(#marked - 5) end
@@ -585,12 +596,13 @@ end
 local function Help()
   Print("Commands:")
   print("  /sellall - sell everything except protected items and VendorFlip's held flips (vendor must be open)")
-  print("  /sellall upto [poor|common|uncommon|rare|epic] - sell that quality and lower (default: the one picked)")
+  print("  /sellall upto [poor||common||uncommon||rare||epic] - sell that quality and lower (default: the one picked)")
   print("  /sellall junk - sell only Junk items")
-  print("  /sellall auto off|junk|quality|all - what to do when a vendor opens (now: " .. ModeText() .. ")")
+  print("  /sellall auto off||junk||quality||all - what to do when a vendor opens (now: " .. ModeText() .. ")")
   print("  /sellall config - open the settings")
   print("  /sellall status - show settings")
   print("  /sellall debug - toggle debug messages")
+  print("  /sellall test - run SellAll's self-tests")
   if KS then
     print("  Item levels (Junk, Confirm, Locked) are set with Faves: Alt+Click items in your bags, or /faves help.")
   else
@@ -660,6 +672,8 @@ SlashCmdList.SELLALL = function(msg)
   elseif cmd == "debug" then
     db.debug = not db.debug
     Print("Debug messages %s.", db.debug and "on" or "off")
+  elseif cmd == "test" and SA.RunTests then
+    SA.RunTests()
   elseif cmd == "help" then
     Help()
   else
@@ -671,6 +685,25 @@ SlashCmdList.SELLALL = function(msg)
     end
   end
 end
+
+---------------------------------------------------------------------------------------------------
+-- For SellAll's own Tests.lua and Mechanic.lua. Not an API for other addons.
+
+SA.internal = {
+  LEVELS = { JUNK = JUNK, NORMAL = NORMAL, CONFIRM = CONFIRM, LOCK = LOCK },
+  MAX_QUALITY = MAX_QUALITY,
+  AUTOPILOT_MODES = AUTOPILOT_MODES,
+  SellAllFilter = SellAllFilter,
+  JunkFilter = JunkFilter,
+  UpToFilter = UpToFilter,
+  KeepWhiteMat = KeepWhiteMat,
+  IsCraftingMat = IsCraftingMat,
+  ParseQuality = ParseQuality,
+  Faves = function() return KS end,
+  DB = function() return db end,
+  Category = function() return category end,
+  Print = Print,
+}
 
 ---------------------------------------------------------------------------------------------------
 -- Events
@@ -702,6 +735,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     QueueAutoMark()
   elseif event == "MERCHANT_SHOW" then
     merchantOpen = true
+    Debug("MERCHANT_SHOW")
     C_Timer.After(0.3, RunAutopilot)
   elseif event == "MERCHANT_CLOSED" then
     merchantOpen = false

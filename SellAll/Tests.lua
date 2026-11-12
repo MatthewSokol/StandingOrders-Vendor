@@ -1,0 +1,202 @@
+-- SellAll self-tests. One list, three ways to run it:
+--   * in game: /sellall test (no other addon needed)
+--   * Mechanic's Tests tab, when Mechanic is installed (Mechanic.lua registers SA.tests)
+--   * offline: node tools/harness.js (tools/smoke.lua runs them in a Lua VM with stubbed WoW API)
+-- Tests never sell, mark or move anything, and put back any setting they change.
+-- SA.tests follows MechanicLib's tests contract: getAll, getCategories, run, runAll, getResult.
+
+local SA = _G.SellAll
+local I = SA.internal
+
+local defs, byId, results = {}, {}, {}
+
+local function Add(id, name, category, fn)
+  local def = { id = id, name = name, category = category, fn = fn }
+  defs[#defs + 1] = def
+  byId[id] = def
+end
+
+-- Collects { label, value, status } rows. passed is false if any row failed.
+local function Checker()
+  local c = { details = {}, failed = 0 }
+  function c.eq(label, got, want)
+    local ok = got == want
+    if not ok then c.failed = c.failed + 1 end
+    c.details[#c.details + 1] = {
+      label = label,
+      value = ok and tostring(got) or ("got " .. tostring(got) .. ", want " .. tostring(want)),
+      status = ok and "pass" or "fail",
+    }
+  end
+  function c.warn(label, value)
+    c.details[#c.details + 1] = { label = label, value = value, status = "warn" }
+  end
+  function c.result(summary)
+    local passed = c.failed == 0
+    return passed, passed and summary or (c.failed .. " check(s) failed"), c.details
+  end
+  return c
+end
+
+-- Faves' "Mail" (1.5) and "Always on me" (5) levels: no SellAll mode may ever sell them.
+local MAIL, ONME = 1.5, 5
+
+---------------------------------------------------------------------------------------------------
+-- Filters
+
+Add("filters.levels", "Each mode sells only the levels it should", "Filters", function()
+  local L, c = I.LEVELS, Checker()
+  local all, junk, upTo = I.SellAllFilter, I.JunkFilter, I.UpToFilter(2)
+  -- quality 1 is left out here: it needs an item ID (white crafting materials, next test)
+  c.eq("Sell All: Junk", all(L.JUNK, nil, 0), true)
+  c.eq("Sell All: Normal", all(L.NORMAL, nil, 3), true)
+  for _, lv in ipairs({ { "Mail", MAIL }, { "Confirm", L.CONFIRM }, { "Locked", L.LOCK }, { "Always on me", ONME } }) do
+    c.eq("Sell All: " .. lv[1], all(lv[2], nil, 0), false)
+    c.eq("Junk: " .. lv[1], junk(lv[2], nil, 0), false)
+    c.eq("Up to Uncommon: " .. lv[1], upTo(lv[2], nil, 0), false)
+  end
+  c.eq("Junk: Junk", junk(L.JUNK, nil, 4), true)
+  c.eq("Junk: Normal", junk(L.NORMAL, nil, 0), false)
+  c.eq("Up to Uncommon: Junk of any quality", upTo(L.JUNK, nil, 4), true)
+  c.eq("Up to Uncommon: Normal gray", upTo(L.NORMAL, nil, 0), true)
+  c.eq("Up to Uncommon: Normal green", upTo(L.NORMAL, nil, 2), true)
+  c.eq("Up to Uncommon: Normal blue", upTo(L.NORMAL, nil, 3), false)
+  c.eq("Up to Uncommon: unknown quality", upTo(L.NORMAL, nil, nil), false)
+  return c.result("Every mode keeps Mail, Confirm, Locked and Always on me")
+end)
+
+-- Linen Cloth (Trade Goods) and Worn Shortsword (a weapon): both white, in every client's item cache.
+local LINEN, SHORTSWORD = 2589, 25
+
+Add("filters.whitemats", "White crafting materials are kept unless included", "Filters", function()
+  local L, c, db = I.LEVELS, Checker(), I.DB()
+  c.eq("Linen Cloth is a crafting material", I.IsCraftingMat(LINEN), true)
+  c.eq("Worn Shortsword is not", I.IsCraftingMat(SHORTSWORD), false)
+  local saved = db.includeWhiteMats
+  local ok, err = pcall(function()
+    local upTo = I.UpToFilter(1)
+    db.includeWhiteMats = false
+    c.eq("Setting off: Linen Cloth kept", upTo(L.NORMAL, LINEN, 1), false)
+    c.eq("Setting off: Worn Shortsword sold", upTo(L.NORMAL, SHORTSWORD, 1), true)
+    c.eq("Setting off: Linen Cloth marked Junk still sold", upTo(L.JUNK, LINEN, 1), true)
+    db.includeWhiteMats = true
+    c.eq("Setting on: Linen Cloth sold", upTo(L.NORMAL, LINEN, 1), true)
+  end)
+  db.includeWhiteMats = saved
+  if not ok then error(err, 0) end
+  return c.result("Kept by default, sold when the setting is on")
+end)
+
+---------------------------------------------------------------------------------------------------
+-- Commands
+
+Add("commands.quality", "/sellall upto understands quality names", "Commands", function()
+  local c, P = Checker(), I.ParseQuality
+  for word, want in pairs({ grey = 0, gray = 0, poor = 0, white = 1, common = 1, green = 2, uncommon = 2,
+      blue = 3, rare = 3, purple = 4, epic = 4, ["3"] = 3, EPIC = 4 }) do
+    c.eq("upto " .. word, P(word), want)
+  end
+  c.eq("upto legendary", P("legendary"), nil)
+  c.eq("upto 9", P("9"), nil)
+  c.eq("upto (nothing)", P(""), nil)
+  return c.result("Names, colors and numbers all work")
+end)
+
+---------------------------------------------------------------------------------------------------
+-- Environment: how SellAll is set up on this character
+
+Add("env.settings", "Saved settings are valid", "Environment", function()
+  local c, db = Checker(), I.DB()
+  local modes = {}
+  for _, m in ipairs(I.AUTOPILOT_MODES) do modes[m] = true end
+  c.eq("autopilot is a known mode (" .. tostring(db.autopilot) .. ")", modes[db.autopilot] == true, true)
+  c.eq("up-to quality is 0-" .. I.MAX_QUALITY, type(db.quality) == "number" and db.quality >= 0 and db.quality <= I.MAX_QUALITY, true)
+  c.eq("auto-mark quality is 0-" .. I.MAX_QUALITY, type(db.autoMarkQuality) == "number" and db.autoMarkQuality >= 0 and db.autoMarkQuality <= I.MAX_QUALITY, true)
+  c.eq("auto-mark is on or off", type(db.autoMark), "boolean")
+  c.eq("include white materials is on or off", type(db.includeWhiteMats), "boolean")
+  c.eq("auto-marked list exists", type(db.autoMarked), "table")
+  return c.result("Settings look right")
+end)
+
+Add("env.ui", "Vendor buttons and settings panel exist", "Environment", function()
+  local c = Checker()
+  for _, name in ipairs({ "SellAllMerchantButton", "SellAllUpToButton", "SellAllJunkButton" }) do
+    c.eq(name, _G[name] ~= nil, true)
+  end
+  c.eq("Settings panel registered", I.Category() ~= nil, true)
+  return c.result("Buttons and panel are there")
+end)
+
+Add("env.faves", "Faves (optional) is usable", "Environment", function()
+  local c, KS = Checker(), I.Faves()
+  if not KS then
+    c.warn("Faves", "not installed: nothing is protected, Junk means gray")
+    return c.result("Faves isn't installed (optional)")
+  end
+  for _, fn in ipairs({ "GetLevel", "IsLocked", "Guard", "SetLevel" }) do
+    c.eq("Faves." .. fn, type(KS[fn]), "function")
+  end
+  c.eq("Faves.LEVELS.JUNK", KS.LEVELS and KS.LEVELS.JUNK, I.LEVELS.JUNK)
+  c.eq("Faves.LEVELS.NORMAL", KS.LEVELS and KS.LEVELS.NORMAL, I.LEVELS.NORMAL)
+  c.eq("Faves.LEVELS.CONFIRM", KS.LEVELS and KS.LEVELS.CONFIRM, I.LEVELS.CONFIRM)
+  if KS.AUTO_MARKS then c.warn("Auto-mark Junk", "done by Faves") end
+  return c.result("Faves is installed and its API matches")
+end)
+
+---------------------------------------------------------------------------------------------------
+-- Runner
+
+local clock = debugprofilestop or function() return 0 end
+
+local function Run(id)
+  local def = byId[id]
+  if not def then return nil end
+  local start = clock()
+  local ok, passed, message, details = pcall(def.fn)
+  if not ok then passed, message, details = false, "Error: " .. tostring(passed), nil end
+  local r = { passed = passed, message = message, details = details, duration = (clock() - start) / 1000 }
+  results[id] = r
+  return r
+end
+
+SA.tests = {
+  getAll = function()
+    local list = {}
+    for i, d in ipairs(defs) do list[i] = { id = d.id, name = d.name, category = d.category } end
+    return list
+  end,
+  getCategories = function() return { "Filters", "Commands", "Environment" } end,
+  run = Run,
+  -- Mechanic's Run All does `local passed, total = tests.runAll()`, so return counts, not results.
+  runAll = function()
+    local passed = 0
+    for _, d in ipairs(defs) do
+      if Run(d.id).passed then passed = passed + 1 end
+    end
+    return passed, #defs
+  end,
+  getResult = function(id) return results[id] end,
+}
+
+-- /sellall test: run everything and print the failures.
+function SA.RunTests()
+  local passed, failed = 0, 0
+  for _, d in ipairs(defs) do
+    local r = Run(d.id)
+    if r.passed then
+      passed = passed + 1
+    else
+      failed = failed + 1
+      I.Print("|cffff4040FAIL|r %s: %s", d.name, tostring(r.message))
+      for _, row in ipairs(r.details or {}) do
+        if row.status == "fail" then print("    " .. row.label .. ": " .. tostring(row.value)) end
+      end
+    end
+    for _, row in ipairs(r.details or {}) do
+      if row.status == "warn" then I.Print("|cffffcc00note|r %s: %s", row.label, tostring(row.value)) end
+    end
+  end
+  I.Print("Self-test: %d passed, %d failed.%s", passed, failed,
+    failed == 0 and " |cff33ff99All good.|r" or "")
+  return failed == 0, passed, failed
+end

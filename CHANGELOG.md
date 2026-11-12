@@ -11,3 +11,4 @@ First release.
 - **Runs without Faves** too: it warns at login that nothing is protected, and Junk means gray items.
 - **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
 - Item levels set in earlier SellAll test builds move to Faves automatically.
+- **`/sellall test`** runs SellAll's self-tests. Addon developers with Mechanic installed see them in its Tests tab too (Mechanic is optional, players don't need it).
