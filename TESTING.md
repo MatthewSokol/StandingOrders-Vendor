@@ -52,9 +52,10 @@ Before you start: `/reload`, `/sellall debug`, and keep BugSack open.
 
 ## 5. Release
 - [ ] Faves is released on CurseForge first (or at the same time), so the warning's link works
-- [ ] `powershell -File ./package.ps1` builds `dist\SellAll-<version>.zip`
-- [ ] The zip unpacks to a single `SellAll\` folder, and that install loads in game
 - [ ] CurseForge project created; its ID added to the `.toc` as `## X-Curse-Project-ID:`
 - [ ] Faves added as an **Optional Dependency** on the SellAll CurseForge project
-- [ ] Release tagged on `main` (for example `v1.0.0`) and pushed
+- [ ] Version picked from the PRs' bump levels since the last release; `## [Unreleased]` in `CHANGELOG.md` renamed to `## [<version>] - <date>` and merged to `main`
+- [ ] Release tagged on `main` (for example `v1.0.0`, a lightweight tag) and pushed
+- [ ] `powershell -File ./package.ps1` builds `dist\SellAll-<version>.zip` from the tag
+- [ ] The zip unpacks to a single `SellAll\` folder, its .toc shows the version, and that install loads in game
 - [ ] Zip uploaded to CurseForge with the `CHANGELOG.md` entry as the release notes
