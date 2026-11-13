@@ -89,3 +89,7 @@ local passed
 SlashCmdList.FAVES = function(msg) passed = msg end
 SLASH("list")
 EXPECT("unknown commands pass to /faves", passed == "list", passed)
+
+local migrated
+for _, e in ipairs(SellAllDB.journal or {}) do if e.step == "upgrade-migrate" then migrated = e end end
+EXPECT("journal proves upgrade-migrate", migrated and migrated.ok and migrated.info == "1 levels", migrated and migrated.info)

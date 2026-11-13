@@ -69,3 +69,14 @@ EXPECT("debug toggles on", SellAllDB.debug == true)
 SLASH("test")
 EXPECT("debug lines are kept for Mechanic", #SA.debugBuffer > 0, #SA.debugBuffer)
 EXPECT("not registered with Mechanic (not installed)", SA.OnDebug == nil)
+
+-- Test journal: what the release gate reads (step ids match TESTING.md)
+local seen = {}
+for _, e in ipairs(SellAllDB.journal or {}) do
+  EXPECT("journal entry " .. tostring(e.step) .. " is stamped with the build", e.v == "test" and type(e.t) == "number", e.v)
+  seen[e.step] = seen[e.step] or e.ok
+end
+for _, step in ipairs({ "smoke-login", "smoke-selftest", "acc-autopilot-junk", "acc-sell-upto", "acc-sell-all", "acc-settings" }) do
+  EXPECT("journal proves " .. step, seen[step] == true)
+end
+EXPECT("autopilot sales aren't journaled as button presses", seen["acc-sell-junk"] == nil)

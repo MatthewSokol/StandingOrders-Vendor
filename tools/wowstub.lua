@@ -140,6 +140,7 @@ GameTooltip_Hide = function() end
 UIParent = stub("UIParent")
 MerchantFrame = CreateFrame("Frame", "MerchantFrame")
 debugprofilestop = function() return 0 end
+time = os.time
 C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "test" or nil end }
 
 -- Optional globals SellAll checks for on purpose; reading them while they're nil is fine.
