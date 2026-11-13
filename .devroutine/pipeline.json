@@ -16,7 +16,7 @@
       "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" SellAll"
     ],
     "test": [
-      "node tools/harness.js tools/smoke.lua"
+      "node tools/harness.js tools/smoke.lua tools/smoke-faves.lua"
     ],
     "tryout": [
       "powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"
