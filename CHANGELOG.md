@@ -18,3 +18,4 @@ First release.
 - **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
 - Item levels set in earlier SellAll test builds move to Faves automatically.
 - **Self-tests:** `/sellall test` checks what each sell mode would sell, your settings, and that Faves works with SellAll.
+- **Mechanic (optional, for addon developers):** with Mechanic installed, SellAll's self-tests show in its Tests tab and its debug lines in its console. Players don't need it.
