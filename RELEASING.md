@@ -1,0 +1,78 @@
+# Releasing SellAll
+
+The lifecycle comes from your skills: **dev-routine** (candidates, release prep, deployment steps) and **wow-mod-dev** (test environments, the gate, tags, the addon sites). This file maps your release pipeline onto them and adds what's specific to SellAll. The checklist itself is [TESTING.md](TESTING.md).
+
+## The pipeline
+
+| Your step | What happens |
+|---|---|
+| 1. You say you're ready | Claude runs `pipeline.js candidates` and confirms which candidate to release (default: the newest) |
+| 2. Lessons applied | The lessons below, plus the skills' ground rules (terms of use, botting, privacy, screenshots) |
+| 3. Task list | TESTING.md as a GitHub issue, stamped with the build under test |
+| 4. Mechanic's output | Stage 1 runs `mech addon.validate` and `mech addon.lint`. Stage 2 runs the self-tests in `/mech tests`, then the gate after you exit the game |
+| 5. Green run | Every stage green on the same build: `pipeline.js prep`, `check-all.js --release`, the smoke and acceptance passes, `release-check.js` |
+| 6. Deploy steps | prep writes them into `.devroutine/out/releases/v<version>/RELEASE.md`, only when every stage passed. Claude asks once before pushing the tag |
+
+### Mechanic
+
+Mechanic is a developer tool. Players don't need it, and SellAll only lists it under `OptionalDeps`. With Mechanic installed, SellAll registers its self-tests and sends its debug lines to Mechanic's console. Without it, `Mechanic.lua` does nothing.
+
+The desktop `mech` tool needs Python 3.10+, which isn't installed yet:
+1. Install Python, then clone [Falkicon/Mechanic](https://github.com/Falkicon/Mechanic).
+2. In its `desktop/` folder, run `python -m pip install -e ".[mcp]"`, then `mech setup`.
+3. Optional: add `mech mcp` to Claude Code as an MCP server.
+
+**Don't use `mech release`.** It creates annotated tags, which record the real time.
+
+### Without the game: what Claude checks
+
+```bash
+node ~/.claude/skills/dev-routine/scripts/pipeline.js loop    # after every edit
+node tools/check-all.js --release                             # before a release: warnings become failures
+```
+
+`check-all.js` checks:
+- the `.toc`: interface 16001, `@project-version@`, every file present and listed, Faves and Mechanic only optional, and the CurseForge ID
+- Keep a Changelog headings
+- the Lua structure
+- the smoke tests: 68 checks with and without Faves and Mechanic, failing on any bare `|` in chat text
+- that debug is off
+
+The pipeline's test stage also runs `tools/test-gate.js`, which tests the gate against fake WoW folders.
+
+### With the game: the gate
+
+```bash
+node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js watch -- node tools/release-check.js
+```
+
+Claude starts this as a background task. You play the pass, then exit the game. The gate then checks three things and says GREEN or not:
+- The installed copy matches the repo.
+- `SellAllDB.journal` proves the required steps for the installed version since the install. Step ids are in TESTING.md.
+- BugGrabber saved no SellAll errors.
+
+## Lessons from earlier releases
+
+These come from WaterboyReimagined, VendorFlip, Faves and SellAll:
+
+- **No character or player names** in anything public, test characters included. That covers the repo, its history, test data, screenshots and the addon page. WaterboyReimagined had to be republished because of this.
+- **Check the CurseForge slug** before settling on a name. Keepsake was already taken.
+- **Build the zip with `package.ps1`, never `Compress-Archive`.** The zip needs forward-slash paths and entries dated 00:00 UTC. `tools/verify-zip.ps1` checks this.
+- **The version comes from the tag** (`## Version: @project-version@`). `install.ps1` and `package.ps1` fill it in. Only `vX.Y.Z` is pushed; candidate tags stay local.
+- **Lightweight tags only.** Annotated tags, including `mech release`'s, record the real time.
+- **Merge by fast-forward locally**, never with GitHub's merge button.
+- **Only register events that exist on Forever.** The smoke stub enforces this.
+- **Restart the game fully** after a `.toc` change or a new addon folder.
+- **Release Faves first,** and list it as an *Optional* dependency on CurseForge.
+- **Write literal pipes in chat text as `||`.**
+- **Mechanic's Run All** expects `runAll()` to return `passed, total`.
+
+## SellAll's deploy steps
+
+prep writes the general steps. For SellAll:
+
+1. **First time only:** create the CurseForge project (category Bags & Inventory, with the README as the description). Add `## X-Curse-Project-ID` to the `.toc` on a branch and merge it. List Faves as an Optional Dependency. Wago works the same way, with `## X-Wago-ID`.
+2. Build and check the zip from the tag: `package.ps1`, then `tools/verify-zip.ps1`. Install it once (`wow-env profile zip`) and log in.
+3. Push the tag by name (`git push origin v<version>`), after your go-ahead.
+4. Upload the zip to CurseForge: Release, WoW Forever, with prep's release notes. Then Wago if you use it. Optionally run `gh release create v<version> dist/SellAll-<version>.zip --notes-file <notes>`.
+5. Check that the new version shows on each site and in an addon manager.
