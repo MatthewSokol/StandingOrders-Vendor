@@ -198,5 +198,18 @@ function SA.RunTests()
   end
   I.Print("Self-test: %d passed, %d failed.%s", passed, failed,
     failed == 0 and " |cff33ff99All good.|r" or "")
+  I.Journal("smoke-selftest", failed == 0, passed .. "/" .. #defs)
   return failed == 0, passed, failed
 end
+
+-- Also run them quietly a few seconds after login, for the test journal: a clean-install or upgrade
+-- pass then proves the self-tests without anyone typing /sellall test. Nothing is printed.
+local login = CreateFrame("Frame")
+login:RegisterEvent("PLAYER_LOGIN")
+login:SetScript("OnEvent", function(self)
+  self:UnregisterEvent("PLAYER_LOGIN")
+  C_Timer.After(3, function()
+    local passed, total = SA.tests.runAll()
+    I.Journal("smoke-selftest", passed == total, passed .. "/" .. total)
+  end)
+end)

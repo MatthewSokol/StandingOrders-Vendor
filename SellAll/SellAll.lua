@@ -46,6 +46,21 @@ local function Debug(msg, ...)
   if db and db.debug then Print("|cff888888[debug]|r %s", msg) end
 end
 
+-- Test journal (wow-mod-dev): a short capped log in SellAllDB, each entry stamped with this build's
+-- version, which tools/release-check.js reads after the game exits to tick release-checklist steps.
+-- Step ids match TESTING.md. Only counts and results go in: never names.
+local JOURNAL_MAX = 200
+local GetMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+
+local function Journal(step, ok, info)
+  if not (db and step) then return end
+  db.journal = db.journal or {}
+  local j = db.journal
+  j[#j + 1] = { t = time(), v = GetMetadata and GetMetadata(ADDON, "Version") or "?", step = step,
+    ok = ok and true or false, info = info }
+  while #j > JOURNAL_MAX do table.remove(j, 1) end
+end
+
 local function Err(msg)
   UIErrorsFrame:AddMessage(msg, 1, 0.2, 0.2)
   Print("|cffff4040%s|r", msg)
@@ -166,13 +181,16 @@ end
 local run = 0
 
 -- onDone(soldStacks, moneyGained, stacksLeft): called when the run ends (not if a newer run replaced it).
-local function StartSelling(filter, label, quiet, onDone)
+-- step: the test journal's step id for a run the player started (quiet runs from the autopilot have none).
+local function StartSelling(filter, label, quiet, onDone, step)
+  if quiet then step = nil end
   if not merchantOpen then
     if not quiet then Err("Talk to a vendor first.") end
     return
   end
   local queue = Collect(filter)
   if #queue == 0 then
+    Journal(step, true, "nothing to sell")
     if not quiet then Print("%s: nothing to sell.", label) end
     if onDone then onDone(0, 0, 0) end
     return
@@ -190,6 +208,7 @@ local function StartSelling(filter, label, quiet, onDone)
     local sold, gained = math.max(0, startCount - left), GetMoney() - startMoney
     Print("%s: sold %d of %d stacks for %s.", label, sold, startCount, Money(gained))
     if left > 0 and merchantOpen then Print("%d left (the vendor was busy). Click again to sell the rest.", left) end
+    Journal(step, left == 0, ("sold %d of %d"):format(sold, startCount))
     if onDone then onDone(sold, gained, left) end
   end
 
@@ -225,17 +244,18 @@ local function StartSelling(filter, label, quiet, onDone)
   Step()
 end
 
-function SA:SellAll(onDone, quiet) StartSelling(SellAllFilter, "Sell All", quiet, onDone) end
-function SA:SellJunk(quiet) StartSelling(JunkFilter, "Junk", quiet) end
+function SA:SellAll(onDone, quiet) StartSelling(SellAllFilter, "Sell All", quiet, onDone, "acc-sell-all") end
+function SA:SellJunk(quiet) StartSelling(JunkFilter, "Junk", quiet, nil, "acc-sell-junk") end
 function SA:SellUpTo(quality, quiet, onDone)
   quality = quality or db.quality
-  StartSelling(UpToFilter(quality), "Up to " .. QualityText(quality), quiet, onDone)
+  StartSelling(UpToFilter(quality), "Up to " .. QualityText(quality), quiet, onDone, "acc-sell-upto")
 end
 
 -- What the autopilot does when a vendor opens (Settings > AddOns > SellAll).
 local function RunAutopilot()
   local mode = db.autopilot
   Debug("Vendor opened, autopilot: %s", tostring(mode))
+  if mode ~= "off" then Journal("acc-autopilot-" .. tostring(mode), true) end
   if mode == "junk" then SA:SellJunk(true)
   elseif mode == "quality" then SA:SellUpTo(db.quality, true)
   elseif mode == "all" then SA:SellAll(nil, true) end
@@ -543,7 +563,10 @@ local function CreatePanel()
       ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
   end
 
-  panel:SetScript("OnShow", RefreshPanel)
+  panel:SetScript("OnShow", function()
+    RefreshPanel()
+    Journal("acc-settings", true)
+  end)
 
   if Settings and Settings.RegisterCanvasLayoutCategory then
     category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
@@ -572,7 +595,10 @@ local function MigrateLevels()
   local n = KS.ImportLevels(db.items)
   db.items = nil
   db.log, db.introSeen = nil, nil -- now kept by Faves
-  if n > 0 then Print("Moved %d item levels to Faves, which now handles item protection.", n) end
+  if n > 0 then
+    Print("Moved %d item levels to Faves, which now handles item protection.", n)
+    Journal("upgrade-migrate", true, n .. " levels")
+  end
 end
 
 -- Without Faves, say so at every login: nothing is protected.
@@ -703,6 +729,7 @@ SA.internal = {
   DB = function() return db end,
   Category = function() return category end,
   Print = Print,
+  Journal = Journal,
 }
 
 ---------------------------------------------------------------------------------------------------
@@ -727,6 +754,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     if db.autoMarkQuality == nil then db.autoMarkQuality = 0 end
     if db.includeWhiteMats == nil then db.includeWhiteMats = false end
     db.autoMarked = db.autoMarked or {}
+    Journal("smoke-login", true, "autopilot " .. tostring(db.autopilot))
   elseif event == "PLAYER_LOGIN" then
     MigrateLevels()
     CreateMerchantButtons()

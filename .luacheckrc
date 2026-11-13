@@ -16,7 +16,7 @@ globals = {
 
 -- WoW Forever (16001) API and frames SellAll reads, plus optional addons (Faves, VendorFlip, Mechanic).
 read_globals = {
-  "C_AddOns", "C_Container", "C_Item", "C_Timer", "CreateFrame", "debugprofilestop", "DEFAULT_CHAT_FRAME", "Enum",
+  "time", "C_AddOns", "C_Container", "C_Item", "C_Timer", "CreateFrame", "debugprofilestop", "DEFAULT_CHAT_FRAME", "Enum",
   "GameTooltip", "GameTooltip_Hide", "GetAddOnMetadata", "GetCoinTextureString", "GetItemInfo", "GetItemInfoInstant",
   "GetMoney", "GetMoneyString", "InterfaceOptions_AddCategory", "InterfaceOptionsFrame_OpenToCategory",
   "ITEM_QUALITY_COLORS", "LibStub", "MenuUtil", "MerchantFrame", "NUM_BAG_SLOTS", "Settings", "UIErrorsFrame",
