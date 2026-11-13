@@ -1,0 +1,23 @@
+# For the CurseForge / BigWigs packager (and Mechanic's release tooling). The addon lives in the
+# SellAll/ subfolder; move-folders makes it the zip's single top-level SellAll/ folder.
+package-as: SellAll
+
+move-folders:
+  SellAll/SellAll: SellAll
+
+ignore:
+  - tools
+  - dist
+  - docs
+  - .devroutine
+  - BACKLOG.md
+  - CLAUDE.md
+  - RELEASING.md
+  - TESTING.md
+  - install.ps1
+  - package.ps1
+  - .luacheckrc
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
