@@ -8,9 +8,9 @@ The lifecycle comes from your skills: **dev-routine** (candidates, release prep,
 |---|---|
 | 1. You say you're ready | Claude runs `pipeline.js candidates` and confirms which candidate to release (default: the newest) |
 | 2. Lessons applied | The lessons below, plus the skills' ground rules (terms of use, botting, privacy, screenshots) |
-| 3. Task list | TESTING.md as a GitHub issue, stamped with the build under test |
+| 3. Task list | TESTING.md as a GitHub issue or checklist page, stamped with the build under test. Each row is `auto executed · <trigger>` (Claude runs it unasked), `auto validated` (a check proves it; you can only Override it, with a note), both, or yours |
 | 4. Mechanic's output | Stage 1 runs `mech addon.validate` and `mech addon.lint`. Stage 2 runs the self-tests in `/mech tests`, then the gate after you exit the game |
-| 5. Green run | Every stage green on the same build: `pipeline.js prep`, `check-all.js --release`, the smoke and acceptance passes, `release-check.js` |
+| 5. Green run | Every row done or proven on the same build: `pipeline.js prep`, `check-all.js --release`, the smoke and acceptance passes, `release-check.js`, and **zero open problems**. Overridden rows and deferred problems ship as known issues |
 | 6. Deploy steps | prep writes them into `.devroutine/out/releases/v<version>/RELEASE.md`, only when every stage passed. Claude asks once before pushing the tag |
 
 ### Mechanic
@@ -50,6 +50,15 @@ Claude starts this as a background task. You play the pass, then exit the game. 
 - The installed copy matches the repo.
 - `SellAllDB.journal` proves the required steps for the installed version since the install. Step ids are in TESTING.md.
 - BugGrabber saved no SellAll errors.
+
+### Problems found while testing
+
+A problem you note on a checklist row is a failed test. When you end a pass, or ask, Claude reads the checklist and triages every open problem right away (TESTING.md has the details):
+- **Blocks the release** (the default): a Fix row for Claude, then Re-test rows for you.
+- **Deferred** (only on your word): it goes into the backlog or an issue, and the release notes list it as a known issue.
+- **The row was wrong:** the row's text gets fixed.
+
+The gate's last row needs zero open problems.
 
 ## Lessons from earlier releases
 
