@@ -9,11 +9,15 @@
   },
   "versionFiles": [],
   "stages": {
-    "setup": [],
+    "setup": [
+      "npm ci --prefix tools --no-audit --no-fund"
+    ],
     "check": [
       "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" SellAll"
     ],
-    "test": [],
+    "test": [
+      "node tools/harness.js tools/smoke.lua"
+    ],
     "tryout": [
       "powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"
     ],
