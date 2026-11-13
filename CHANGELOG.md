@@ -17,3 +17,4 @@ First release.
 - **Runs without Faves** too: it warns at login that nothing is protected, and Junk means gray items.
 - **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
 - Item levels set in earlier SellAll test builds move to Faves automatically.
+- **Self-tests:** `/sellall test` checks what each sell mode would sell, your settings, and that Faves works with SellAll.

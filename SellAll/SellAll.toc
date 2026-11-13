@@ -11,3 +11,4 @@
 ## X-License: MIT
 
 SellAll.lua
+Tests.lua
