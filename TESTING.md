@@ -4,6 +4,8 @@ Run this for each release, as described in [RELEASING.md](RELEASING.md). Open it
 
 Every row starts with an outline id (`1.2`, `2.1.3`), so you can say "2.1.3 is in trouble". Ids only need to hold for the pass under way. If another client gets a pass, its rows get a letter in front (`A.2.1.3`, `B.2.1.3`). The journal step ids in backticks (`acc-sell-all`) are separate: they name what the game recorded.
 
+Every section collapses: click its header. A closed header still shows its id, title, done count (`7 / 12`) and any open problems. Finished sections start closed and the rest start open. A section with an open problem, or with the row Claude is waiting on, stays open. When Claude updates the checklist, it refreshes the counts and which sections are open.
+
 Each row also says who does it (dev-routine's checklist rows):
 - **`auto executed · <trigger>`**: Claude runs the row unasked as soon as the trigger is met, and ticks it when it succeeds.
 - **`auto validated`**: a check proves the row: the test journal (the step id is in the row), the gate, or a script. Your checkbox is disabled; Claude ticks it when the proof passes. If the proof fails or can't run, you can **Override** it with a note. The row then ships as a known issue in the release notes. Only you override, never Claude.
@@ -23,12 +25,16 @@ Build under test: <commit> (<git describe>), stamped <date>        Open problems
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
 
-## 1 Stage 1: automated
+<details open><summary><strong>1 Stage 1: automated</strong> · 0 / 3</summary>
+
 - [ ] 1.1 `pipeline.js prep <version>` passed in a clean checkout: check, test (smoke tests and gate tests), package and verifyPackage `auto executed · when you say you're ready` `auto validated`
 - [ ] 1.2 `node tools/check-all.js --release` is GREEN (the CurseForge ID is in the `.toc`) `auto executed · after prep` `auto validated`
 - [ ] 1.3 Mechanic, if set up: `mech addon.validate SellAll` and `mech addon.lint SellAll` are clean `auto executed · after prep` `auto validated`
 
-## 2.1 Stage 2: `_forever_` smoke
+</details>
+
+<details open><summary><strong>2.1 Stage 2: <code>_forever_</code> smoke</strong> · 0 / 7</summary>
+
 - [ ] 2.1.1 `wow-env snapshot pre-smoke --client forever` `auto executed · game closed`
 - [ ] 2.1.2 Clean install: `wow-env profile clean --addon SellAll`, then install and restart the game fully. Log in with no Lua errors, and autopilot is Sell Junk (`smoke-login`, `smoke-selftest`) `auto validated`
 - [ ] 2.1.3 Without dev addons: `wow-env profile disable !Mechanic Mechanic`, then `/reload`. No errors, and nothing mentions Mechanic `auto validated`
@@ -37,7 +43,10 @@ Build under test: <commit> (<git describe>), stamped <date>        Open problems
 - [ ] 2.1.6 An old SellAll test build's levels move to Faves once ("Moved N item levels", `upgrade-migrate`) `auto validated`
 - [ ] 2.1.7 `wow-env restore --client forever` `auto executed · after you say the pass is done`
 
-## 2.2 Stage 2: `_forever_` acceptance
+</details>
+
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 24</summary>
+
 Start with `/sellall debug` on, and keep BugSack (or Mechanic's `/mech errors`) open.
 
 **Buttons**
@@ -74,7 +83,10 @@ Start with `/sellall debug` on, and keep BugSack (or Mechanic's `/mech errors`) 
 - [ ] 2.2.23 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no SellAll Lua errors `auto executed · when the game exits` `auto validated`
 - [ ] 2.2.24 No step is still flagged as a Problem `auto validated`
 
-## 3 Stage 3: deploy
+</details>
+
+<details open><summary><strong>3 Stage 3: deploy</strong> · 0 / 9</summary>
+
 - [ ] 3.1 Faves is released first (or at the same time), so the link in SellAll's warning works
 - [ ] 3.2 CurseForge project created, its ID in the `.toc` (`## X-Curse-Project-ID`), and Faves listed as an **Optional Dependency**
 - [ ] 3.3 Screenshots of the main features are in `docs/screenshots/` and the README, with every name blurred or made up. Claude checks each image `auto executed · before the tag`
@@ -84,3 +96,5 @@ Start with `/sellall debug` on, and keep BugSack (or Mechanic's `/mech errors`) 
 - [ ] 3.7 `wow-env profile zip dist\SellAll-<version>.zip`: log in once, and the self-tests pass (`smoke-selftest`) `auto validated`
 - [ ] 3.8 `wow-env restore` `auto executed · after the zip test`
 - [ ] 3.9 Zip uploaded to CurseForge (Release, WoW Forever), with the release notes from prep and any known issues
+
+</details>
