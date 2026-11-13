@@ -27,7 +27,9 @@ Open them from Esc > Options > AddOns > SellAll, or `/sellall config`.
 
 ## Commands
 
-`/sellall` (Sell All), `/sellall upto [poor|common|uncommon|rare|epic]`, `/sellall junk`, `/sellall auto off|junk|quality|all`, `/sellall config`, `/sellall status`, `/sellall debug`, `/sellall help`.
+`/sellall` (Sell All), `/sellall upto [poor|common|uncommon|rare|epic]`, `/sellall junk`, `/sellall auto off|junk|quality|all`, `/sellall config`, `/sellall status`, `/sellall debug`, `/sellall test` (self-tests), `/sellall help`.
+
+Addon developers: with [Mechanic](https://github.com/Falkicon/Mechanic) installed (optional), the self-tests also show in its Tests tab and debug lines in its console.
 
 VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
 

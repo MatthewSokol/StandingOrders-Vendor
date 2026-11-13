@@ -8,7 +8,7 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 
 - **Install:** `install.ps1` copies to `_forever_\Interface\AddOns\SellAll` and fills the .toc's `@project-version@` from `git describe`. The pipeline's verify stage compares the copy, ignoring the Version line.
 - **How to test:** mention `/sellall status` and `/sellall debug` where they help. Install Faves too when testing (`install.ps1` in its repo).
-- **Releases:** `TESTING.md` is the release checklist. `package.ps1` builds `dist/SellAll-<version>.zip` from the `vX.Y.Z` tag on HEAD (`-Version` for a test build).
+- **Releases:** [RELEASING.md](RELEASING.md) maps the release pipeline onto the skills; `TESTING.md` is the staged checklist (step ids match the test journal, `SellAllDB.journal`, which `tools/release-check.js` reads after the game exits). `package.ps1` builds `dist/SellAll-<version>.zip` from the `vX.Y.Z` tag on HEAD (`-Version` for a test build).
 
 ## Notes
 
