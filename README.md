@@ -2,9 +2,9 @@
 
 <img src="docs/logo.png" alt="Standing Orders: Vendor logo: a coin pouch tipping gold coins and a gray junk item" width="160" align="right">
 
-Sell junk, everything up to a quality you pick, or your whole bag with one click at any vendor in **WoW Forever**. It skips anything you protect with Standing Orders: Tags, and can sell your junk by itself as soon as you open a vendor.
+Sell junk, everything up to a quality you pick, or your whole bag with one click at any vendor in **WoW Forever**. It skips anything you protect with Standing Orders: Quartermaster, and can sell your junk by itself as soon as you open a vendor.
 
-Part of **Standing Orders**, a set of addons that each work on their own: Vendor sells, [Tags](https://www.curseforge.com/wow/addons/standing-orders-tags) marks and protects your items, and Mail sends them to your alts.
+Part of **Standing Orders**, a set of addons that each work on their own: Vendor sells, [Quartermaster](https://www.curseforge.com/wow/addons/standing-orders-quartermaster) marks and protects your items, and Mail sends them to your alts.
 
 ## Features
 
@@ -12,7 +12,7 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 - **Pick the quality:** sell Poor up to Epic, plus everything below it, from a menu with each quality in its color.
 - **Keeps crafting materials:** white cloth, herbs and ore stay in your bags when you sell up to Common, unless you choose to include them.
 - **Sells junk when a vendor opens** (on by default). You can also make it do nothing, sell up to a quality, or Sell All.
-- **Never sells what you protect:** with [Standing Orders: Tags](https://www.curseforge.com/wow/addons/standing-orders-tags), items marked Confirm, Locked or Always on me are always skipped.
+- **Never sells what you protect:** with [Standing Orders: Quartermaster](https://www.curseforge.com/wow/addons/standing-orders-quartermaster), items marked Confirm, Locked or Always on me are always skipped.
 - **Works with VendorFlip:** Sell All leaves the items VendorFlip is holding to post or disenchant alone.
 
 ## How to use it
@@ -39,16 +39,16 @@ It only sells while a vendor window you opened is open, with the same action as 
 
 - **When a vendor opens:** do nothing, Sell Junk (the default), Sell up to a quality, or Sell All.
 - **Include white crafting materials** (off by default): when off, selling up to Common or higher keeps white trade goods and reagents, while white gear and weapons still sell. Items marked Junk always sell.
-- **Auto-mark Junk** (off by default, needs Standing Orders: Tags): unmarked items at or below a quality you pick are marked Junk when they land in your bags. Each item is only auto-marked once, so if you change it back, it stays changed. When Tags does its own auto-marking, Vendor leaves it to Tags.
-- **Standing Orders: Tags:** whether new marks apply to all your characters or just this one.
+- **Auto-mark Junk** (off by default, needs Standing Orders: Quartermaster): unmarked items at or below a quality you pick are marked Junk when they land in your bags. Each item is only auto-marked once, so if you change it back, it stays changed. When Quartermaster does its own auto-marking, Vendor leaves it to Quartermaster.
+- **Standing Orders: Quartermaster:** whether new marks apply to all your characters or just this one.
 
 ## Commands
 
 `/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov config`, `/sov status`, `/sov debug`, `/sov test` (self-tests), `/sov help`. The old `/sellall` still works the same.
 
-Item levels and protection belong to Standing Orders: Tags (`/sot help`). `/sov lock <item>`, `/sov list`, `/sov intro` and `/sov log` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
+Item levels and protection belong to Standing Orders: Quartermaster (`/soq help`). `/sov lock <item>`, `/sov list`, `/sov intro` and `/sov log` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
 
-## Without Standing Orders: Tags
+## Without Standing Orders: Quartermaster
 
 Vendor works on its own, but then nothing is protected: it warns you at login, Sell All sells everything with a vendor price, and Junk means gray items.
 

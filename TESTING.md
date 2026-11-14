@@ -75,7 +75,7 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 - [ ] 2.2.2.10 `/sov auto quality` changes it and the panel shows the change. `/sov auto off` stops it, and `/sov auto junk` turns it back on
 - [ ] 2.2.2.11 Auto-mark (when Faves doesn't do it): on, Poor. Gray items become Junk and chat lists them once. An item you raise back to Normal isn't re-marked
 - [ ] 2.2.2.12 With Faves' own auto-marking, the panel shows "Open Standing Orders settings" instead
-- [ ] 2.2.2.13 The Standing Orders: Tags section's "all my characters / this character only" switch matches `/sot scope`
+- [ ] 2.2.2.13 The Standing Orders: Quartermaster section's "all my characters / this character only" switch matches `/soq scope`
 
 </details>
 
@@ -97,9 +97,9 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 - [ ] 2.2.5.1 After a full restart, the AddOn List shows **Standing Orders: Vendor** with the summary as its tooltip, and chat lines start with "Standing Orders: Vendor:"
 - [ ] 2.2.5.2 `/sov help` lists the `/sov` commands, and `/sellall help` still works the same
-- [ ] 2.2.5.3 Esc > Options > AddOns lists **Standing Orders: Vendor**, and its protection section is titled "Standing Orders: Tags"
-- [ ] 2.2.5.4 Without Faves: the login warning, the Sell All tooltip and `/sov status` say Standing Orders: Tags isn't installed, with the `standing-orders-tags` link
-- [ ] 2.2.5.5 With Faves: the Sell All tooltip says "Skips items you protect with Standing Orders", and `/sov status` shows "Standing Orders: Tags (/sot status)"
+- [ ] 2.2.5.3 Esc > Options > AddOns lists **Standing Orders: Vendor**, and its protection section is titled "Standing Orders: Quartermaster"
+- [ ] 2.2.5.4 Without Faves: the login warning, the Sell All tooltip and `/sov status` say Standing Orders: Quartermaster isn't installed, with the `standing-orders-quartermaster` link
+- [ ] 2.2.5.5 With Faves: the Sell All tooltip says "Skips items you protect with Standing Orders", and `/sov status` shows "Standing Orders: Quartermaster (/soq status)"
 - [ ] 2.2.5.6 Your settings from before the rename are kept (quality picked, when a vendor opens)
 
 </details>
