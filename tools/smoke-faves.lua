@@ -28,7 +28,7 @@ LibStub = function(major, silent)
 end
 
 -- A SellAll test build kept item levels itself: they move to Faves at login.
-SellAllDB = { items = { [600] = LOCK } }
+StandingOrdersVendorDB = { items = { [600] = LOCK } }
 
 STUB_BAGS[0] = {
   [1] = { itemID = 100, quality = 0, price = 5 },               -- Junk
@@ -41,9 +41,9 @@ STUB_BAGS[0] = {
 }
 
 LOGIN()
-local SA = SellAll
+local SA = StandingOrdersVendor
 EXPECT("old levels moved to Faves", imported == 1 and levels[600] == LOCK, imported)
-EXPECT("old levels removed from SellAllDB", SellAllDB.items == nil)
+EXPECT("old levels removed from StandingOrdersVendorDB", StandingOrdersVendorDB.items == nil)
 
 -- Mechanic registration
 local caps = registered.StandingOrders_Vendor
@@ -91,5 +91,5 @@ SLASH("list")
 EXPECT("unknown commands pass to /faves", passed == "list", passed)
 
 local migrated
-for _, e in ipairs(SellAllDB.journal or {}) do if e.step == "upgrade-migrate" then migrated = e end end
+for _, e in ipairs(StandingOrdersVendorDB.journal or {}) do if e.step == "upgrade-migrate" then migrated = e end end
 EXPECT("journal proves upgrade-migrate", migrated and migrated.ok and migrated.info == "1 levels", migrated and migrated.info)

@@ -144,8 +144,8 @@ time = os.time
 C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "test" or nil end }
 
 -- Optional globals SellAll checks for on purpose; reading them while they're nil is fine.
-local OPTIONAL = { Faves = true, VendorFlip = true, LibStub = true, MenuUtil = true, SellAllDB = true,
-  SellAllMerchantButton = true, InterfaceOptions_AddCategory = true, InterfaceOptionsFrame_OpenToCategory = true,
+local OPTIONAL = { Faves = true, VendorFlip = true, LibStub = true, MenuUtil = true, StandingOrdersVendorDB = true,
+  StandingOrdersVendorSellAllButton = true, InterfaceOptions_AddCategory = true, InterfaceOptionsFrame_OpenToCategory = true,
   GetMoneyString = true, ITEM_QUALITY_COLORS = true, GetAddOnMetadata = true }
 setmetatable(_G, { __index = function(_, k)
   if OPTIONAL[k] or (type(k) == "string" and k:match("^ITEM_QUALITY%d_DESC$")) then return nil end
@@ -179,4 +179,4 @@ function SOLD(id) for _, s in ipairs(STUB_SOLD) do if s == id then return true e
 function SOLD_LIST() local t = {}; for i, s in ipairs(STUB_SOLD) do t[i] = tostring(s) end return table.concat(t, ",") end
 function OPEN_VENDOR() STUB_MERCHANT = true; FIRE("MERCHANT_SHOW"); RUN_TIMERS() end
 function CLOSE_VENDOR() STUB_MERCHANT = false; FIRE("MERCHANT_CLOSED"); RUN_TIMERS() end
-function SLASH(msg) CALL("/sov " .. msg, SlashCmdList.SELLALL, msg); RUN_TIMERS() end
+function SLASH(msg) CALL("/sov " .. msg, SlashCmdList.SOV, msg); RUN_TIMERS() end

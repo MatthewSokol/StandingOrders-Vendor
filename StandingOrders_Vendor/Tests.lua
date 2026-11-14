@@ -5,7 +5,7 @@
 -- Tests never sell, mark or move anything, and put back any setting they change.
 -- SA.tests follows MechanicLib's tests contract: getAll, getCategories, run, runAll, getResult.
 
-local SA = _G.SellAll
+local SA = _G.StandingOrdersVendor
 local I = SA.internal
 
 local defs, byId, results = {}, {}, {}
@@ -120,7 +120,7 @@ end)
 
 Add("env.ui", "Vendor buttons and settings panel exist", "Environment", function()
   local c = Checker()
-  for _, name in ipairs({ "SellAllMerchantButton", "SellAllUpToButton", "SellAllJunkButton" }) do
+  for _, name in ipairs({ "StandingOrdersVendorSellAllButton", "StandingOrdersVendorUpToButton", "StandingOrdersVendorJunkButton" }) do
     c.eq(name, _G[name] ~= nil, true)
   end
   c.eq("Settings panel registered", I.Category() ~= nil, true)

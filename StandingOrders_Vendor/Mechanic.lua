@@ -4,7 +4,7 @@
 -- does nothing.
 
 local ADDON = ...
-local SA = _G.SellAll
+local SA = _G.StandingOrdersVendor
 
 local function MechanicLib()
   local LibStub = _G.LibStub

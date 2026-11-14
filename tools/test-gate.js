@@ -19,7 +19,7 @@ function fakeWow({ journal, errors = [] }) {
   const sv = path.join(wow, "_forever_", "WTF", "Account", "ACCOUNT1", "SavedVariables");
   fs.mkdirSync(sv, { recursive: true });
   const entry = (e) => `{ t = ${e.t || now + 5}, v = "${e.v || "v9.9.9-test"}", step = "${e.step}", ok = ${e.ok !== false}, info = "a\\"b" },`;
-  fs.writeFileSync(path.join(sv, "StandingOrders_Vendor.lua"), `SellAllDB = {\n  autopilot = "junk",\n  journal = {\n${journal.map(entry).join("\n")}\n  },\n}\n`);
+  fs.writeFileSync(path.join(sv, "StandingOrders_Vendor.lua"), `StandingOrdersVendorDB = {\n  autopilot = "junk",\n  journal = {\n${journal.map(entry).join("\n")}\n  },\n}\n`);
   const err = (e) => `{ message = [[${e.message}]], stack = [[${e.stack || ""}]], time = "${e.time || bgTime(new Date((now + 5) * 1000))}", session = 1 },`;
   fs.writeFileSync(path.join(sv, "!BugGrabber.lua"), `BugGrabberDB = { session = 1, errors = {\n${errors.map(err).join("\n")}\n} }\n`);
   return wow;

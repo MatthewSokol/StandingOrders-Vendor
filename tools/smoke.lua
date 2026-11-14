@@ -10,14 +10,14 @@ STUB_BAGS[0] = {
 }
 
 LOGIN()
-local SA = SellAll
-EXPECT("SellAll global exists", SA ~= nil)
-EXPECT("defaults: autopilot sells Junk", SellAllDB.autopilot == "junk", SellAllDB.autopilot)
-EXPECT("defaults: up to Common", SellAllDB.quality == 1, SellAllDB.quality)
-EXPECT("defaults: no auto-marking", SellAllDB.autoMark == false)
-EXPECT("vendor buttons created", SellAllMerchantButton and SellAllUpToButton and SellAllJunkButton)
+local SA = StandingOrdersVendor
+EXPECT("StandingOrdersVendor global exists", SA ~= nil)
+EXPECT("defaults: autopilot sells Junk", StandingOrdersVendorDB.autopilot == "junk", StandingOrdersVendorDB.autopilot)
+EXPECT("defaults: up to Common", StandingOrdersVendorDB.quality == 1, StandingOrdersVendorDB.quality)
+EXPECT("defaults: no auto-marking", StandingOrdersVendorDB.autoMark == false)
+EXPECT("vendor buttons created", StandingOrdersVendorSellAllButton and StandingOrdersVendorUpToButton and StandingOrdersVendorJunkButton)
 EXPECT("settings panel registered", STUB_CATEGORY and STUB_CATEGORY.name == "Standing Orders: Vendor")
-EXPECT("/sov is the command, /sellall its alias", SLASH_SELLALL1 == "/sov" and SLASH_SELLALL2 == "/sellall")
+EXPECT("/sov is the only command", SLASH_SOV1 == "/sov" and rawget(_G, "SLASH_SOV2") == nil)
 
 -- self-tests (the same ones /sellall test and Mechanic run)
 local ok, passed, failed = SA.RunTests()
@@ -40,10 +40,10 @@ EXPECT("up to Uncommon sold the white sword", SOLD(25))
 EXPECT("up to Uncommon sold the green", SOLD(200))
 EXPECT("up to Uncommon kept white cloth", not SOLD(2589))
 EXPECT("up to Uncommon kept the blue", not SOLD(300))
-EXPECT("upto remembers the quality", SellAllDB.quality == 2, SellAllDB.quality)
+EXPECT("upto remembers the quality", StandingOrdersVendorDB.quality == 2, StandingOrdersVendorDB.quality)
 
 SLASH("upto banana")
-EXPECT("bad quality name changes nothing", SellAllDB.quality == 2, SellAllDB.quality)
+EXPECT("bad quality name changes nothing", StandingOrdersVendorDB.quality == 2, StandingOrdersVendorDB.quality)
 
 -- Sell All: the rest, except the item with no vendor price.
 SLASH("")
@@ -53,27 +53,27 @@ CLOSE_VENDOR()
 
 -- Settings
 SLASH("auto quality")
-EXPECT("/sellall auto quality", SellAllDB.autopilot == "quality", SellAllDB.autopilot)
+EXPECT("/sellall auto quality", StandingOrdersVendorDB.autopilot == "quality", StandingOrdersVendorDB.autopilot)
 SLASH("auto nonsense")
-EXPECT("bad autopilot mode changes nothing", SellAllDB.autopilot == "quality", SellAllDB.autopilot)
+EXPECT("bad autopilot mode changes nothing", StandingOrdersVendorDB.autopilot == "quality", StandingOrdersVendorDB.autopilot)
 SLASH("config")
 EXPECT("/sov config opens the panel", STUB_OPENED == 42)
 CALL("panel OnShow", STUB_CATEGORY.panel:GetScript("OnShow"))
 -- Without MenuUtil the picker cycles: left-click goes up a quality.
-SellAllDB.quality = 1
-CALL("quality picker click", SellAllUpToButton:GetScript("OnClick"), SellAllUpToButton, "RightButton")
-EXPECT("picker moved up to Uncommon", SellAllDB.quality == 2, SellAllDB.quality)
-CALL("Sell All tooltip", SellAllMerchantButton:GetScript("OnEnter"), SellAllMerchantButton)
+StandingOrdersVendorDB.quality = 1
+CALL("quality picker click", StandingOrdersVendorUpToButton:GetScript("OnClick"), StandingOrdersVendorUpToButton, "RightButton")
+EXPECT("picker moved up to Uncommon", StandingOrdersVendorDB.quality == 2, StandingOrdersVendorDB.quality)
+CALL("Sell All tooltip", StandingOrdersVendorSellAllButton:GetScript("OnEnter"), StandingOrdersVendorSellAllButton)
 
 SLASH("debug")
-EXPECT("debug toggles on", SellAllDB.debug == true)
+EXPECT("debug toggles on", StandingOrdersVendorDB.debug == true)
 SLASH("test")
 EXPECT("debug lines are kept for Mechanic", #SA.debugBuffer > 0, #SA.debugBuffer)
 EXPECT("not registered with Mechanic (not installed)", SA.OnDebug == nil)
 
 -- Test journal: what the release gate reads (step ids match TESTING.md)
 local seen = {}
-for _, e in ipairs(SellAllDB.journal or {}) do
+for _, e in ipairs(StandingOrdersVendorDB.journal or {}) do
   EXPECT("journal entry " .. tostring(e.step) .. " is stamped with the build", e.v == "test" and type(e.t) == "number", e.v)
   seen[e.step] = seen[e.step] or e.ok
 end

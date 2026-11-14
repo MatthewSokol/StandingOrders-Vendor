@@ -4,7 +4,7 @@
 
 local ADDON = ...
 local SA = {}
-_G.SellAll = SA
+_G.StandingOrdersVendor = SA
 
 local KS = _G.Faves -- loaded first when installed (## OptionalDeps: Faves)
 local JUNK, NORMAL, CONFIRM, LOCK = 1, 2, 3, 4
@@ -46,7 +46,7 @@ local function Debug(msg, ...)
   if db and db.debug then Print("|cff888888[debug]|r %s", msg) end
 end
 
--- Test journal (wow-mod-dev): a short capped log in SellAllDB, each entry stamped with this build's
+-- Test journal (wow-mod-dev): a short capped log in StandingOrdersVendorDB, each entry stamped with this build's
 -- version, which tools/release-check.js reads after the game exits to tick release-checklist steps.
 -- Step ids match TESTING.md. Only counts and results go in: never names.
 local JOURNAL_MAX = 200
@@ -96,7 +96,7 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Levels (Faves when it's installed)
 
--- Without Faves, levels kept by SellAll test builds (SellAllDB.items, left in place so Faves can
+-- Without Faves, levels kept by SellAll test builds (StandingOrdersVendorDB.items, left in place so Faves can
 -- import them later) still count, and gray items are Junk.
 local function Level(id, quality)
   if KS then return KS.GetLevel(id) end
@@ -387,9 +387,9 @@ local function SmallButton(name, parent, text, width)
 end
 
 local function CreateMerchantButtons()
-  if not MerchantFrame or SellAllMerchantButton then return end
+  if not MerchantFrame or StandingOrdersVendorSellAllButton then return end
 
-  local junk = SmallButton("SellAllJunkButton", MerchantFrame, "Junk", 46)
+  local junk = SmallButton("StandingOrdersVendorJunkButton", MerchantFrame, "Junk", 46)
   junk:SetPoint("TOPRIGHT", MerchantFrame, "BOTTOMRIGHT", 0, -2)
   junk:SetScript("OnClick", function() SA:SellJunk() end)
   Tip(junk, function(tip)
@@ -398,7 +398,7 @@ local function CreateMerchantButtons()
   end)
 
   -- "Up to <quality>" sells; its arrow (or a right-click) picks the quality.
-  local upTo = SmallButton("SellAllUpToButton", MerchantFrame, "", 62)
+  local upTo = SmallButton("StandingOrdersVendorUpToButton", MerchantFrame, "", 62)
   local pick = CreateQualityPicker(MerchantFrame, 22, function() return db.quality end,
     function(q) db.quality = q end, function(tip)
       tip:AddLine("Sell up to which quality?")
@@ -426,7 +426,7 @@ local function CreateMerchantButtons()
   end)
   pick:Refresh()
 
-  local all = SmallButton("SellAllMerchantButton", MerchantFrame, "Sell All", 64)
+  local all = SmallButton("StandingOrdersVendorSellAllButton", MerchantFrame, "Sell All", 64)
   all:SetPoint("RIGHT", upTo, "LEFT", -2, 0)
   all:SetScript("OnClick", function() SA:SellAll() end)
   Tip(all, function(tip)
@@ -588,7 +588,7 @@ function SA:OpenSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- Moving levels from SellAll test builds (SellAllDB.items) into Faves, once.
+-- Moving levels from SellAll test builds (StandingOrdersVendorDB.items) into Faves, once.
 
 local function MigrateLevels()
   if not KS or type(db.items) ~= "table" then return end
@@ -666,9 +666,8 @@ local function ParseQuality(word)
   if word == "purple" then return 4 end
 end
 
-SLASH_SELLALL1 = "/sov"
-SLASH_SELLALL2 = "/sellall" -- the old name, kept as an alias
-SlashCmdList.SELLALL = function(msg)
+SLASH_SOV1 = "/sov"
+SlashCmdList.SOV = function(msg)
   local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
   cmd = cmd:lower()
   if cmd == "" then
@@ -745,8 +744,8 @@ f:RegisterEvent("BAG_UPDATE_DELAYED")
 
 f:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
-    SellAllDB = SellAllDB or {}
-    db = SellAllDB
+    StandingOrdersVendorDB = StandingOrdersVendorDB or {}
+    db = StandingOrdersVendorDB
     -- Settings. Defaults: sell Junk at vendors, no auto-marking. (autoJunk was the old on/off switch.)
     if db.autopilot == nil then db.autopilot = (db.autoJunk == false) and "off" or "junk" end
     db.autoJunk = nil

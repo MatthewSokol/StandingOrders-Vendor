@@ -4,7 +4,7 @@
 // Best started as a background task that waits for the game to exit:
 //   node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js watch -- node tools/release-check.js
 //
-// Checks: the installed copy matches the repo (the .toc Version line aside); the test journal (SellAllDB.journal)
+// Checks: the installed copy matches the repo (the .toc Version line aside); the test journal (StandingOrdersVendorDB.journal)
 // has the required steps, ok, for the installed version and written after the install; BugGrabber saved no
 // SellAll errors since the install. Account folder names are masked in the output.
 const fs = require("fs"), path = require("path");
@@ -70,7 +70,7 @@ const proven = {};
 for (const acct of accounts()) {
   const file = path.join(acct.sv, "StandingOrders_Vendor.lua");
   if (!fs.existsSync(file)) continue;
-  const db = readGlobal(file, "SellAllDB");
+  const db = readGlobal(file, "StandingOrdersVendorDB");
   for (const e of (db && db.journal) || []) {
     if (e.v !== version || e.t * 1000 < installTime - 2000) continue;
     const p = proven[e.step] || (proven[e.step] = { ok: true, info: e.info, n: 0 });

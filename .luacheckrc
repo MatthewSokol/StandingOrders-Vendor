@@ -8,9 +8,9 @@ ignore = {
 
 -- Globals SellAll creates or writes.
 globals = {
-  "SellAll",
-  "SellAllDB",
-  "SLASH_SELLALL1",
+  "StandingOrdersVendor",
+  "StandingOrdersVendorDB",
+  "SLASH_SOV1",
   "SlashCmdList",
 }
 
@@ -20,6 +20,6 @@ read_globals = {
   "GameTooltip", "GameTooltip_Hide", "GetAddOnMetadata", "GetCoinTextureString", "GetItemInfo", "GetItemInfoInstant",
   "GetMoney", "GetMoneyString", "InterfaceOptions_AddCategory", "InterfaceOptionsFrame_OpenToCategory",
   "ITEM_QUALITY_COLORS", "LibStub", "MenuUtil", "MerchantFrame", "NUM_BAG_SLOTS", "Settings", "UIErrorsFrame",
-  "SellAllMerchantButton", "SellAllUpToButton", "SellAllJunkButton",
+  "StandingOrdersVendorSellAllButton", "StandingOrdersVendorUpToButton", "StandingOrdersVendorJunkButton",
   "Faves", "VendorFlip",
 }
