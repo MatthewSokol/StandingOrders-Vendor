@@ -1,5 +1,5 @@
 -- Optional Mechanic integration. Mechanic (github.com/Falkicon/Mechanic) is an addon developer's tool
--- that most players won't have. When it's installed, SellAll shows up in its Tests tab (the same
+-- that most players won't have. When it's installed, Vendor shows up in its Tests tab (the same
 -- self-tests as /sov test) and its debug lines go to Mechanic's console. Without it this file
 -- does nothing.
 

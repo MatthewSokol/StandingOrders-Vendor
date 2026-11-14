@@ -1,7 +1,7 @@
 {
   "name": "sellall-tools",
   "private": true,
-  "description": "Dev checks for SellAll: Lua VM smoke tests (fengari)",
+  "description": "Dev checks for Vendor: Lua VM smoke tests (fengari)",
   "dependencies": {
     "fengari": "0.1.4"
   }

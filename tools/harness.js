@@ -1,8 +1,8 @@
 // Runs smoke scripts against the addon in a Lua 5.3 VM (fengari) with stubbed WoW API. Each script gets
 // a fresh VM: tools/wowstub.lua runs first, then the script, which calls LOAD_ADDON() when its setup is
-// done (fake Faves, fake Mechanic, saved variables...) and then fires events and slash commands.
+// done (fake Quartermaster, fake Mechanic, saved variables...) and then fires events and slash commands.
 //
-//   node tools/harness.js tools/smoke.lua tools/smoke-faves.lua
+//   node tools/harness.js tools/smoke.lua tools/smoke-quartermaster.lua
 //
 // Exits 1 if any line starts with ERROR, FAIL, LOAD ERROR, COMPILE ERROR, UNDEFINED or HARNESS.
 // Setup once: (cd tools && npm install)

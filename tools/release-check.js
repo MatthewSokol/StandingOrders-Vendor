@@ -6,7 +6,7 @@
 //
 // Checks: the installed copy matches the repo (the .toc Version line aside); the test journal (StandingOrdersVendorDB.journal)
 // has the required steps, ok, for the installed version and written after the install; BugGrabber saved no
-// SellAll errors since the install. Account folder names are masked in the output.
+// Vendor errors since the install. Account folder names are masked in the output.
 const fs = require("fs"), path = require("path");
 const { lua, lauxlib, lualib, to_luastring } = require("fengari");
 
@@ -83,7 +83,7 @@ for (const [step, p] of Object.entries(proven).sort()) {
 }
 for (const step of required) proven[step] ? (proven[step].ok && pass(`journal proves ${step}`)) : fail(`journal has no ${step} for ${version} since the install`);
 
-// 3. BugGrabber errors from SellAll since the install
+// 3. BugGrabber errors from Vendor since the install
 let errors = 0, sawBugGrabber = false;
 for (const acct of accounts()) {
   const file = path.join(acct.sv, "!BugGrabber.lua");
@@ -101,7 +101,7 @@ for (const acct of accounts()) {
   }
 }
 if (!sawBugGrabber) console.log("NOTE  BugGrabber isn't installed: Lua errors can't be checked from disk");
-else errors ? fail(`${errors} SellAll Lua error(s) since the install`) : pass("no SellAll Lua errors since the install");
+else errors ? fail(`${errors} Vendor Lua error(s) since the install`) : pass("no Vendor Lua errors since the install");
 
 console.log(failed ? `\nGATE NOT GREEN: ${failed} failed` : "\nGATE GREEN");
 process.exit(failed ? 1 : 0);

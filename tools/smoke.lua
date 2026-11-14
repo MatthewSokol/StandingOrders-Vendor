@@ -1,4 +1,4 @@
--- Without Faves or Mechanic (what most players have): Junk means gray, nothing is protected.
+-- Without Quartermaster or Mechanic (what most players have): Junk means gray, nothing is protected.
 -- Bags: gray junk, white cloth, white sword, green, blue, and an item with no vendor price.
 STUB_BAGS[0] = {
   [1] = { itemID = 100, quality = 0, price = 5 },
@@ -21,7 +21,7 @@ EXPECT("/sov is the only command", SLASH_SOV1 == "/sov" and rawget(_G, "SLASH_SO
 
 -- self-tests (the same ones /sellall test and Mechanic run)
 local ok, passed, failed = SA.RunTests()
-EXPECT("self-tests pass without Faves", ok, failed .. " failed")
+EXPECT("self-tests pass without Quartermaster", ok, failed .. " failed")
 EXPECT("self-tests ran", passed == #SA.tests.getAll(), passed)
 
 SLASH("help")

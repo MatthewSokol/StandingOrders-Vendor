@@ -17,7 +17,7 @@
       "node tools/check-all.js --static"
     ],
     "test": [
-      "node tools/harness.js tools/smoke.lua tools/smoke-faves.lua",
+      "node tools/harness.js tools/smoke.lua tools/smoke-quartermaster.lua",
       "node tools/test-gate.js"
     ],
     "tryout": [

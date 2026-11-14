@@ -32,7 +32,7 @@ const cases = [
   ["red: journal only from an older version", { journal: good.map((e) => ({ ...e, v: "v1.0.0" })) }, 1],
   ["red: journal written before the install", { journal: good.map((e) => ({ ...e, t: now - 3600 })) }, 1],
   ["red: self-test failed", { journal: [{ step: "smoke-login" }, { step: "smoke-selftest", ok: false }] }, 1],
-  ["red: a SellAll Lua error since the install", { journal: good,
+  ["red: a Vendor Lua error since the install", { journal: good,
     errors: [{ message: "Interface/AddOns/StandingOrders_Vendor/Vendor.lua:10: attempt to index nil", stack: "" }] }, 1],
 ];
 

@@ -31,9 +31,9 @@ missing.length ? fail("TOC files exist", missing.join(", ")) : pass("TOC files e
 const unlisted = fs.readdirSync(dir).filter((f) => f.endsWith(".lua") && !files.includes(f));
 unlisted.length ? fail("Every .lua is in the TOC", unlisted.join(", ")) : pass("Every .lua is in the TOC");
 const deps = (meta.OptionalDeps || "").split(",").map((s) => s.trim());
-deps.includes("Faves") && deps.includes("!Mechanic") && !meta.Dependencies && !meta.RequiredDeps
-  ? pass("Faves and Mechanic are optional", meta.OptionalDeps)
-  : fail("Faves and Mechanic are optional", `OptionalDeps: ${meta.OptionalDeps}, Dependencies: ${meta.Dependencies || meta.RequiredDeps}`);
+deps.includes("StandingOrders_Quartermaster") && deps.includes("!Mechanic") && !meta.Dependencies && !meta.RequiredDeps
+  ? pass("Quartermaster and Mechanic are optional", meta.OptionalDeps)
+  : fail("Quartermaster and Mechanic are optional", `OptionalDeps: ${meta.OptionalDeps}, Dependencies: ${meta.Dependencies || meta.RequiredDeps}`);
 meta["X-Curse-Project-ID"] ? pass("CurseForge project ID", meta["X-Curse-Project-ID"])
   : warn("CurseForge project ID", "add ## X-Curse-Project-ID once the project exists");
 
@@ -50,14 +50,14 @@ for (const f of files.filter((f) => f.endsWith(".lua"))) {
   r.status === 0 ? pass("Lua structure " + f) : fail("Lua structure " + f, (r.stderr || r.stdout).trim());
 }
 
-// 4. Smoke tests in a Lua VM (load, login, vendor, every button and command; with and without Faves/Mechanic)
+// 4. Smoke tests in a Lua VM (load, login, vendor, every button and command; with and without Quartermaster/Mechanic)
 if (staticOnly) {
   // the pipeline's test stage runs them
 } else if (!fs.existsSync(path.join(__dirname, "node_modules", "fengari"))) {
   fail("Smoke tests", "run (cd tools && npm install) first");
 } else {
   const r = spawnSync(process.execPath, [path.join(__dirname, "harness.js"),
-    path.join(__dirname, "smoke.lua"), path.join(__dirname, "smoke-faves.lua")], { encoding: "utf8" });
+    path.join(__dirname, "smoke.lua"), path.join(__dirname, "smoke-quartermaster.lua")], { encoding: "utf8" });
   const summary = (r.stdout.match(/(\d+ checks, \d+ failure\(s\))\s*$/) || [])[1] || "no summary";
   if (r.status === 0) pass("Smoke tests", summary);
   else {

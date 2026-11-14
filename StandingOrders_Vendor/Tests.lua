@@ -1,4 +1,4 @@
--- SellAll self-tests. One list, three ways to run it:
+-- Vendor self-tests. One list, three ways to run it:
 --   * in game: /sov test (no other addon needed)
 --   * Mechanic's Tests tab, when Mechanic is installed (Mechanic.lua registers SA.tests)
 --   * offline: node tools/harness.js (tools/smoke.lua runs them in a Lua VM with stubbed WoW API)
@@ -38,7 +38,7 @@ local function Checker()
   return c
 end
 
--- Faves' "Mail" (1.5) and "Always on me" (5) levels: no SellAll mode may ever sell them.
+-- Quartermaster's "Mail" (1.5) and "Always on me" (5) levels: no Vendor mode may ever sell them.
 local MAIL, ONME = 1.5, 5
 
 ---------------------------------------------------------------------------------------------------
@@ -103,7 +103,7 @@ Add("commands.quality", "/sov upto understands quality names", "Commands", funct
 end)
 
 ---------------------------------------------------------------------------------------------------
--- Environment: how SellAll is set up on this character
+-- Environment: how Vendor is set up on this character
 
 Add("env.settings", "Saved settings are valid", "Environment", function()
   local c, db = Checker(), I.DB()
@@ -127,18 +127,18 @@ Add("env.ui", "Vendor buttons and settings panel exist", "Environment", function
   return c.result("Buttons and panel are there")
 end)
 
-Add("env.faves", "Standing Orders: Quartermaster (optional) is usable", "Environment", function()
-  local c, KS = Checker(), I.Faves()
+Add("env.quartermaster", "Standing Orders: Quartermaster (optional) is usable", "Environment", function()
+  local c, KS = Checker(), I.Quartermaster()
   if not KS then
     c.warn("Standing Orders: Quartermaster", "not installed: nothing is protected, Junk means gray")
     return c.result("Standing Orders: Quartermaster isn't installed (optional)")
   end
   for _, fn in ipairs({ "GetLevel", "IsLocked", "Guard", "SetLevel" }) do
-    c.eq("Faves." .. fn, type(KS[fn]), "function")
+    c.eq("StandingOrdersQuartermaster." .. fn, type(KS[fn]), "function")
   end
-  c.eq("Faves.LEVELS.JUNK", KS.LEVELS and KS.LEVELS.JUNK, I.LEVELS.JUNK)
-  c.eq("Faves.LEVELS.NORMAL", KS.LEVELS and KS.LEVELS.NORMAL, I.LEVELS.NORMAL)
-  c.eq("Faves.LEVELS.CONFIRM", KS.LEVELS and KS.LEVELS.CONFIRM, I.LEVELS.CONFIRM)
+  c.eq("StandingOrdersQuartermaster.LEVELS.JUNK", KS.LEVELS and KS.LEVELS.JUNK, I.LEVELS.JUNK)
+  c.eq("StandingOrdersQuartermaster.LEVELS.NORMAL", KS.LEVELS and KS.LEVELS.NORMAL, I.LEVELS.NORMAL)
+  c.eq("StandingOrdersQuartermaster.LEVELS.CONFIRM", KS.LEVELS and KS.LEVELS.CONFIRM, I.LEVELS.CONFIRM)
   if KS.AUTO_MARKS then c.warn("Auto-mark Junk", "done by Standing Orders") end
   return c.result("Standing Orders: Quartermaster is installed and its API matches")
 end)
