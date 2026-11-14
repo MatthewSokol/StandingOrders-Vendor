@@ -1,13 +1,13 @@
 ## Interface: 16001
-## Title: SellAll: Sell Junk at Vendors
-## Notes: Sells your junk, or everything up to a quality you pick, with one click at any vendor, and skips what you protect with Faves.
+## Title: Standing Orders: Vendor
+## Notes: Sells your junk, or everything up to a quality you pick, with one click at any vendor, and skips what you protect with Standing Orders.
 ## Author: MatthewSokol
 ## Version: @project-version@
 ## OptionalDeps: Faves, !Mechanic
 ## SavedVariables: SellAllDB
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
 ## Category: Inventory
-## X-Website: https://www.curseforge.com/wow/addons/sellall
+## X-Website: https://www.curseforge.com/wow/addons/standing-orders-vendor
 ## X-License: MIT
 
 SellAll.lua

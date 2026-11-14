@@ -1,4 +1,4 @@
--- SellAll: one-click selling at vendors, three ways: Sell All, Sell up to a quality, and Sell Junk.
+-- Standing Orders: Vendor (folder and globals: SellAll): one-click selling at vendors, three ways: Sell All, Sell up to a quality, and Sell Junk.
 -- Item protection lives in Faves (an optional dependency): with it, every mode skips Confirm/Locked
 -- items and Junk means Faves Junk. Without it SellAll still works, warns at login, and Junk means gray.
 
@@ -16,7 +16,7 @@ local BATCH, DELAY, SETTLE, MAX_PASSES, MAX_SETTLES = 4, 0.1, 0.5, 3, 6
 local C = C_Container
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local NUM_BAGS = NUM_BAG_SLOTS or 4
-local FAVES_URL = "curseforge.com/wow/addons/faves"
+local FAVES_URL = "curseforge.com/wow/addons/standing-orders-command"
 
 -- Qualities the "up to" picker offers: Poor (gray) to Epic.
 local MAX_QUALITY = 4
@@ -30,7 +30,7 @@ local merchantOpen = false
 
 local function Print(msg, ...)
   if select("#", ...) > 0 then msg = msg:format(...) end
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99SellAll|r: " .. msg)
+  DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99Standing Orders: Vendor|r: " .. msg)
 end
 
 -- Debug lines are always kept (the last 200) so Mechanic's console can show them; /sellall debug
@@ -363,9 +363,9 @@ end
 
 local function ProtectionLine(tip)
   if KS then
-    tip:AddLine("Skips items Faves has as Confirm, Locked or Always on me.", 1, 1, 1, true)
+    tip:AddLine("Skips items you protect with Standing Orders (Confirm, Locked or Always on me).", 1, 1, 1, true)
   else
-    tip:AddLine("Faves isn't installed, so no items are protected. Get Faves to mark items to keep.", 1, 0.5, 0.25, true)
+    tip:AddLine("Standing Orders: Command isn't installed, so no items are protected. Get it to mark items to keep.", 1, 0.5, 0.25, true)
   end
 end
 
@@ -373,7 +373,7 @@ local function Tip(button, build)
   button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     build(GameTooltip)
-    GameTooltip:AddLine("Settings: /sellall config", 0.6, 0.6, 0.6)
+    GameTooltip:AddLine("Settings: /sov config", 0.6, 0.6, 0.6)
     GameTooltip:Show()
   end)
   button:SetScript("OnLeave", GameTooltip_Hide)
@@ -394,7 +394,7 @@ local function CreateMerchantButtons()
   junk:SetScript("OnClick", function() SA:SellJunk() end)
   Tip(junk, function(tip)
     tip:AddLine("Sell Junk")
-    tip:AddLine(KS and "Sells only items marked Junk in Faves." or "Sells only gray items.", 1, 1, 1, true)
+    tip:AddLine(KS and "Sells only items marked Junk in Standing Orders." or "Sells only gray items.", 1, 1, 1, true)
   end)
 
   -- "Up to <quality>" sells; its arrow (or a right-click) picks the quality.
@@ -420,7 +420,7 @@ local function CreateMerchantButtons()
     tip:AddLine("Sell up to " .. QualityText(db.quality))
     tip:AddLine("Sells every bag item of this quality or lower, plus Junk. Click the arrow (or right-click) to pick the quality.", 1, 1, 1, true)
     if db.quality >= 1 and not db.includeWhiteMats then
-      tip:AddLine("Keeps white crafting materials (cloth, herbs, ore...). Change that in /sellall config.", 1, 1, 1, true)
+      tip:AddLine("Keeps white crafting materials (cloth, herbs, ore...). Change that in /sov config.", 1, 1, 1, true)
     end
     ProtectionLine(tip)
   end)
@@ -438,7 +438,7 @@ local function CreateMerchantButtons()
 end
 
 ---------------------------------------------------------------------------------------------------
--- Settings panel (Esc > Options > AddOns > SellAll, or /sellall config)
+-- Settings panel (Esc > Options > AddOns > SellAll, or /sov config)
 
 local category
 local panelRefreshers = {}
@@ -480,11 +480,11 @@ local AUTOPILOT_TEXT = {
 
 local function CreatePanel()
   local panel = CreateFrame("Frame")
-  panel.name = "SellAll"
+  panel.name = "Standing Orders: Vendor"
 
   local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("TOPLEFT", 16, -16)
-  title:SetText("SellAll")
+  title:SetText("Standing Orders: Vendor")
 
   local h1 = Header(panel, "When a vendor opens", title, -16)
   local prev = h1
@@ -514,11 +514,11 @@ local function CreatePanel()
   local h2 = Header(panel, "Auto-mark Junk", prev)
   local markNote
   if FavesAutoMarks() then
-    markNote = Note(panel, "Faves marks new items as Junk or Mail for you. Choose what it marks in Faves' settings.", h2, 0, -6)
+    markNote = Note(panel, "Standing Orders marks new items as Junk or Mail for you. Choose what it marks in its settings.", h2, 0, -6)
     local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     open:SetSize(150, 22)
     open:SetPoint("TOPLEFT", markNote, "BOTTOMLEFT", 0, -6)
-    open:SetText("Open Faves settings")
+    open:SetText("Open Standing Orders settings")
     open:SetScript("OnClick", function()
       if KS.OpenSettings then KS.OpenSettings() elseif SlashCmdList.FAVES then SlashCmdList.FAVES("settings") end
     end)
@@ -535,14 +535,14 @@ local function CreatePanel()
     mPick:SetPoint("LEFT", mark.Text, "RIGHT", 8, 0)
     markNote = Note(panel, KS
       and "Only unmarked items, and each item only once: if you change an auto-marked item's level, it stays changed. Items with no vendor price and VendorFlip's held items are left alone."
-      or ("|cffff8040Needs Faves (" .. FAVES_URL .. "): Junk marks are kept by Faves.|r"), mark, 26, -2)
+      or ("|cffff8040Needs Standing Orders: Command (" .. FAVES_URL .. "): it keeps the Junk marks.|r"), mark, 26, -2)
     panelRefreshers[#panelRefreshers + 1] = function()
       mark:SetChecked(db.autoMark)
       mark:SetEnabled(KS ~= nil)
     end
   end
 
-  local h3 = Header(panel, "Faves", markNote)
+  local h3 = Header(panel, "Standing Orders: Command", markNote)
   local last
   if KS and KS.GetScope then
     local acct = Check(panel, "New marks apply to all my characters", h3, 0, -6, function()
@@ -559,7 +559,7 @@ local function CreatePanel()
       char:SetChecked(KS.GetScope() == "char")
     end
   else
-    last = Note(panel, "|cffff8040Faves isn't installed, so no items are protected.|r Get Faves (" .. FAVES_URL ..
+    last = Note(panel, "|cffff8040Standing Orders: Command isn't installed, so no items are protected.|r Get it (" .. FAVES_URL ..
       ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
   end
 
@@ -596,7 +596,7 @@ local function MigrateLevels()
   db.items = nil
   db.log, db.introSeen = nil, nil -- now kept by Faves
   if n > 0 then
-    Print("Moved %d item levels to Faves, which now handles item protection.", n)
+    Print("Moved %d item levels to Standing Orders: Command, which now handles item protection.", n)
     Journal("upgrade-migrate", true, n .. " levels")
   end
 end
@@ -604,8 +604,8 @@ end
 -- Without Faves, say so at every login: nothing is protected.
 local function WarnNoFaves()
   if KS then return end
-  Print("|cffff8040Faves isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
-    "Get Faves (%s) to mark items Junk, Confirm or Locked.", FAVES_URL)
+  Print("|cffff8040Standing Orders: Command isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
+    "Get it (%s) to mark items Junk, Confirm or Locked.", FAVES_URL)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -621,18 +621,18 @@ end
 
 local function Help()
   Print("Commands:")
-  print("  /sellall - sell everything except protected items and VendorFlip's held flips (vendor must be open)")
-  print("  /sellall upto [poor||common||uncommon||rare||epic] - sell that quality and lower (default: the one picked)")
-  print("  /sellall junk - sell only Junk items")
-  print("  /sellall auto off||junk||quality||all - what to do when a vendor opens (now: " .. ModeText() .. ")")
-  print("  /sellall config - open the settings")
-  print("  /sellall status - show settings")
-  print("  /sellall debug - toggle debug messages")
-  print("  /sellall test - run SellAll's self-tests")
+  print("  /sov - sell everything except protected items and VendorFlip's held flips (vendor must be open)")
+  print("  /sov upto [poor||common||uncommon||rare||epic] - sell that quality and lower (default: the one picked)")
+  print("  /sov junk - sell only Junk items")
+  print("  /sov auto off||junk||quality||all - what to do when a vendor opens (now: " .. ModeText() .. ")")
+  print("  /sov config - open the settings")
+  print("  /sov status - show settings")
+  print("  /sov debug - toggle debug messages")
+  print("  /sov test - run the self-tests")
   if KS then
-    print("  Item levels (Junk, Confirm, Locked) are set with Faves: Alt+Click items in your bags, or /faves help.")
+    print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Command: Alt+Click items in your bags, or /soc help.")
   else
-    print("  Without Faves, Junk means gray items. Install Faves (" .. FAVES_URL .. ") to mark items Junk, Confirm or Locked.")
+    print("  Without Standing Orders: Command, Junk means gray items. Install it (" .. FAVES_URL .. ") to mark items Junk, Confirm or Locked.")
   end
 end
 
@@ -641,14 +641,14 @@ local function Status()
   print("  vendor open: " .. tostring(merchantOpen) .. ", when a vendor opens: " .. ModeText())
   print("  up to a quality: " .. QualityText(db.quality) .. ", white crafting materials " ..
     (db.includeWhiteMats and "included" or "kept"))
-  if FavesAutoMarks() then print("  auto-mark Junk: done by Faves (/faves settings)") else
+  if FavesAutoMarks() then print("  auto-mark Junk: done by Standing Orders (/soc settings)") else
   print("  auto-mark Junk: " .. (db.autoMark and ("on, " .. QualityText(db.autoMarkQuality) .. " and lower") or "off") ..
-    (KS and "" or " (needs Faves)"))
+    (KS and "" or " (needs Standing Orders: Command)"))
   end
   local VF = _G.VendorFlip
   print("  VendorFlip's held flips (to post / to disenchant): " ..
     ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
-  print("  item protection: " .. (KS and "Faves (/faves status)" or ("|cffff8040none, Faves isn't installed|r (" .. FAVES_URL .. ")")))
+  print("  item protection: " .. (KS and "Standing Orders: Command (/soc status)" or ("|cffff8040none, Standing Orders: Command isn't installed|r (" .. FAVES_URL .. ")")))
 end
 
 local function ParseQuality(word)
@@ -666,7 +666,8 @@ local function ParseQuality(word)
   if word == "purple" then return 4 end
 end
 
-SLASH_SELLALL1 = "/sellall"
+SLASH_SELLALL1 = "/sov"
+SLASH_SELLALL2 = "/sellall" -- the old name, kept as an alias
 SlashCmdList.SELLALL = function(msg)
   local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
   cmd = cmd:lower()
@@ -688,7 +689,7 @@ SlashCmdList.SELLALL = function(msg)
       db.autopilot = mode
       RefreshPanel()
     elseif rest ~= "" then
-      return Err("Use /sellall auto off, junk, quality or all.")
+      return Err("Use /sov auto off, junk, quality or all.")
     end
     Print("When a vendor opens: %s.", ModeText())
   elseif cmd == "config" or cmd == "settings" or cmd == "options" then
@@ -707,7 +708,7 @@ SlashCmdList.SELLALL = function(msg)
     if SlashCmdList.FAVES then
       SlashCmdList.FAVES(msg)
     else
-      Print("Item levels need Faves (%s). /sellall help lists SellAll's own commands.", FAVES_URL)
+      Print("Item levels need Standing Orders: Command (%s). /sov help lists this addon's own commands.", FAVES_URL)
     end
   end
 end

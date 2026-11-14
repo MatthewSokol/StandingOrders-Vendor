@@ -1,5 +1,5 @@
 -- SellAll self-tests. One list, three ways to run it:
---   * in game: /sellall test (no other addon needed)
+--   * in game: /sov test (no other addon needed)
 --   * Mechanic's Tests tab, when Mechanic is installed (Mechanic.lua registers SA.tests)
 --   * offline: node tools/harness.js (tools/smoke.lua runs them in a Lua VM with stubbed WoW API)
 -- Tests never sell, mark or move anything, and put back any setting they change.
@@ -90,7 +90,7 @@ end)
 ---------------------------------------------------------------------------------------------------
 -- Commands
 
-Add("commands.quality", "/sellall upto understands quality names", "Commands", function()
+Add("commands.quality", "/sov upto understands quality names", "Commands", function()
   local c, P = Checker(), I.ParseQuality
   for word, want in pairs({ grey = 0, gray = 0, poor = 0, white = 1, common = 1, green = 2, uncommon = 2,
       blue = 3, rare = 3, purple = 4, epic = 4, ["3"] = 3, EPIC = 4 }) do
@@ -127,11 +127,11 @@ Add("env.ui", "Vendor buttons and settings panel exist", "Environment", function
   return c.result("Buttons and panel are there")
 end)
 
-Add("env.faves", "Faves (optional) is usable", "Environment", function()
+Add("env.faves", "Standing Orders: Command (optional) is usable", "Environment", function()
   local c, KS = Checker(), I.Faves()
   if not KS then
-    c.warn("Faves", "not installed: nothing is protected, Junk means gray")
-    return c.result("Faves isn't installed (optional)")
+    c.warn("Standing Orders: Command", "not installed: nothing is protected, Junk means gray")
+    return c.result("Standing Orders: Command isn't installed (optional)")
   end
   for _, fn in ipairs({ "GetLevel", "IsLocked", "Guard", "SetLevel" }) do
     c.eq("Faves." .. fn, type(KS[fn]), "function")
@@ -139,8 +139,8 @@ Add("env.faves", "Faves (optional) is usable", "Environment", function()
   c.eq("Faves.LEVELS.JUNK", KS.LEVELS and KS.LEVELS.JUNK, I.LEVELS.JUNK)
   c.eq("Faves.LEVELS.NORMAL", KS.LEVELS and KS.LEVELS.NORMAL, I.LEVELS.NORMAL)
   c.eq("Faves.LEVELS.CONFIRM", KS.LEVELS and KS.LEVELS.CONFIRM, I.LEVELS.CONFIRM)
-  if KS.AUTO_MARKS then c.warn("Auto-mark Junk", "done by Faves") end
-  return c.result("Faves is installed and its API matches")
+  if KS.AUTO_MARKS then c.warn("Auto-mark Junk", "done by Standing Orders") end
+  return c.result("Standing Orders: Command is installed and its API matches")
 end)
 
 ---------------------------------------------------------------------------------------------------

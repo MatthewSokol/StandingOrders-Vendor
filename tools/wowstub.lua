@@ -179,4 +179,4 @@ function SOLD(id) for _, s in ipairs(STUB_SOLD) do if s == id then return true e
 function SOLD_LIST() local t = {}; for i, s in ipairs(STUB_SOLD) do t[i] = tostring(s) end return table.concat(t, ",") end
 function OPEN_VENDOR() STUB_MERCHANT = true; FIRE("MERCHANT_SHOW"); RUN_TIMERS() end
 function CLOSE_VENDOR() STUB_MERCHANT = false; FIRE("MERCHANT_CLOSED"); RUN_TIMERS() end
-function SLASH(msg) CALL("/sellall " .. msg, SlashCmdList.SELLALL, msg); RUN_TIMERS() end
+function SLASH(msg) CALL("/sov " .. msg, SlashCmdList.SELLALL, msg); RUN_TIMERS() end

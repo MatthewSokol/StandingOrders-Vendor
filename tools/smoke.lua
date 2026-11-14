@@ -16,7 +16,8 @@ EXPECT("defaults: autopilot sells Junk", SellAllDB.autopilot == "junk", SellAllD
 EXPECT("defaults: up to Common", SellAllDB.quality == 1, SellAllDB.quality)
 EXPECT("defaults: no auto-marking", SellAllDB.autoMark == false)
 EXPECT("vendor buttons created", SellAllMerchantButton and SellAllUpToButton and SellAllJunkButton)
-EXPECT("settings panel registered", STUB_CATEGORY and STUB_CATEGORY.name == "SellAll")
+EXPECT("settings panel registered", STUB_CATEGORY and STUB_CATEGORY.name == "Standing Orders: Vendor")
+EXPECT("/sov is the command, /sellall its alias", SLASH_SELLALL1 == "/sov" and SLASH_SELLALL2 == "/sellall")
 
 -- self-tests (the same ones /sellall test and Mechanic run)
 local ok, passed, failed = SA.RunTests()
@@ -56,7 +57,7 @@ EXPECT("/sellall auto quality", SellAllDB.autopilot == "quality", SellAllDB.auto
 SLASH("auto nonsense")
 EXPECT("bad autopilot mode changes nothing", SellAllDB.autopilot == "quality", SellAllDB.autopilot)
 SLASH("config")
-EXPECT("/sellall config opens the panel", STUB_OPENED == 42)
+EXPECT("/sov config opens the panel", STUB_OPENED == 42)
 CALL("panel OnShow", STUB_CATEGORY.panel:GetScript("OnShow"))
 -- Without MenuUtil the picker cycles: left-click goes up a quality.
 SellAllDB.quality = 1
