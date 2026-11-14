@@ -1,18 +1,18 @@
-# Listing: SellAll
+# Listing: Standing Orders: Vendor
 
 What goes on each addon site, checked with the wow-mod-seo skill's lint script. The README is the description:
 paste it into CurseForge's Markdown editor (and Wago's About tab if the addon goes there). Keep the same name and
 summary everywhere, and in the TOC's `## Title` and `## Notes`.
 
 ## Name
-SellAll: Sell Junk at Vendors
+Standing Orders: Vendor
 
 ## Summary
-Sells your junk, or everything up to a quality you pick, with one click at any vendor, and skips what you protect with Faves.
+Sells your junk, or everything up to a quality you pick, with one click at any vendor, and skips what you protect with Standing Orders.
 
 ## Keywords
 primary: sell junk
-secondary: vendor, merchant, grays, quality
+secondary: vendor, merchant, grays, quality, standing orders
 
 ## Game versions
 Forever
