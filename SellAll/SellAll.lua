@@ -16,7 +16,7 @@ local BATCH, DELAY, SETTLE, MAX_PASSES, MAX_SETTLES = 4, 0.1, 0.5, 3, 6
 local C = C_Container
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local NUM_BAGS = NUM_BAG_SLOTS or 4
-local FAVES_URL = "curseforge.com/wow/addons/standing-orders-command"
+local FAVES_URL = "curseforge.com/wow/addons/standing-orders-tags"
 
 -- Qualities the "up to" picker offers: Poor (gray) to Epic.
 local MAX_QUALITY = 4
@@ -365,7 +365,7 @@ local function ProtectionLine(tip)
   if KS then
     tip:AddLine("Skips items you protect with Standing Orders (Confirm, Locked or Always on me).", 1, 1, 1, true)
   else
-    tip:AddLine("Standing Orders: Command isn't installed, so no items are protected. Get it to mark items to keep.", 1, 0.5, 0.25, true)
+    tip:AddLine("Standing Orders: Tags isn't installed, so no items are protected. Get it to mark items to keep.", 1, 0.5, 0.25, true)
   end
 end
 
@@ -535,14 +535,14 @@ local function CreatePanel()
     mPick:SetPoint("LEFT", mark.Text, "RIGHT", 8, 0)
     markNote = Note(panel, KS
       and "Only unmarked items, and each item only once: if you change an auto-marked item's level, it stays changed. Items with no vendor price and VendorFlip's held items are left alone."
-      or ("|cffff8040Needs Standing Orders: Command (" .. FAVES_URL .. "): it keeps the Junk marks.|r"), mark, 26, -2)
+      or ("|cffff8040Needs Standing Orders: Tags (" .. FAVES_URL .. "): it keeps the Junk marks.|r"), mark, 26, -2)
     panelRefreshers[#panelRefreshers + 1] = function()
       mark:SetChecked(db.autoMark)
       mark:SetEnabled(KS ~= nil)
     end
   end
 
-  local h3 = Header(panel, "Standing Orders: Command", markNote)
+  local h3 = Header(panel, "Standing Orders: Tags", markNote)
   local last
   if KS and KS.GetScope then
     local acct = Check(panel, "New marks apply to all my characters", h3, 0, -6, function()
@@ -559,7 +559,7 @@ local function CreatePanel()
       char:SetChecked(KS.GetScope() == "char")
     end
   else
-    last = Note(panel, "|cffff8040Standing Orders: Command isn't installed, so no items are protected.|r Get it (" .. FAVES_URL ..
+    last = Note(panel, "|cffff8040Standing Orders: Tags isn't installed, so no items are protected.|r Get it (" .. FAVES_URL ..
       ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
   end
 
@@ -596,7 +596,7 @@ local function MigrateLevels()
   db.items = nil
   db.log, db.introSeen = nil, nil -- now kept by Faves
   if n > 0 then
-    Print("Moved %d item levels to Standing Orders: Command, which now handles item protection.", n)
+    Print("Moved %d item levels to Standing Orders: Tags, which now handles item protection.", n)
     Journal("upgrade-migrate", true, n .. " levels")
   end
 end
@@ -604,7 +604,7 @@ end
 -- Without Faves, say so at every login: nothing is protected.
 local function WarnNoFaves()
   if KS then return end
-  Print("|cffff8040Standing Orders: Command isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
+  Print("|cffff8040Standing Orders: Tags isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
     "Get it (%s) to mark items Junk, Confirm or Locked.", FAVES_URL)
 end
 
@@ -630,9 +630,9 @@ local function Help()
   print("  /sov debug - toggle debug messages")
   print("  /sov test - run the self-tests")
   if KS then
-    print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Command: Alt+Click items in your bags, or /soc help.")
+    print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Tags: Alt+Click items in your bags, or /sot help.")
   else
-    print("  Without Standing Orders: Command, Junk means gray items. Install it (" .. FAVES_URL .. ") to mark items Junk, Confirm or Locked.")
+    print("  Without Standing Orders: Tags, Junk means gray items. Install it (" .. FAVES_URL .. ") to mark items Junk, Confirm or Locked.")
   end
 end
 
@@ -641,14 +641,14 @@ local function Status()
   print("  vendor open: " .. tostring(merchantOpen) .. ", when a vendor opens: " .. ModeText())
   print("  up to a quality: " .. QualityText(db.quality) .. ", white crafting materials " ..
     (db.includeWhiteMats and "included" or "kept"))
-  if FavesAutoMarks() then print("  auto-mark Junk: done by Standing Orders (/soc settings)") else
+  if FavesAutoMarks() then print("  auto-mark Junk: done by Standing Orders (/sot settings)") else
   print("  auto-mark Junk: " .. (db.autoMark and ("on, " .. QualityText(db.autoMarkQuality) .. " and lower") or "off") ..
-    (KS and "" or " (needs Standing Orders: Command)"))
+    (KS and "" or " (needs Standing Orders: Tags)"))
   end
   local VF = _G.VendorFlip
   print("  VendorFlip's held flips (to post / to disenchant): " ..
     ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
-  print("  item protection: " .. (KS and "Standing Orders: Command (/soc status)" or ("|cffff8040none, Standing Orders: Command isn't installed|r (" .. FAVES_URL .. ")")))
+  print("  item protection: " .. (KS and "Standing Orders: Tags (/sot status)" or ("|cffff8040none, Standing Orders: Tags isn't installed|r (" .. FAVES_URL .. ")")))
 end
 
 local function ParseQuality(word)
@@ -708,7 +708,7 @@ SlashCmdList.SELLALL = function(msg)
     if SlashCmdList.FAVES then
       SlashCmdList.FAVES(msg)
     else
-      Print("Item levels need Standing Orders: Command (%s). /sov help lists this addon's own commands.", FAVES_URL)
+      Print("Item levels need Standing Orders: Tags (%s). /sov help lists this addon's own commands.", FAVES_URL)
     end
   end
 end

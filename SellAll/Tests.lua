@@ -127,11 +127,11 @@ Add("env.ui", "Vendor buttons and settings panel exist", "Environment", function
   return c.result("Buttons and panel are there")
 end)
 
-Add("env.faves", "Standing Orders: Command (optional) is usable", "Environment", function()
+Add("env.faves", "Standing Orders: Tags (optional) is usable", "Environment", function()
   local c, KS = Checker(), I.Faves()
   if not KS then
-    c.warn("Standing Orders: Command", "not installed: nothing is protected, Junk means gray")
-    return c.result("Standing Orders: Command isn't installed (optional)")
+    c.warn("Standing Orders: Tags", "not installed: nothing is protected, Junk means gray")
+    return c.result("Standing Orders: Tags isn't installed (optional)")
   end
   for _, fn in ipairs({ "GetLevel", "IsLocked", "Guard", "SetLevel" }) do
     c.eq("Faves." .. fn, type(KS[fn]), "function")
@@ -140,7 +140,7 @@ Add("env.faves", "Standing Orders: Command (optional) is usable", "Environment",
   c.eq("Faves.LEVELS.NORMAL", KS.LEVELS and KS.LEVELS.NORMAL, I.LEVELS.NORMAL)
   c.eq("Faves.LEVELS.CONFIRM", KS.LEVELS and KS.LEVELS.CONFIRM, I.LEVELS.CONFIRM)
   if KS.AUTO_MARKS then c.warn("Auto-mark Junk", "done by Standing Orders") end
-  return c.result("Standing Orders: Command is installed and its API matches")
+  return c.result("Standing Orders: Tags is installed and its API matches")
 end)
 
 ---------------------------------------------------------------------------------------------------

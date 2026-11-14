@@ -10,13 +10,13 @@ gets its own version, and a release publishes one of them.
 
 First release.
 
-- **Standing Orders: Vendor:** part of the Standing Orders set (Command protects items, Mail sends to alts). The command is `/sov`; `/sellall` still works.
+- **Standing Orders: Vendor:** part of the Standing Orders set (Tags marks and protects items, Mail sends to alts). The command is `/sov`; `/sellall` still works.
 - **Three vendor buttons:** Sell All, Up to *quality* (with a quality picker, Poor to Epic), and Junk. No confirmation.
 - **White crafting materials** (cloth, herbs, ore...) are kept when selling up to a quality, unless you include them in the settings.
 - **Settings panel** (`/sov config`): what to do when a vendor opens (nothing, Sell Junk, Sell up to a quality, or Sell All; Sell Junk by default), and auto-marking new low-quality items as Junk (off by default).
-- **Works with Standing Orders: Command** for item protection: every button skips Confirm, Locked and Always on me items, and Junk means items marked Junk there. Choose whether new marks apply to all characters or just one.
-- **Runs without Command** too: it warns at login that nothing is protected, and Junk means gray items.
+- **Works with Standing Orders: Tags** for item protection: every button skips Confirm, Locked and Always on me items, and Junk means items marked Junk there. Choose whether new marks apply to all characters or just one.
+- **Runs without Tags** too: it warns at login that nothing is protected, and Junk means gray items.
 - **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
-- Item levels set in earlier SellAll test builds move to Standing Orders: Command automatically.
-- **Self-tests:** `/sov test` checks what each sell mode would sell, your settings, and that Standing Orders: Command works with it.
+- Item levels set in earlier SellAll test builds move to Standing Orders: Tags automatically.
+- **Self-tests:** `/sov test` checks what each sell mode would sell, your settings, and that Standing Orders: Tags works with it.
 - **Mechanic (optional, for addon developers):** with Mechanic installed, the self-tests show in Mechanic's Tests tab and the debug lines in its console. Players don't need it.
