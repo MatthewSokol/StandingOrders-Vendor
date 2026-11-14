@@ -1,4 +1,4 @@
-# Releasing SellAll
+# Releasing Standing Orders: Vendor
 
 The lifecycle comes from your skills: **dev-routine** (candidates, release prep, deployment steps) and **wow-mod-dev** (test environments, the gate, tags, the addon sites). This file maps your release pipeline onto them and adds what's specific to SellAll. The checklist itself is [TESTING.md](TESTING.md).
 
@@ -15,7 +15,7 @@ The lifecycle comes from your skills: **dev-routine** (candidates, release prep,
 
 ### Mechanic
 
-Mechanic is a developer tool. Players don't need it, and SellAll only lists it under `OptionalDeps`. With Mechanic installed, SellAll registers its self-tests and sends its debug lines to Mechanic's console. Without it, `Mechanic.lua` does nothing.
+Mechanic is a developer tool. Players don't need it, and Vendor only lists it under `OptionalDeps`. With Mechanic installed, Vendor registers its self-tests and sends its debug lines to Mechanic's console. Without it, `Mechanic.lua` does nothing.
 
 The desktop `mech` tool needs Python 3.10+, which isn't installed yet:
 1. Install Python, then clone [Falkicon/Mechanic](https://github.com/Falkicon/Mechanic).
@@ -76,9 +76,9 @@ These come from WaterboyReimagined, VendorFlip, Faves and SellAll:
 - **Write literal pipes in chat text as `||`.**
 - **Mechanic's Run All** expects `runAll()` to return `passed, total`.
 
-## SellAll's deploy steps
+## Vendor's deploy steps
 
-prep writes the general steps. For SellAll:
+prep writes the general steps. For Vendor (the zip keeps the folder name, `SellAll`):
 
 1. **First time only:** create the CurseForge project (category Bags & Inventory, with the README as the description). Add `## X-Curse-Project-ID` to the `.toc` on a branch and merge it. List Faves as an Optional Dependency. Wago works the same way, with `## X-Wago-ID`.
 2. Build and check the zip from the tag: `package.ps1`, then `tools/verify-zip.ps1`. Install it once (`wow-env profile zip`) and log in.

@@ -39,9 +39,9 @@ Waiting since the last release (none yet): 5 changes, 29 rows
 - [ ] 2.1.1 `wow-env snapshot pre-smoke --client forever` `auto executed · game closed`
 - [ ] 2.1.2 Clean install: `wow-env profile clean --addon SellAll`, then install and restart the game fully. Log in with no Lua errors, and autopilot is Sell Junk (`smoke-login`, `smoke-selftest`) `auto validated`
 - [ ] 2.1.3 Without dev addons: `wow-env profile disable !Mechanic Mechanic`, then `/reload`. No errors, and nothing mentions Mechanic `auto validated`
-- [ ] 2.1.4 With no other addons: `wow-env profile only SellAll !BugGrabber BugSack`, then `/reload`. SellAll works alone, warns that nothing is protected, and `/sellall test` passes with a note (`smoke-selftest`) `auto validated`
+- [ ] 2.1.4 With no other addons: `wow-env profile only SellAll !BugGrabber BugSack`, then `/reload`. Vendor works alone, warns that nothing is protected, and `/sov test` passes with a note (`smoke-selftest`) `auto validated`
 - [ ] 2.1.5 Upgrade from the last release (from 1.0.1 on): `wow-env restore`, then `wow-env profile upgrade --addon SellAll --from v<last>`. Your settings are kept `auto validated`
-- [ ] 2.1.6 An old SellAll test build's levels move to Faves once ("Moved N item levels", `upgrade-migrate`) `auto validated`
+- [ ] 2.1.6 An old SellAll test build's levels move to Standing Orders: Quartermaster (Faves) once ("Moved N item levels", `upgrade-migrate`) `auto validated`
 - [ ] 2.1.7 `wow-env restore --client forever` `auto executed · after you say the pass is done`
 
 </details>
@@ -69,7 +69,7 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 - [ ] 2.2.2.4 With "Include white crafting materials" ticked, Up to Common sells them too
 - [ ] 2.2.2.5 A white crafting material marked Junk in Standing Orders still sells, and Mail-marked items are never sold or auto-marked
 - [ ] 2.2.2.6 The picked quality is remembered after `/reload`, and `/sov upto uncommon` updates the button
-- [ ] 2.2.2.7 Esc > Options > AddOns > SellAll opens the panel, and so does `/sov config` (`acc-settings`) `auto validated`
+- [ ] 2.2.2.7 Esc > Options > AddOns > Standing Orders: Vendor opens the panel, and so does `/sov config` (`acc-settings`) `auto validated`
 - [ ] 2.2.2.8 Each "when a vendor opens" choice works: Sell Junk (`acc-autopilot-junk`), Sell up to (`acc-autopilot-quality`), Sell All (`acc-autopilot-all`) `auto validated`
 - [ ] 2.2.2.9 "Do nothing" leaves your bags alone at a vendor
 - [ ] 2.2.2.10 `/sov auto quality` changes it and the panel shows the change. `/sov auto off` stops it, and `/sov auto junk` turns it back on
@@ -82,7 +82,7 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 <details open><summary><strong>2.2.3 Optional Mechanic, self-tests and release tooling (#8, #10–#18)</strong> · 0 / 3</summary>
 
 - [ ] 2.2.3.1 `/sov help` shows `[poor|common|uncommon|rare|epic]` in full
-- [ ] 2.2.3.2 `/mech tests` lists SellAll (Filters, Commands, Environment), and **Run All** passes with no error
+- [ ] 2.2.3.2 `/mech tests` lists SellAll, its folder name (Filters, Commands, Environment), and **Run All** passes with no error
 - [ ] 2.2.3.3 With `/sov debug` on, opening a vendor shows its lines in `/mech console`
 
 </details>
@@ -115,8 +115,8 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 <details open><summary><strong>3 Stage 3: deploy</strong> · 0 / 9</summary>
 
-- [ ] 3.1 Faves is released first (or at the same time), so the link in SellAll's warning works
-- [ ] 3.2 CurseForge project created, its ID in the `.toc` (`## X-Curse-Project-ID`), and Faves listed as an **Optional Dependency**
+- [ ] 3.1 Standing Orders: Quartermaster (Faves) is released first (or at the same time), so the link in Vendor's warning works
+- [ ] 3.2 CurseForge project created, its ID in the `.toc` (`## X-Curse-Project-ID`), and Standing Orders: Quartermaster (Faves) listed as an **Optional Dependency**
 - [ ] 3.3 Screenshots of the main features are in `docs/screenshots/` and the README, with every name blurred or made up. Claude checks each image `auto executed · before the tag`
 - [ ] 3.4 No character, realm, guild or player names in the repo, its history or PR text (masked name scan against the WTF folders) `auto executed · before the tag` `auto validated`
 - [ ] 3.5 Release tag `v<version>` on the candidate's commit (`pipeline.js released <version>`, a lightweight tag), pushed by name `auto executed · after your go-ahead`

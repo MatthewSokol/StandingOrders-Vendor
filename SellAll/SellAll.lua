@@ -33,7 +33,7 @@ local function Print(msg, ...)
   DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99Standing Orders: Vendor|r: " .. msg)
 end
 
--- Debug lines are always kept (the last 200) so Mechanic's console can show them; /sellall debug
+-- Debug lines are always kept (the last 200) so Mechanic's console can show them; /sov debug
 -- also prints them. SA.OnDebug is set by Mechanic.lua when Mechanic is installed.
 local debugBuffer = {}
 SA.debugBuffer = debugBuffer

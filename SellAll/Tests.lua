@@ -178,7 +178,7 @@ SA.tests = {
   getResult = function(id) return results[id] end,
 }
 
--- /sellall test: run everything and print the failures.
+-- /sov test: run everything and print the failures.
 function SA.RunTests()
   local passed, failed = 0, 0
   for _, d in ipairs(defs) do
@@ -203,7 +203,7 @@ function SA.RunTests()
 end
 
 -- Also run them quietly a few seconds after login, for the test journal: a clean-install or upgrade
--- pass then proves the self-tests without anyone typing /sellall test. Nothing is printed.
+-- pass then proves the self-tests without anyone typing /sov test. Nothing is printed.
 local login = CreateFrame("Frame")
 login:RegisterEvent("PLAYER_LOGIN")
 login:SetScript("OnEvent", function(self)
