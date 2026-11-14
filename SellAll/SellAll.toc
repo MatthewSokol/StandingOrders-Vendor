@@ -1,6 +1,6 @@
 ## Interface: 16001
-## Title: SellAll
-## Notes: One-click Sell All at vendors. Skips items Faves protects, and sells Faves Junk items when a vendor opens.
+## Title: SellAll: Sell Junk at Vendors
+## Notes: Sells your junk, or everything up to a quality you pick, with one click at any vendor, and skips what you protect with Faves.
 ## Author: MatthewSokol
 ## Version: @project-version@
 ## OptionalDeps: Faves, !Mechanic
