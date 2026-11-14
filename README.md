@@ -1,5 +1,7 @@
 # SellAll: Sell Junk at Vendors
 
+<img src="docs/logo.png" alt="SellAll logo: a coin pouch tipping gold coins and a gray junk item" width="160" align="right">
+
 Sell junk, everything up to a quality you pick, or your whole bag with one click at any vendor in **WoW Forever**. SellAll skips anything you protect with the Faves addon, and can sell your junk by itself as soon as you open a vendor.
 
 ## Features
@@ -50,7 +52,8 @@ SellAll works on its own, but then nothing is protected: it warns you at login, 
 
 ## Support
 
-Report bugs and ideas in the comments on the CurseForge page.
+Bugs and ideas: [GitHub issues](https://github.com/MatthewSokol/SellAll/issues) or the comments on
+[CurseForge](https://www.curseforge.com/wow/addons/sellall).
 
 ## For addon developers
 
@@ -58,4 +61,9 @@ With [Mechanic](https://github.com/Falkicon/Mechanic) installed (optional), Sell
 
 ## License
 
-MIT
+MIT (see `LICENSE`).
+
+## Development
+
+Install the working copy into the game with `powershell -ExecutionPolicy Bypass -File ./install.ps1`. Checks,
+the in-game release checklist and deploying are in [RELEASING.md](RELEASING.md) and [TESTING.md](TESTING.md).
