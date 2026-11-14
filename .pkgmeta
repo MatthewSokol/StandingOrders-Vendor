@@ -1,9 +1,9 @@
 # For the CurseForge / BigWigs packager (and Mechanic's release tooling). The addon lives in the
-# SellAll/ subfolder; move-folders makes it the zip's single top-level SellAll/ folder.
-package-as: SellAll
+# StandingOrders_Vendor/ subfolder; move-folders makes it the zip's single top-level StandingOrders_Vendor/ folder.
+package-as: StandingOrders_Vendor
 
 move-folders:
-  SellAll/SellAll: SellAll
+  StandingOrders_Vendor/StandingOrders_Vendor: StandingOrders_Vendor
 
 ignore:
   - tools

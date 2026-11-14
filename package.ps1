@@ -1,13 +1,13 @@
-# Builds dist\SellAll-<version>.zip for uploading to CurseForge. The version comes from the vX.Y.Z tag on HEAD
+# Builds dist\StandingOrders_Vendor-<version>.zip for uploading to CurseForge. The version comes from the vX.Y.Z tag on HEAD
 # and fills the .toc's @project-version@ (the BigWigs packager does the same from the tag).
 # Test build from an untagged commit: -Version 1.2.3-test
-# The zip holds one top-level SellAll/ folder. Lessons from earlier releases (WaterboyReimagined\release.ps1):
+# The zip holds one top-level StandingOrders_Vendor/ folder. Lessons from earlier releases (WaterboyReimagined\release.ps1):
 # entries use forward slashes (Compress-Archive on Windows PowerShell 5.1 writes backslashes) and are dated
 # 00:00 UTC of today, like the commits, so the zip doesn't show when you worked.
 param([string]$Version)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-$src = Join-Path $PSScriptRoot "SellAll"
+$src = Join-Path $PSScriptRoot "StandingOrders_Vendor"
 
 $tag = $null
 if (-not $Version) {
@@ -22,7 +22,7 @@ $tocVersion = if ($tag) { $tag } else { $Version }
 
 $dist = Join-Path $PSScriptRoot "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
-$zipPath = Join-Path $dist "SellAll-$Version.zip"
+$zipPath = Join-Path $dist "StandingOrders_Vendor-$Version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 $stamp = [DateTimeOffset]::new([DateTime]::UtcNow.Date, [TimeSpan]::Zero)
@@ -30,7 +30,7 @@ $files = @(Get-ChildItem $src -Recurse -File)
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
     foreach ($f in $files) {
-        $name = "SellAll/" + $f.FullName.Substring($src.Length + 1).Replace('\', '/')
+        $name = "StandingOrders_Vendor/" + $f.FullName.Substring($src.Length + 1).Replace('\', '/')
         $entry = $zip.CreateEntry($name, [System.IO.Compression.CompressionLevel]::Optimal)
         $entry.LastWriteTime = $stamp
         if ($f.Extension -eq ".toc") {

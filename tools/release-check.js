@@ -15,7 +15,7 @@ const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args
 const root = path.join(__dirname, "..");
 const wow = opt("--wow", process.env.WOW_ROOT || "C:\\Program Files (x86)\\World of Warcraft");
 const client = path.join(wow, "_forever_");
-const installed = path.join(client, "Interface", "AddOns", "SellAll");
+const installed = path.join(client, "Interface", "AddOns", "StandingOrders_Vendor");
 const required = opt("--require", "smoke-login,smoke-selftest").split(",").filter(Boolean);
 
 let failed = 0;
@@ -23,7 +23,7 @@ const pass = (msg) => console.log("PASS  " + msg);
 const fail = (msg) => { failed++; console.log("FAIL  " + msg); };
 
 // 1. Installed copy matches the repo
-const src = path.join(root, "SellAll");
+const src = path.join(root, "StandingOrders_Vendor");
 const strip = (s) => s.replace(/\r\n/g, "\n").replace(/^## Version:.*$/m, "");
 let installTime = 0, version = null;
 for (const f of fs.readdirSync(src)) {
@@ -68,7 +68,7 @@ const accounts = () => {
 // 2. Test journal for this build
 const proven = {};
 for (const acct of accounts()) {
-  const file = path.join(acct.sv, "SellAll.lua");
+  const file = path.join(acct.sv, "StandingOrders_Vendor.lua");
   if (!fs.existsSync(file)) continue;
   const db = readGlobal(file, "SellAllDB");
   for (const e of (db && db.journal) || []) {
@@ -94,7 +94,7 @@ for (const acct of accounts()) {
   for (const e of list) {
     const text = `${e.message || ""}\n${e.stack || ""}`;
     const when = Date.parse(String(e.time || "").replace(/\//g, "-").replace(" ", "T"));
-    if (/AddOns[\\/]SellAll[\\/]/i.test(text) && !(when < installTime)) {
+    if (/AddOns[\\/]StandingOrders_Vendor[\\/]/i.test(text) && !(when < installTime)) {
       errors++;
       console.log(`      error (${acct.label}): ${String(e.message).split("\n")[0].slice(0, 160)}`);
     }

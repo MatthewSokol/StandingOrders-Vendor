@@ -10,7 +10,7 @@ const { lua, lauxlib, lualib, to_luastring, to_jsstring } = require("fengari");
 const fs = require("fs"), path = require("path");
 
 const root = path.join(__dirname, "..");
-const addon = "SellAll";
+const addon = "StandingOrders_Vendor";
 const dir = path.join(root, addon);
 const files = fs.readFileSync(path.join(dir, addon + ".toc"), "utf8")
   .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
@@ -44,7 +44,7 @@ function runScript(script) {
   });
   lua.lua_setglobal(L, to_luastring("print"));
 
-  // ADDON_FILES = { { name = "SellAll.lua", src = "..." }, ... } in .toc order
+  // ADDON_FILES = { { name = "Vendor.lua", src = "..." }, ... } in .toc order
   lua.lua_newtable(L);
   files.forEach((f, i) => {
     lua.lua_newtable(L);

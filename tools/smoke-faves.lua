@@ -46,7 +46,7 @@ EXPECT("old levels moved to Faves", imported == 1 and levels[600] == LOCK, impor
 EXPECT("old levels removed from SellAllDB", SellAllDB.items == nil)
 
 -- Mechanic registration
-local caps = registered.SellAll
+local caps = registered.StandingOrders_Vendor
 EXPECT("registered with Mechanic", caps ~= nil)
 EXPECT("version passed to Mechanic", caps and caps.version == "test", caps and caps.version)
 EXPECT("Mechanic gets the debug buffer", caps and caps.getDebugBuffer() == SA.debugBuffer)

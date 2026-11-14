@@ -9,17 +9,17 @@ const bgTime = (d) => `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDa
 
 function fakeWow({ journal, errors = [] }) {
   const wow = fs.mkdtempSync(path.join(os.tmpdir(), "sellall-gate-"));
-  const addon = path.join(wow, "_forever_", "Interface", "AddOns", "SellAll");
+  const addon = path.join(wow, "_forever_", "Interface", "AddOns", "StandingOrders_Vendor");
   fs.mkdirSync(addon, { recursive: true });
-  for (const f of fs.readdirSync(path.join(root, "SellAll"))) {
-    let text = fs.readFileSync(path.join(root, "SellAll", f), "utf8");
+  for (const f of fs.readdirSync(path.join(root, "StandingOrders_Vendor"))) {
+    let text = fs.readFileSync(path.join(root, "StandingOrders_Vendor", f), "utf8");
     if (f.endsWith(".toc")) text = text.replace("@project-version@", "v9.9.9-test");
     fs.writeFileSync(path.join(addon, f), text);
   }
   const sv = path.join(wow, "_forever_", "WTF", "Account", "ACCOUNT1", "SavedVariables");
   fs.mkdirSync(sv, { recursive: true });
   const entry = (e) => `{ t = ${e.t || now + 5}, v = "${e.v || "v9.9.9-test"}", step = "${e.step}", ok = ${e.ok !== false}, info = "a\\"b" },`;
-  fs.writeFileSync(path.join(sv, "SellAll.lua"), `SellAllDB = {\n  autopilot = "junk",\n  journal = {\n${journal.map(entry).join("\n")}\n  },\n}\n`);
+  fs.writeFileSync(path.join(sv, "StandingOrders_Vendor.lua"), `SellAllDB = {\n  autopilot = "junk",\n  journal = {\n${journal.map(entry).join("\n")}\n  },\n}\n`);
   const err = (e) => `{ message = [[${e.message}]], stack = [[${e.stack || ""}]], time = "${e.time || bgTime(new Date((now + 5) * 1000))}", session = 1 },`;
   fs.writeFileSync(path.join(sv, "!BugGrabber.lua"), `BugGrabberDB = { session = 1, errors = {\n${errors.map(err).join("\n")}\n} }\n`);
   return wow;
@@ -33,7 +33,7 @@ const cases = [
   ["red: journal written before the install", { journal: good.map((e) => ({ ...e, t: now - 3600 })) }, 1],
   ["red: self-test failed", { journal: [{ step: "smoke-login" }, { step: "smoke-selftest", ok: false }] }, 1],
   ["red: a SellAll Lua error since the install", { journal: good,
-    errors: [{ message: "Interface/AddOns/SellAll/SellAll.lua:10: attempt to index nil", stack: "" }] }, 1],
+    errors: [{ message: "Interface/AddOns/StandingOrders_Vendor/Vendor.lua:10: attempt to index nil", stack: "" }] }, 1],
 ];
 
 let failed = 0;

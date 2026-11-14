@@ -13,7 +13,7 @@
       "npm ci --prefix tools --no-audit --no-fund"
     ],
     "check": [
-      "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" SellAll",
+      "node \"{skills}/wow-mod-dev/scripts/check-brackets.js\" StandingOrders_Vendor",
       "node tools/check-all.js --static"
     ],
     "test": [
@@ -31,7 +31,7 @@
       "powershell -NoProfile -ExecutionPolicy Bypass -File package.ps1 -Version {version}"
     ],
     "verifyPackage": [
-      "powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-zip.ps1 dist/SellAll-{version}.zip"
+      "powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-zip.ps1 dist/StandingOrders_Vendor-{version}.zip"
     ]
   },
   "artifacts": [
@@ -61,12 +61,12 @@
     {
       "name": "CurseForge comments",
       "kind": "web",
-      "url": "https://www.curseforge.com/wow/addons/sellall/comments"
+      "url": "https://www.curseforge.com/wow/addons/standing-orders-vendor/comments"
     },
     {
       "name": "Wago comments",
       "kind": "web",
-      "url": "https://addons.wago.io/addons/sellall"
+      "url": "https://addons.wago.io/addons/standing-orders-vendor"
     },
     {
       "name": "Backlog",

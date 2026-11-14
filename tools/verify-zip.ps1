@@ -1,7 +1,7 @@
 # Checks a release zip before it's uploaded (dev-routine's verifyPackage stage; wow-mod-dev's zip checks):
-# one top-level SellAll/ folder, forward slashes, the .toc version filled in, every .toc-listed file present,
+# one top-level StandingOrders_Vendor/ folder, forward slashes, the .toc version filled in, every .toc-listed file present,
 # no dev files, and every entry dated 00:00.
-#   powershell -File tools/verify-zip.ps1 dist\SellAll-1.0.0.zip
+#   powershell -File tools/verify-zip.ps1 dist\StandingOrders_Vendor-1.0.0.zip
 param([Parameter(Mandatory = $true)][string]$Zip)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -15,19 +15,19 @@ $z = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $Zip))
 try {
     $names = @($z.Entries | ForEach-Object { $_.FullName })
     $tops = @($names | ForEach-Object { ($_ -split '[\\/]')[0] } | Sort-Object -Unique)
-    Check ($tops.Count -eq 1 -and $tops[0] -eq "SellAll") "one top-level SellAll/ folder" ($tops -join ", ")
+    Check ($tops.Count -eq 1 -and $tops[0] -eq "StandingOrders_Vendor") "one top-level StandingOrders_Vendor/ folder" ($tops -join ", ")
     $back = @($names | Where-Object { $_ -match '\\' })
     Check ($back.Count -eq 0) "forward-slash paths" ($back -join ", ")
 
-    $tocEntry = $z.GetEntry("SellAll/SellAll.toc")
-    Check ($null -ne $tocEntry) "SellAll/SellAll.toc present" "missing"
+    $tocEntry = $z.GetEntry("StandingOrders_Vendor/StandingOrders_Vendor.toc")
+    Check ($null -ne $tocEntry) "StandingOrders_Vendor/StandingOrders_Vendor.toc present" "missing"
     if ($tocEntry) {
         $r = New-Object IO.StreamReader($tocEntry.Open())
         $toc = $r.ReadToEnd(); $r.Dispose()
         $ver = ([regex]::Match($toc, '(?m)^## Version:\s*(.+?)\s*$')).Groups[1].Value
         Check ($ver -and $ver -ne "@project-version@") "TOC version filled in ($ver)" "still @project-version@"
         $listed = @($toc -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith("#") })
-        $missing = @($listed | Where-Object { $names -notcontains "SellAll/$_" })
+        $missing = @($listed | Where-Object { $names -notcontains "StandingOrders_Vendor/$_" })
         Check ($missing.Count -eq 0) "every TOC file in the zip ($($listed -join ', '))" ($missing -join ", ")
     }
 

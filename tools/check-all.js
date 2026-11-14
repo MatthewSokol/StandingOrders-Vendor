@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process");
 
 const root = path.join(__dirname, "..");
-const addon = "SellAll";
+const addon = "StandingOrders_Vendor";
 const dir = path.join(root, addon);
 const release = process.argv.includes("--release");
 const staticOnly = process.argv.includes("--static");
