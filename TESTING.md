@@ -1,6 +1,6 @@
 # Release testing checklist
 
-Run this for each release, as described in [RELEASING.md](RELEASING.md). Open it as a GitHub issue (or a checklist page), and fill in the build under test first. Item protection (disenchant, destroy, trade, mail, buyback, Alt+Click) is tested in Faves' own checklist.
+This is the standing checklist for the next release, as described in [RELEASING.md](RELEASING.md). It fills as work happens: when a unit of work starts, its rows go in as their own group under acceptance (`2.2.n <title> (#issue)`), and the group header gets the candidate version once it merges. Setup, smoke, the gate and deploy are standing rows. After a release ships, the released groups go and the standing rows are unticked. Open it as a GitHub issue (or a checklist page), and fill in the build under test first. Item protection (disenchant, destroy, trade, mail, buyback, Alt+Click) is tested in Faves' own checklist.
 
 Every row starts with an outline id (`1.2`, `2.1.3`), so you can say "2.1.3 is in trouble". Ids only need to hold for the pass under way. If another client gets a pass, its rows get a letter in front (`A.2.1.3`, `B.2.1.3`). The journal step ids in backticks (`acc-sell-all`) are separate: they name what the game recorded.
 
@@ -21,6 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: <commit> (<git describe>), stamped <date>        Open problems: 0
+Waiting since the last release (none yet): 4 changes, 23 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -45,43 +46,59 @@ Build under test: <commit> (<git describe>), stamped <date>        Open problems
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 24</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 25</summary>
 
-Start with `/sellall debug` on, and keep BugSack (or Mechanic's `/mech errors`) open.
+Start with `/sellall debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.5 (gate) is standing.
 
-**Buttons**
-- [ ] 2.2.1 Three buttons under the vendor window: Sell All, Up to <quality> with an arrow, and Junk. They don't overlap the Merchant/Buyback tabs
-- [ ] 2.2.2 The arrow (or right-clicking Up to) opens a quality menu, Poor to Epic, each name in its color
-- [ ] 2.2.3 Up to Common sells grays, whites and Junk, keeps greens and better, and keeps white crafting materials (Linen Cloth, Peacebloom, Copper Ore) but sells white gear (`acc-sell-upto`) `auto validated`
-- [ ] 2.2.4 With "Include white crafting materials" ticked, Up to Common sells them too
-- [ ] 2.2.5 A white crafting material marked Junk in Faves still sells, and Faves Mail items are never sold or auto-marked
-- [ ] 2.2.6 The picked quality is remembered after `/reload`, and `/sellall upto uncommon` updates the button
-- [ ] 2.2.7 **Sell All** sells everything except Confirm/Locked/Always on me items and VendorFlip's held items, and the chat summary shows the right gold (`acc-sell-all`) `auto validated`
-- [ ] 2.2.8 **Junk** sells only Junk items (`acc-sell-junk`) `auto validated`
+<details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2)</strong> · 0 / 6</summary>
 
-**Settings and autopilot**
-- [ ] 2.2.9 Esc > Options > AddOns > SellAll opens the panel, and so does `/sellall config` (`acc-settings`) `auto validated`
-- [ ] 2.2.10 Each "when a vendor opens" choice works: Sell Junk (`acc-autopilot-junk`), Sell up to (`acc-autopilot-quality`), Sell All (`acc-autopilot-all`) `auto validated`
-- [ ] 2.2.11 "Do nothing" leaves your bags alone at a vendor
-- [ ] 2.2.12 `/sellall auto quality` changes it and the panel shows the change. `/sellall auto off` stops it, and `/sellall auto junk` turns it back on
-- [ ] 2.2.13 Auto-mark (when Faves doesn't do it): on, Poor. Gray items become Junk and chat lists them once. An item you raise back to Normal isn't re-marked
-- [ ] 2.2.14 With Faves' own auto-marking, the panel shows "Open Faves settings" instead
-- [ ] 2.2.15 The Faves section's "all my characters / this character only" switch matches `/faves scope`
+- [ ] 2.2.1.1 **Sell All** sells everything except Confirm/Locked/Always on me items and VendorFlip's held items, and the chat summary shows the right gold (`acc-sell-all`) `auto validated`
+- [ ] 2.2.1.2 **Junk** sells only Junk items (`acc-sell-junk`) `auto validated`
+- [ ] 2.2.1.3 Closing the vendor mid-run stops selling, and nothing gets used or equipped
+- [ ] 2.2.1.4 Items with no vendor price (hearthstone, quest items) are skipped quietly
+- [ ] 2.2.1.5 `/vf auto sellall on` runs Sell All at a vendor. VendorFlip still won't disenchant Locked items
+- [ ] 2.2.1.6 After selling, opening the bank, the auction house and talents shows no "AddOn has been blocked"
 
-**Safety**
-- [ ] 2.2.16 Closing the vendor mid-run stops selling, and nothing gets used or equipped
-- [ ] 2.2.17 Items with no vendor price (hearthstone, quest items) are skipped quietly
-- [ ] 2.2.18 `/vf auto sellall on` runs Sell All at a vendor. VendorFlip still won't disenchant Locked items
-- [ ] 2.2.19 After selling, opening the bank, the auction house and talents shows no "AddOn has been blocked"
-- [ ] 2.2.20 `/sellall help` shows `[poor|common|uncommon|rare|epic]` in full
+</details>
 
-**Mechanic (optional)**
-- [ ] 2.2.21 `/mech tests` lists SellAll (Filters, Commands, Environment), and **Run All** passes with no error
-- [ ] 2.2.22 With `/sellall debug` on, opening a vendor shows SellAll lines in `/mech console`
+<details open><summary><strong>2.2.2 Faves split: Up to and Junk buttons, settings panel (#6)</strong> · 0 / 13</summary>
 
-**Gate**
-- [ ] 2.2.23 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no SellAll Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.24 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.2.1 Three buttons under the vendor window: Sell All, Up to <quality> with an arrow, and Junk. They don't overlap the Merchant/Buyback tabs
+- [ ] 2.2.2.2 The arrow (or right-clicking Up to) opens a quality menu, Poor to Epic, each name in its color
+- [ ] 2.2.2.3 Up to Common sells grays, whites and Junk, keeps greens and better, and keeps white crafting materials (Linen Cloth, Peacebloom, Copper Ore) but sells white gear (`acc-sell-upto`) `auto validated`
+- [ ] 2.2.2.4 With "Include white crafting materials" ticked, Up to Common sells them too
+- [ ] 2.2.2.5 A white crafting material marked Junk in Faves still sells, and Faves Mail items are never sold or auto-marked
+- [ ] 2.2.2.6 The picked quality is remembered after `/reload`, and `/sellall upto uncommon` updates the button
+- [ ] 2.2.2.7 Esc > Options > AddOns > SellAll opens the panel, and so does `/sellall config` (`acc-settings`) `auto validated`
+- [ ] 2.2.2.8 Each "when a vendor opens" choice works: Sell Junk (`acc-autopilot-junk`), Sell up to (`acc-autopilot-quality`), Sell All (`acc-autopilot-all`) `auto validated`
+- [ ] 2.2.2.9 "Do nothing" leaves your bags alone at a vendor
+- [ ] 2.2.2.10 `/sellall auto quality` changes it and the panel shows the change. `/sellall auto off` stops it, and `/sellall auto junk` turns it back on
+- [ ] 2.2.2.11 Auto-mark (when Faves doesn't do it): on, Poor. Gray items become Junk and chat lists them once. An item you raise back to Normal isn't re-marked
+- [ ] 2.2.2.12 With Faves' own auto-marking, the panel shows "Open Faves settings" instead
+- [ ] 2.2.2.13 The Faves section's "all my characters / this character only" switch matches `/faves scope`
+
+</details>
+
+<details open><summary><strong>2.2.3 Optional Mechanic, self-tests and release tooling (#8, #10–#18)</strong> · 0 / 3</summary>
+
+- [ ] 2.2.3.1 `/sellall help` shows `[poor|common|uncommon|rare|epic]` in full
+- [ ] 2.2.3.2 `/mech tests` lists SellAll (Filters, Commands, Environment), and **Run All** passes with no error
+- [ ] 2.2.3.3 With `/sellall debug` on, opening a vendor shows SellAll lines in `/mech console`
+
+</details>
+
+<details open><summary><strong>2.2.4 CurseForge listing (#19, #20)</strong> · 0 / 1</summary>
+
+- [ ] 2.2.4.1 After a full restart, the AddOn List shows **SellAll: Sell Junk at Vendors**, with the one-sentence summary as its tooltip
+
+</details>
+
+<details open><summary><strong>2.2.5 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.5.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no SellAll Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.5.2 No step is still flagged as a Problem `auto validated`
+
+</details>
 
 </details>
 
