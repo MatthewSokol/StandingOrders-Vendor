@@ -52,8 +52,7 @@ SellAll works on its own, but then nothing is protected: it warns you at login, 
 
 ## Support
 
-Bugs and ideas: [GitHub issues](https://github.com/MatthewSokol/SellAll/issues) or the comments on
-[CurseForge](https://www.curseforge.com/wow/addons/sellall).
+Bugs and ideas: the comments on [CurseForge](https://www.curseforge.com/wow/addons/sellall).
 
 ## For addon developers
 
