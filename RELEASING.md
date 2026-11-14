@@ -1,6 +1,6 @@
 # Releasing Standing Orders: Vendor
 
-The lifecycle comes from your skills: **dev-routine** (candidates, release prep, deployment steps) and **wow-mod-dev** (test environments, the gate, tags, the addon sites). This file maps your release pipeline onto them and adds what's specific to SellAll. The checklist itself is [TESTING.md](TESTING.md).
+The lifecycle comes from your skills: **dev-routine** (candidates, release prep, deployment steps) and **wow-mod-dev** (test environments, the gate, tags, the addon sites). This file maps your release pipeline onto them and adds what's specific to Vendor. The checklist itself is [TESTING.md](TESTING.md).
 
 ## The pipeline
 
@@ -32,10 +32,10 @@ node tools/check-all.js --release                             # before a release
 ```
 
 `check-all.js` checks:
-- the `.toc`: interface 16001, `@project-version@`, every file present and listed, Faves and Mechanic only optional, and the CurseForge ID
+- the `.toc`: interface 16001, `@project-version@`, every file present and listed, Quartermaster and Mechanic only optional, and the CurseForge ID
 - Keep a Changelog headings
 - the Lua structure
-- the smoke tests: 68 checks with and without Faves and Mechanic, failing on any bare `|` in chat text
+- the smoke tests: 68 checks with and without Quartermaster and Mechanic, failing on any bare `|` in chat text
 - that debug is off
 
 The pipeline's test stage also runs `tools/test-gate.js`, which tests the gate against fake WoW folders.
@@ -48,8 +48,8 @@ node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js watch -- node tools/release
 
 Claude starts this as a background task. You play the pass, then exit the game. The gate then checks three things and says GREEN or not:
 - The installed copy matches the repo.
-- `SellAllDB.journal` proves the required steps for the installed version since the install. Step ids are in TESTING.md.
-- BugGrabber saved no SellAll errors.
+- `StandingOrdersVendorDB.journal` proves the required steps for the installed version since the install. Step ids are in TESTING.md.
+- BugGrabber saved no Vendor errors.
 
 ### Problems found while testing
 
@@ -62,7 +62,7 @@ The gate's last row needs zero open problems.
 
 ## Lessons from earlier releases
 
-These come from WaterboyReimagined, VendorFlip, Faves and SellAll:
+These come from WaterboyReimagined, VendorFlip, Quartermaster and Vendor:
 
 - **No character or player names** in anything public, test characters included. That covers the repo, its history, test data, screenshots and the addon page. WaterboyReimagined had to be republished because of this.
 - **Check the CurseForge slug** before settling on a name. Keepsake was already taken.
@@ -72,16 +72,16 @@ These come from WaterboyReimagined, VendorFlip, Faves and SellAll:
 - **Merge by fast-forward locally**, never with GitHub's merge button.
 - **Only register events that exist on Forever.** The smoke stub enforces this.
 - **Restart the game fully** after a `.toc` change or a new addon folder.
-- **Release Faves first,** and list it as an *Optional* dependency on CurseForge.
+- **Release Quartermaster first,** and list it as an *Optional* dependency on CurseForge.
 - **Write literal pipes in chat text as `||`.**
 - **Mechanic's Run All** expects `runAll()` to return `passed, total`.
 
 ## Vendor's deploy steps
 
-prep writes the general steps. For Vendor (the zip keeps the folder name, `SellAll`):
+prep writes the general steps. For Vendor:
 
-1. **First time only:** create the CurseForge project (category Bags & Inventory, with the README as the description). Add `## X-Curse-Project-ID` to the `.toc` on a branch and merge it. List Faves as an Optional Dependency. Wago works the same way, with `## X-Wago-ID`.
+1. **First time only:** create the CurseForge project (category Bags & Inventory, with the README as the description). Add `## X-Curse-Project-ID` to the `.toc` on a branch and merge it. List Quartermaster as an Optional Dependency. Wago works the same way, with `## X-Wago-ID`.
 2. Build and check the zip from the tag: `package.ps1`, then `tools/verify-zip.ps1`. Install it once (`wow-env profile zip`) and log in.
 3. Push the tag by name (`git push origin v<version>`), after your go-ahead.
-4. Upload the zip to CurseForge: Release, WoW Forever, with prep's release notes. Then Wago if you use it. Optionally run `gh release create v<version> dist/SellAll-<version>.zip --notes-file <notes>`.
+4. Upload the zip to CurseForge: Release, WoW Forever, with prep's release notes. Then Wago if you use it. Optionally run `gh release create v<version> dist/StandingOrders_Vendor-<version>.zip --notes-file <notes>`.
 5. Check that the new version shows on each site and in an addon manager.

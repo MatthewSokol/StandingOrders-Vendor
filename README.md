@@ -44,7 +44,7 @@ It only sells while a vendor window you opened is open, with the same action as 
 
 ## Commands
 
-`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov config`, `/sov status`, `/sov debug`, `/sov test` (self-tests), `/sov help`. The old `/sellall` still works the same.
+`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov config`, `/sov status`, `/sov debug`, `/sov test` (self-tests), `/sov help`.
 
 Item levels and protection belong to Standing Orders: Quartermaster (`/soq help`). `/sov lock <item>`, `/sov list`, `/sov intro` and `/sov log` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
 
@@ -58,7 +58,7 @@ Bugs and ideas: the comments on [CurseForge](https://www.curseforge.com/wow/addo
 
 ## For addon developers
 
-With [Mechanic](https://github.com/Falkicon/Mechanic) installed (optional), the self-tests show in its Tests tab and the debug lines in its console. Players don't need it. The addon's folder, globals and saved data are still named `SellAll`.
+With [Mechanic](https://github.com/Falkicon/Mechanic) installed (optional), the self-tests show in its Tests tab and the debug lines in its console. Players don't need it.
 
 ## License
 
