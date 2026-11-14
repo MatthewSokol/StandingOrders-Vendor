@@ -21,7 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: <commit> (<git describe>), stamped <date>        Open problems: 0
-Waiting since the last release (none yet): 4 changes, 23 rows
+Waiting since the last release (none yet): 5 changes, 29 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -46,9 +46,9 @@ Waiting since the last release (none yet): 4 changes, 23 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 25</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 31</summary>
 
-Start with `/sellall debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.5 (gate) is standing.
+Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.6 (gate) is standing.
 
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2)</strong> · 0 / 6</summary>
 
@@ -67,36 +67,47 @@ Start with `/sellall debug` on, and keep BugSack (or Mechanic's `/mech errors`) 
 - [ ] 2.2.2.2 The arrow (or right-clicking Up to) opens a quality menu, Poor to Epic, each name in its color
 - [ ] 2.2.2.3 Up to Common sells grays, whites and Junk, keeps greens and better, and keeps white crafting materials (Linen Cloth, Peacebloom, Copper Ore) but sells white gear (`acc-sell-upto`) `auto validated`
 - [ ] 2.2.2.4 With "Include white crafting materials" ticked, Up to Common sells them too
-- [ ] 2.2.2.5 A white crafting material marked Junk in Faves still sells, and Faves Mail items are never sold or auto-marked
-- [ ] 2.2.2.6 The picked quality is remembered after `/reload`, and `/sellall upto uncommon` updates the button
-- [ ] 2.2.2.7 Esc > Options > AddOns > SellAll opens the panel, and so does `/sellall config` (`acc-settings`) `auto validated`
+- [ ] 2.2.2.5 A white crafting material marked Junk in Standing Orders still sells, and Mail-marked items are never sold or auto-marked
+- [ ] 2.2.2.6 The picked quality is remembered after `/reload`, and `/sov upto uncommon` updates the button
+- [ ] 2.2.2.7 Esc > Options > AddOns > SellAll opens the panel, and so does `/sov config` (`acc-settings`) `auto validated`
 - [ ] 2.2.2.8 Each "when a vendor opens" choice works: Sell Junk (`acc-autopilot-junk`), Sell up to (`acc-autopilot-quality`), Sell All (`acc-autopilot-all`) `auto validated`
 - [ ] 2.2.2.9 "Do nothing" leaves your bags alone at a vendor
-- [ ] 2.2.2.10 `/sellall auto quality` changes it and the panel shows the change. `/sellall auto off` stops it, and `/sellall auto junk` turns it back on
+- [ ] 2.2.2.10 `/sov auto quality` changes it and the panel shows the change. `/sov auto off` stops it, and `/sov auto junk` turns it back on
 - [ ] 2.2.2.11 Auto-mark (when Faves doesn't do it): on, Poor. Gray items become Junk and chat lists them once. An item you raise back to Normal isn't re-marked
-- [ ] 2.2.2.12 With Faves' own auto-marking, the panel shows "Open Faves settings" instead
-- [ ] 2.2.2.13 The Faves section's "all my characters / this character only" switch matches `/faves scope`
+- [ ] 2.2.2.12 With Faves' own auto-marking, the panel shows "Open Standing Orders settings" instead
+- [ ] 2.2.2.13 The Standing Orders: Command section's "all my characters / this character only" switch matches `/soc scope`
 
 </details>
 
 <details open><summary><strong>2.2.3 Optional Mechanic, self-tests and release tooling (#8, #10–#18)</strong> · 0 / 3</summary>
 
-- [ ] 2.2.3.1 `/sellall help` shows `[poor|common|uncommon|rare|epic]` in full
+- [ ] 2.2.3.1 `/sov help` shows `[poor|common|uncommon|rare|epic]` in full
 - [ ] 2.2.3.2 `/mech tests` lists SellAll (Filters, Commands, Environment), and **Run All** passes with no error
-- [ ] 2.2.3.3 With `/sellall debug` on, opening a vendor shows SellAll lines in `/mech console`
+- [ ] 2.2.3.3 With `/sov debug` on, opening a vendor shows its lines in `/mech console`
 
 </details>
 
 <details open><summary><strong>2.2.4 CurseForge listing (#19, #20)</strong> · 0 / 1</summary>
 
-- [ ] 2.2.4.1 After a full restart, the AddOn List shows **SellAll: Sell Junk at Vendors**, with the one-sentence summary as its tooltip
+- [ ] 2.2.4.1 The README reads as the CurseForge description: features, buttons table, settings, commands and support, with no private-repo links
 
 </details>
 
-<details open><summary><strong>2.2.5 Gate</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.5 Rename to Standing Orders: Vendor (#21)</strong> · 0 / 6</summary>
 
-- [ ] 2.2.5.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no SellAll Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.5.2 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.5.1 After a full restart, the AddOn List shows **Standing Orders: Vendor** with the summary as its tooltip, and chat lines start with "Standing Orders: Vendor:"
+- [ ] 2.2.5.2 `/sov help` lists the `/sov` commands, and `/sellall help` still works the same
+- [ ] 2.2.5.3 Esc > Options > AddOns lists **Standing Orders: Vendor**, and its protection section is titled "Standing Orders: Command"
+- [ ] 2.2.5.4 Without Faves: the login warning, the Sell All tooltip and `/sov status` say Standing Orders: Command isn't installed, with the `standing-orders-command` link
+- [ ] 2.2.5.5 With Faves: the Sell All tooltip says "Skips items you protect with Standing Orders", and `/sov status` shows "Standing Orders: Command (/soc status)"
+- [ ] 2.2.5.6 Your settings from before the rename are kept (quality picked, when a vendor opens)
+
+</details>
+
+<details open><summary><strong>2.2.6 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.6.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no SellAll Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.6.2 No step is still flagged as a Problem `auto validated`
 
 </details>
 
