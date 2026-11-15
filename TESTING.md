@@ -20,7 +20,7 @@ Each row also says who does it (dev-routine's checklist rows):
 The gate needs zero open problems.
 
 ```
-Build under test: e62112b (candidate 1.0.1), stamped 2026-11-15        Open problems: 0
+Build under test: be22ecb (candidate 1.0.2), stamped 2026-11-15        Open problems: 0
 Waiting since the last release (none yet): 7 changes, 35 rows
 ```
 
@@ -105,7 +105,7 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.6 Logo and in-game icon (#25, #26 · 1.0.1; #28)</strong> · 0 / 5</summary>
+<details open><summary><strong>2.2.6 Logo and in-game icon (#25, #26 · 1.0.1; #28, #29 · 1.0.2)</strong> · 0 / 5</summary>
 
 - [ ] 2.2.6.1 After a full restart, the AddOn List shows the pot-and-coin icon next to Standing Orders: Vendor
 - [ ] 2.2.6.2 The README on GitHub shows the logo at the top right
