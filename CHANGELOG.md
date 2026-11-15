@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-15
+
 ### Added
 
 First release.
@@ -20,3 +22,4 @@ First release.
 - Item levels set in earlier Vendor test builds move to Standing Orders: Quartermaster automatically.
 - **Self-tests:** `/sov test` checks what each sell mode would sell, your settings, and that Standing Orders: Quartermaster works with it.
 - **Mechanic (optional, for addon developers):** with Mechanic installed, the self-tests show in Mechanic's Tests tab and the debug lines in its console. Players don't need it.
+
