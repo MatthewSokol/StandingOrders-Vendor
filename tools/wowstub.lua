@@ -133,7 +133,7 @@ Settings = {
 Enum = { ItemClass = { Tradegoods = 7, Reagent = 5 } }
 NUM_BAG_SLOTS = 4
 SlashCmdList = {}
-DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) print("[chat] " .. msg) end }
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) LAST_CHAT = msg; print("[chat] " .. msg) end }
 UIErrorsFrame = { AddMessage = function(_, msg) print("[error frame] " .. msg) end }
 GameTooltip = stub("GameTooltip")
 GameTooltip_Hide = function() end
@@ -144,7 +144,7 @@ time = os.time
 C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "test" or nil end }
 
 -- Optional globals Vendor checks for on purpose; reading them while they're nil is fine.
-local OPTIONAL = { StandingOrdersQuartermaster = true, VendorFlip = true, LibStub = true, MenuUtil = true, StandingOrdersVendorDB = true,
+local OPTIONAL = { LAST_CHAT = true, StandingOrdersQuartermaster = true, VendorFlip = true, LibStub = true, MenuUtil = true, StandingOrdersVendorDB = true,
   StandingOrdersVendorSellAllButton = true, InterfaceOptions_AddCategory = true, InterfaceOptionsFrame_OpenToCategory = true,
   GetMoneyString = true, ITEM_QUALITY_COLORS = true, GetAddOnMetadata = true }
 setmetatable(_G, { __index = function(_, k)

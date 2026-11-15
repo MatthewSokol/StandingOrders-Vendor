@@ -21,7 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: e62112b (candidate 1.0.1), stamped 2026-11-15        Open problems: 0
-Waiting since the last release (none yet): 6 changes, 32 rows
+Waiting since the last release (none yet): 7 changes, 35 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -46,7 +46,7 @@ Waiting since the last release (none yet): 6 changes, 32 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 34</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 37</summary>
 
 Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.7 (gate) is standing.
 
@@ -105,10 +105,13 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.6 Logo and in-game icon (#25, #26) · 1.0.1</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.6 Logo and in-game icon (#25, #26 · 1.0.1; #28)</strong> · 0 / 5</summary>
 
 - [ ] 2.2.6.1 After a full restart, the AddOn List shows the pot-and-coin icon next to Standing Orders: Vendor
 - [ ] 2.2.6.2 The README on GitHub shows the logo at the top right
+- [ ] 2.2.6.3 Esc > Options > AddOns > Standing Orders: Vendor shows the icon left of the title, and the "When a vendor opens" header sits under it, not overlapping
+- [ ] 2.2.6.4 Chat messages (`/sov status`) start with the small icon, then "Standing Orders: Vendor:"
+- [ ] 2.2.6.5 Hovering Sell All, Up to or Junk at a vendor: the tooltip's last line has the icon and "Standing Orders: Vendor. Settings: /sov config"
 
 </details>
 

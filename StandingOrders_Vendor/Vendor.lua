@@ -18,6 +18,10 @@ local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local NUM_BAGS = NUM_BAG_SLOTS or 4
 local QM_URL = "curseforge.com/wow/addons/standing-orders-quartermaster"
 
+-- The addon's icon (the .toc's IconTexture), shown in chat, the button tooltips and the settings panel.
+local ICON = "Interface\\AddOns\\" .. ADDON .. "\\Icon"
+local ICON_TAG = "|T" .. ICON .. ":0|t" -- sized to the text it sits in
+
 -- Qualities the "up to" picker offers: Poor (gray) to Epic.
 local MAX_QUALITY = 4
 local AUTOPILOT_MODES = { "off", "junk", "quality", "all" }
@@ -30,7 +34,7 @@ local merchantOpen = false
 
 local function Print(msg, ...)
   if select("#", ...) > 0 then msg = msg:format(...) end
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99Standing Orders: Vendor|r: " .. msg)
+  DEFAULT_CHAT_FRAME:AddMessage(ICON_TAG .. " |cff33ff99Standing Orders: Vendor|r: " .. msg)
 end
 
 -- Debug lines are always kept (the last 200) so Mechanic's console can show them; /sov debug
@@ -373,7 +377,7 @@ local function Tip(button, build)
   button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     build(GameTooltip)
-    GameTooltip:AddLine("Settings: /sov config", 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(ICON_TAG .. " Standing Orders: Vendor. Settings: /sov config", 0.6, 0.6, 0.6)
     GameTooltip:Show()
   end)
   button:SetScript("OnLeave", GameTooltip_Hide)
@@ -438,7 +442,7 @@ local function CreateMerchantButtons()
 end
 
 ---------------------------------------------------------------------------------------------------
--- Settings panel (Esc > Options > AddOns > Vendor, or /sov config)
+-- Settings panel (Esc > Options > AddOns > Standing Orders: Vendor, or /sov config)
 
 local category
 local panelRefreshers = {}
@@ -482,11 +486,16 @@ local function CreatePanel()
   local panel = CreateFrame("Frame")
   panel.name = "Standing Orders: Vendor"
 
+  local icon = panel:CreateTexture(nil, "ARTWORK")
+  icon:SetSize(32, 32)
+  icon:SetPoint("TOPLEFT", 16, -10)
+  icon:SetTexture(ICON)
+
   local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-  title:SetPoint("TOPLEFT", 16, -16)
+  title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
   title:SetText("Standing Orders: Vendor")
 
-  local h1 = Header(panel, "When a vendor opens", title, -16)
+  local h1 = Header(panel, "When a vendor opens", icon, -12)
   local prev = h1
   local radios = {}
   for _, mode in ipairs(AUTOPILOT_MODES) do

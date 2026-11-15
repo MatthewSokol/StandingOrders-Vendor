@@ -25,6 +25,10 @@ EXPECT("self-tests pass without Quartermaster", ok, failed .. " failed")
 EXPECT("self-tests ran", passed == #SA.tests.getAll(), passed)
 
 SLASH("help")
+SLASH("debug") -- prints one line through Print; toggled back below
+
+EXPECT("chat prefix shows the icon", LAST_CHAT and LAST_CHAT:find("|TInterface\\AddOns\\StandingOrders_Vendor\\Icon:0|t", 1, true) == 1, LAST_CHAT)
+SLASH("debug")
 SLASH("status")
 SLASH("")
 EXPECT("vendor closed: nothing sold", #STUB_SOLD == 0, SOLD_LIST())

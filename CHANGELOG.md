@@ -10,7 +10,7 @@ gets its own version, and a release publishes one of them.
 
 ### Added
 
-- **Icon:** its own pot-and-coin icon in the AddOn List.
+- **Icon:** its own pot-and-coin icon in the AddOn List, at the top of the settings panel, in front of its chat messages and in the vendor buttons' tooltips.
 
 ## [1.0.0] - 2026-11-15
 
