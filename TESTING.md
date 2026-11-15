@@ -20,7 +20,7 @@ Each row also says who does it (dev-routine's checklist rows):
 The gate needs zero open problems.
 
 ```
-Build under test: <commit> (<git describe>), stamped <date>        Open problems: 0
+Build under test: 98a5d05 (candidate 1.0.0), stamped 2026-11-15        Open problems: 0
 Waiting since the last release (none yet): 5 changes, 30 rows
 ```
 
@@ -50,7 +50,7 @@ Waiting since the last release (none yet): 5 changes, 30 rows
 
 Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.6 (gate) is standing.
 
-<details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2)</strong> · 0 / 6</summary>
+<details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 1.0.0</strong> · 0 / 6</summary>
 
 - [ ] 2.2.1.1 **Sell All** sells everything except Confirm/Locked/Always on me items and VendorFlip's held items, and the chat summary shows the right gold (`acc-sell-all`) `auto validated`
 - [ ] 2.2.1.2 **Junk** sells only Junk items (`acc-sell-junk`) `auto validated`
@@ -61,7 +61,7 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.2 Quartermaster split: Up to and Junk buttons, settings panel (#6)</strong> · 0 / 13</summary>
+<details open><summary><strong>2.2.2 Quartermaster split: Up to and Junk buttons, settings panel (#6) · 1.0.0</strong> · 0 / 13</summary>
 
 - [ ] 2.2.2.1 Three buttons under the vendor window: Sell All, Up to <quality> with an arrow, and Junk. They don't overlap the Merchant/Buyback tabs
 - [ ] 2.2.2.2 The arrow (or right-clicking Up to) opens a quality menu, Poor to Epic, each name in its color
@@ -79,7 +79,7 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.3 Optional Mechanic, self-tests and release tooling (#8, #10–#18)</strong> · 0 / 3</summary>
+<details open><summary><strong>2.2.3 Optional Mechanic, self-tests and release tooling (#8, #10–#18) · 1.0.0</strong> · 0 / 3</summary>
 
 - [ ] 2.2.3.1 `/sov help` shows `[poor|common|uncommon|rare|epic]` in full
 - [ ] 2.2.3.2 `/mech tests` lists StandingOrders_Vendor (Filters, Commands, Environment), and **Run All** passes with no error
@@ -87,13 +87,13 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.4 CurseForge listing (#19, #20)</strong> · 0 / 1</summary>
+<details open><summary><strong>2.2.4 CurseForge listing (#19, #20) · 1.0.0</strong> · 0 / 1</summary>
 
 - [ ] 2.2.4.1 The README reads as the CurseForge description: features, buttons table, settings, commands and support, with no private-repo links
 
 </details>
 
-<details open><summary><strong>2.2.5 Rename to Standing Orders: Vendor (#21, #22)</strong> · 0 / 7</summary>
+<details open><summary><strong>2.2.5 Rename to Standing Orders: Vendor (#21, #22) · 1.0.0</strong> · 0 / 7</summary>
 
 - [ ] 2.2.5.1 After a full restart, the AddOn List shows **Standing Orders: Vendor** with the summary as its tooltip, and chat lines start with "Standing Orders: Vendor:"
 - [ ] 2.2.5.2 `/sov help` lists the `/sov` commands, and `/sellall` no longer does anything
