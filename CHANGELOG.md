@@ -6,6 +6,10 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Added
+
+- **Icon:** its own pot-and-coin icon in the AddOn List.
+
 ## [1.0.0] - 2026-11-15
 
 ### Added
