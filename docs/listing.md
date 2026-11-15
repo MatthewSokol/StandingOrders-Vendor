@@ -25,7 +25,7 @@ comments: allowed
 unlisted: no
 license: MIT
 distribution: allow third-party apps
-project-id:
+project-id: 1806465
 
 ## GitHub topics
 wow-addon, bags-inventory, vendor, wow-forever

@@ -9,6 +9,7 @@
 ## Category: Inventory
 ## X-Website: https://www.curseforge.com/wow/addons/standing-orders-vendor
 ## X-License: MIT
+## X-Curse-Project-ID: 1806465
 
 Vendor.lua
 Tests.lua
