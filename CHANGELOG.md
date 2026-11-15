@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-11-15
+
 ### Added
 
 - **Icon everywhere:** the icon also shows at the top of the settings panel, in front of chat messages and in the vendor buttons' tooltips.
