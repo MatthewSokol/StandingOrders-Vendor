@@ -20,8 +20,8 @@ Each row also says who does it (dev-routine's checklist rows):
 The gate needs zero open problems.
 
 ```
-Build under test: 98a5d05 (candidate 1.0.0), stamped 2026-11-15        Open problems: 0
-Waiting since the last release (none yet): 5 changes, 30 rows
+Build under test: e62112b (candidate 1.0.1), stamped 2026-11-15        Open problems: 0
+Waiting since the last release (none yet): 6 changes, 32 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -46,9 +46,9 @@ Waiting since the last release (none yet): 5 changes, 30 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 32</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 34</summary>
 
-Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.6 (gate) is standing.
+Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.7 (gate) is standing.
 
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 1.0.0</strong> · 0 / 6</summary>
 
@@ -105,10 +105,17 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.6 Gate</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.6 Logo and in-game icon (#25, #26) · 1.0.1</strong> · 0 / 2</summary>
 
-- [ ] 2.2.6.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.6.2 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.6.1 After a full restart, the AddOn List shows the pot-and-coin icon next to Standing Orders: Vendor
+- [ ] 2.2.6.2 The README on GitHub shows the logo at the top right
+
+</details>
+
+<details open><summary><strong>2.2.7 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.7.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.7.2 No step is still flagged as a Problem `auto validated`
 
 </details>
 
