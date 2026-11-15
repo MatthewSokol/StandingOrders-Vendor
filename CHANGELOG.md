@@ -6,11 +6,15 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Added
+
+- **Icon everywhere:** the icon also shows at the top of the settings panel, in front of chat messages and in the vendor buttons' tooltips.
+
 ## [1.0.1] - 2026-11-15
 
 ### Added
 
-- **Icon:** its own pot-and-coin icon in the AddOn List, at the top of the settings panel, in front of its chat messages and in the vendor buttons' tooltips.
+- **Icon:** its own pot-and-coin icon in the AddOn List.
 
 ## [1.0.0] - 2026-11-15
 
