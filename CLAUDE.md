@@ -1,6 +1,6 @@
 # Standing Orders: Vendor
 
-Players see it as **Standing Orders: Vendor** (`/sov`), part of the Standing Orders suite with Standing Orders: Quartermaster (`/soq`, item protection) and the Standing Orders hub (`/so`). Internal names: folder `StandingOrders_Vendor`, global `StandingOrdersVendor`, saved variables `StandingOrdersVendorDB`, slash key `SOV`. VendorFlip and the hub find it by the folder and global.
+Players see it as **Standing Orders: Vendor** (`/sov`), part of the Standing Orders suite with Standing Orders: Quartermaster (`/soq`, item protection), Standing Orders: Mail (`/som`, mail to alts) and the Standing Orders hub (`/so`). Internal names: folder `StandingOrders_Vendor`, global `StandingOrdersVendor`, saved variables `StandingOrdersVendorDB`, slash key `SOV`. The hub and VendorFlip (a separate addon, not part of the suite) find it by the folder and global.
 
 WoW **Forever** addon (interface 16001, modern `C_Container` and bag frame APIs). The addon lives in `StandingOrders_Vendor/`; `README.md` documents its features. Item protection (levels, guards, Alt+Click, the intro) lives in the separate Quartermaster addon (`C:\Users\Matt\code\Quartermaster`), an optional dependency (`## OptionalDeps`). Vendor must keep working without it: check `KS` (Quartermaster) before using it.
 
