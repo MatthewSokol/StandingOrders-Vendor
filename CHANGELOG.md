@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-11-17
+
 ### Added
 
 - **CurseForge project ID** in the .toc, so the CurseForge app and other addon managers match your installed copy to the project.
