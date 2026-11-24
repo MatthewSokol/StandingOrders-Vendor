@@ -6,6 +6,11 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Added
+
+- **Keybindings** for Sell Junk, Sell up to and Sell All (Esc > Key Bindings > AddOns > Standing Orders: Vendor).
+- **Mark Junk now:** a button in the settings and `/sov mark` mark unmarked items at your auto-mark quality or lower as Junk right away, even with the automatic marking off.
+
 ### Fixed
 
 - **Works with Standing Orders: Custodian** (Quartermaster's new name): commands Vendor doesn't know, such as `/sov list`, reach Custodian again, and the settings button opens its settings.

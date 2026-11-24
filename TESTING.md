@@ -21,7 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: 5dc33bf (candidate 1.0.3), stamped 2026-11-17        Open problems: 0
-Waiting since the last release (none yet): 9 changes, 39 rows
+Waiting since the last release (none yet): 10 changes, 47 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -46,9 +46,9 @@ Waiting since the last release (none yet): 9 changes, 39 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 41</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 49</summary>
 
-Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.9 (gate) is standing.
+Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.10 (gate) is standing.
 
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 1.0.0</strong> · 0 / 6</summary>
 
@@ -129,10 +129,23 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.9 Gate</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.9 More ways: Mark Junk now and keybindings (#34)</strong> · 0 / 8</summary>
 
-- [ ] 2.2.9.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.9.2 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.9.1 In the settings, with automatic marking off and Custodian's own auto-marking off: **Mark Junk now** marks unmarked grays Junk and chat lists them
+- [ ] 2.2.9.2 `/sov mark` does the same; run again, it says "Nothing to mark"
+- [ ] 2.2.9.3 `/sov mark <item link>` still goes to Custodian and marks that item
+- [ ] 2.2.9.4 Esc > Key Bindings > AddOns > Standing Orders: Vendor lists Sell Junk, Sell up to the picked quality, and Sell All
+- [ ] 2.2.9.5 At a vendor, the Sell Junk key sells only Junk
+- [ ] 2.2.9.6 At a vendor, the Sell up to key sells the picked quality and lower
+- [ ] 2.2.9.7 At a vendor, the Sell All key sells everything not protected
+- [ ] 2.2.9.8 With no vendor open, any of the keys says "Talk to a vendor first" and sells nothing
+
+</details>
+
+<details open><summary><strong>2.2.10 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.10.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.10.2 No step is still flagged as a Problem `auto validated`
 
 </details>
 

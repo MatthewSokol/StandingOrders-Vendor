@@ -25,6 +25,8 @@ Talk to any vendor. Three buttons sit under the vendor window:
 | **Up to** *quality* ▾ | Items of that quality or lower, plus Junk. The arrow (or a right-click) picks the quality |
 | **Junk** | Only Junk items: marked Junk in Standing Orders, or gray items without it |
 
+You can also sell without clicking: **keybindings** for Sell Junk, Sell up to and Sell All (Esc > Key Bindings > AddOns > Standing Orders: Vendor), the `/sov` commands below, or the automatic run when a vendor opens.
+
 Settings are in Esc > Options > AddOns > Standing Orders: Vendor, or type `/sov config`. `/sov help` lists every command.
 
 ## Game versions
@@ -39,12 +41,12 @@ It only sells while a vendor window you opened is open, with the same action as 
 
 - **When a vendor opens:** do nothing, Sell Junk (the default), Sell up to a quality, or Sell All.
 - **Include white crafting materials** (off by default): when off, selling up to Common or higher keeps white trade goods and reagents, while white gear and weapons still sell. Items marked Junk always sell.
-- **Auto-mark Junk** (off by default, needs Standing Orders: Custodian): unmarked items at or below a quality you pick are marked Junk when they land in your bags. Each item is only auto-marked once, so if you change it back, it stays changed. When Custodian does its own auto-marking, Vendor leaves it to Custodian.
+- **Auto-mark Junk** (off by default, needs Standing Orders: Custodian): unmarked items at or below a quality you pick are marked Junk when they land in your bags. Each item is only auto-marked once, so if you change it back, it stays changed. When Custodian does its own auto-marking, Vendor leaves it to Custodian. **Mark Junk now** (button under it, or `/sov mark`) runs the same marking once, even with the automatic marking off.
 - **Standing Orders: Custodian:** whether new marks apply to all your characters or just this one.
 
 ## Commands
 
-`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov config`, `/sov status`, `/sov debug`, `/sov test` (self-tests), `/sov help`.
+`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov mark` (mark Junk now), `/sov config`, `/sov status`, `/sov debug`, `/sov test` (self-tests), `/sov help`.
 
 Item levels and protection belong to Standing Orders: Custodian (`/soc help`). `/sov lock <item>`, `/sov list`, `/sov intro` and `/sov log` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
 
