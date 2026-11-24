@@ -98,7 +98,7 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 - [ ] 2.2.5.1 After a full restart, the AddOn List shows **Standing Orders: Vendor** with the summary as its tooltip, and chat lines start with "Standing Orders: Vendor:"
 - [ ] 2.2.5.2 `/sov help` lists the `/sov` commands, and `/sellall` no longer does anything
 - [ ] 2.2.5.3 Esc > Options > AddOns lists **Standing Orders: Vendor**, and its protection section is titled "Standing Orders: Custodian"
-- [ ] 2.2.5.4 Without Custodian: the login warning, the Sell All tooltip and `/sov status` say Standing Orders: Custodian isn't installed, with the `standing-orders-custodian` link
+- [ ] 2.2.5.4 Without Custodian: the login warning, the Sell All tooltip and `/sov status` say Standing Orders: Custodian isn't installed, with the Custodian link (curseforge.com/projects/1806484)
 - [ ] 2.2.5.5 With Custodian: the Sell All tooltip says "Skips items you protect with Standing Orders", and `/sov status` shows "Standing Orders: Custodian (/soc status)"
 - [ ] 2.2.5.6 Your settings from before the rename are kept (quality picked, when a vendor opens)
 - [ ] 2.2.5.7 The AddOn List has one Standing Orders: Vendor (folder StandingOrders_Vendor; the old SellAll folder is gone), and VendorFlip's `/vf auto sellall on` still runs Sell All

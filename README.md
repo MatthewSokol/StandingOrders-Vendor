@@ -4,7 +4,7 @@
 
 Sell junk, everything up to a quality you pick, or your whole bag with one click at any vendor in **WoW Forever**. It skips anything you protect with Standing Orders: Custodian, and can sell your junk by itself as soon as you open a vendor.
 
-Part of **Standing Orders**, a set of addons that each work on their own: Vendor sells, [Custodian](https://www.curseforge.com/wow/addons/standing-orders-custodian) marks and protects your items, and Mail sends them to your alts.
+Part of **Standing Orders**, a set of addons that each work on their own: Vendor sells, [Custodian](https://www.curseforge.com/projects/1806484) marks and protects your items, and Mail sends them to your alts.
 
 ## Features
 
@@ -12,7 +12,7 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 - **Pick the quality:** sell Poor up to Epic, plus everything below it, from a menu with each quality in its color.
 - **Keeps crafting materials:** white cloth, herbs and ore stay in your bags when you sell up to Common, unless you choose to include them.
 - **Sells junk when a vendor opens** (on by default). You can also make it do nothing, sell up to a quality, or Sell All.
-- **Never sells what you protect:** with [Standing Orders: Custodian](https://www.curseforge.com/wow/addons/standing-orders-custodian), items marked Confirm, Locked or Always on me are always skipped.
+- **Never sells what you protect:** with [Standing Orders: Custodian](https://www.curseforge.com/projects/1806484), items marked Confirm, Locked or Always on me are always skipped.
 - **Works with VendorFlip:** Sell All leaves the items VendorFlip is holding to post or disenchant alone.
 
 ## How to use it

@@ -17,7 +17,7 @@ local BATCH, DELAY, SETTLE, MAX_PASSES, MAX_SETTLES = 4, 0.1, 0.5, 3, 6
 local C = C_Container
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local NUM_BAGS = NUM_BAG_SLOTS or 4
-local CUSTODIAN_URL = "curseforge.com/wow/addons/standing-orders-custodian"
+local CUSTODIAN_URL = "curseforge.com/projects/1806484"
 
 -- The addon's icon (the .toc's IconTexture), shown in chat, the button tooltips and the settings panel.
 local ICON = "Interface\\AddOns\\" .. ADDON .. "\\Icon"
