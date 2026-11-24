@@ -21,7 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: 5dc33bf (candidate 1.0.3), stamped 2026-11-17        Open problems: 0
-Waiting since the last release (none yet): 10 changes, 47 rows
+Waiting since the last release (none yet): 11 changes, 51 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -34,7 +34,7 @@ Waiting since the last release (none yet): 10 changes, 47 rows
 
 </details>
 
-<details open><summary><strong>2.1 Stage 2: <code>_forever_</code> smoke</strong> · 0 / 7</summary>
+<details open><summary><strong>2.1 Stage 2: <code>_forever_</code> smoke</strong> · 0 / 8</summary>
 
 - [ ] 2.1.1 `wow-env snapshot pre-smoke --client forever` `auto executed · game closed`
 - [ ] 2.1.2 Clean install: `wow-env profile clean --addon StandingOrders_Vendor`, then install and restart the game fully. Log in with no Lua errors, and autopilot is Sell Junk (`smoke-login`, `smoke-selftest`) `auto validated`
@@ -42,13 +42,14 @@ Waiting since the last release (none yet): 10 changes, 47 rows
 - [ ] 2.1.4 With no other addons: `wow-env profile only StandingOrders_Vendor !BugGrabber BugSack`, then `/reload`. Vendor works alone, warns that nothing is protected, and `/sov test` passes with a note (`smoke-selftest`) `auto validated`
 - [ ] 2.1.5 Upgrade from the last release (from 1.0.1 on): `wow-env restore`, then `wow-env profile upgrade --addon StandingOrders_Vendor --from v<last>`. Your settings are kept `auto validated`
 - [ ] 2.1.6 An old Vendor test build's levels move to Standing Orders: Custodian once ("Moved N item levels", `upgrade-migrate`) `auto validated`
-- [ ] 2.1.7 `wow-env restore --client forever` `auto executed · after you say the pass is done`
+- [ ] 2.1.7 Chat logging: this dev build starts at Basic (`/sov log` says so), `/sov log off` hides the automatic "Marked as Junk" lines while sale summaries still show, and the setting sticks after `/reload` (`sm-chatlog`) `auto validated`
+- [ ] 2.1.8 `wow-env restore --client forever` `auto executed · after you say the pass is done`
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 49</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 53</summary>
 
-Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.10 (gate) is standing.
+Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.11 (gate) is standing.
 
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 1.0.0</strong> · 0 / 6</summary>
 
@@ -142,10 +143,19 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.10 Gate</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.10 Chat logging levels (#35)</strong> · 0 / 4</summary>
 
-- [ ] 2.2.10.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.10.2 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.10.1 `/sov log verbose`, `/sov log basic` and `/sov log off` change the level, and `/sov log` alone prints it
+- [ ] 2.2.10.2 The settings' Chat logging section shows Off, Basic and (on a dev build) Verbose, with the current one ticked; ticking one changes it
+- [ ] 2.2.10.3 `/sov debug` switches Verbose on, and again back to the default
+- [ ] 2.2.10.4 At Basic, auto-marking prints "Marked as Junk: ..."; at Off it doesn't, and "Mark Junk now" and sale summaries still print
+
+</details>
+
+<details open><summary><strong>2.2.11 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.11.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.11.2 No step is still flagged as a Problem `auto validated`
 
 </details>
 

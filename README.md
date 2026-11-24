@@ -43,10 +43,11 @@ It only sells while a vendor window you opened is open, with the same action as 
 - **Include white crafting materials** (off by default): when off, selling up to Common or higher keeps white trade goods and reagents, while white gear and weapons still sell. Items marked Junk always sell.
 - **Auto-mark Junk** (off by default, needs Standing Orders: Custodian): unmarked items at or below a quality you pick are marked Junk when they land in your bags. Each item is only auto-marked once, so if you change it back, it stays changed. When Custodian does its own auto-marking, Vendor leaves it to Custodian. **Mark Junk now** (button under it, or `/sov mark`) runs the same marking once, even with the automatic marking off.
 - **Standing Orders: Custodian:** whether new marks apply to all your characters or just this one.
+- **Chat logging:** Off (only sales, warnings and replies to your commands), Basic (also what it does by itself, like auto-marking Junk) or Verbose (debugging detail, on development builds). Off by default; `/sov log off|basic|verbose` sets it too.
 
 ## Commands
 
-`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov mark` (mark Junk now), `/sov config`, `/sov status`, `/sov debug`, `/sov test` (self-tests), `/sov help`.
+`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov mark` (mark Junk now), `/sov config`, `/sov status`, `/sov log off|basic|verbose`, `/sov debug` (verbose on or off), `/sov test` (self-tests), `/sov help`.
 
 Item levels and protection belong to Standing Orders: Custodian (`/soc help`). `/sov lock <item>`, `/sov list`, `/sov intro` and `/sov log` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
 

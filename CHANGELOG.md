@@ -9,6 +9,7 @@ gets its own version, and a release publishes one of them.
 ### Added
 
 - **Keybindings** for Sell Junk, Sell up to and Sell All (Esc > Key Bindings > AddOns > Standing Orders: Vendor).
+- **Chat logging:** Off, Basic or Verbose, in the settings or with `/sov log`. Off by default: sales, warnings and replies to your commands always show; Basic adds what it does by itself, such as auto-marking Junk. `/sov debug` now switches Verbose on and off.
 - **Mark Junk now:** a button in the settings and `/sov mark` mark unmarked items at your auto-mark quality or lower as Junk right away, even with the automatic marking off.
 
 ### Fixed
