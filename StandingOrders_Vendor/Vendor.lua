@@ -1,12 +1,13 @@
 -- Standing Orders: Vendor (folder StandingOrders_Vendor, global StandingOrdersVendor): one-click selling at vendors, three ways: Sell All, Sell up to a quality, and Sell Junk.
--- Item protection lives in Quartermaster (an optional dependency): with it, every mode skips Confirm/Locked
--- items and Junk means Quartermaster Junk. Without it Vendor still works, warns at login, and Junk means gray.
+-- Item protection lives in Custodian (an optional dependency): with it, every mode skips Confirm/Locked
+-- items and Junk means Custodian Junk. Without it Vendor still works, warns at login, and Junk means gray.
 
 local ADDON = ...
 local SA = {}
 _G.StandingOrdersVendor = SA
 
-local KS = _G.StandingOrdersQuartermaster -- loaded first when installed (## OptionalDeps)
+-- Custodian is loaded first when installed (## OptionalDeps). StandingOrdersQuartermaster is its old name.
+local KS = _G.StandingOrdersCustodian or _G.StandingOrdersQuartermaster
 local JUNK, NORMAL, CONFIRM, LOCK = 1, 2, 3, 4
 SA.LEVELS = KS and KS.LEVELS or { JUNK = JUNK, NORMAL = NORMAL, CONFIRM = CONFIRM, LOCK = LOCK }
 
@@ -16,7 +17,7 @@ local BATCH, DELAY, SETTLE, MAX_PASSES, MAX_SETTLES = 4, 0.1, 0.5, 3, 6
 local C = C_Container
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local NUM_BAGS = NUM_BAG_SLOTS or 4
-local QM_URL = "curseforge.com/wow/addons/standing-orders-quartermaster"
+local CUSTODIAN_URL = "curseforge.com/wow/addons/standing-orders-custodian"
 
 -- The addon's icon (the .toc's IconTexture), shown in chat, the button tooltips and the settings panel.
 local ICON = "Interface\\AddOns\\" .. ADDON .. "\\Icon"
@@ -98,9 +99,9 @@ local function QualityText(q)
 end
 
 ---------------------------------------------------------------------------------------------------
--- Levels (Quartermaster when it's installed)
+-- Levels (Custodian when it's installed)
 
--- Without Quartermaster, levels kept by Vendor test builds (StandingOrdersVendorDB.items, left in place so Quartermaster can
+-- Without Custodian, levels kept by Vendor test builds (StandingOrdersVendorDB.items, left in place so Custodian can
 -- import them later) still count, and gray items are Junk.
 local function Level(id, quality)
   if KS then return KS.GetLevel(id) end
@@ -110,7 +111,7 @@ local function Level(id, quality)
   return quality == 0 and JUNK or NORMAL
 end
 
--- Older addons (VendorFlip) ask Vendor about locks; they're Quartermaster's answers when it's installed.
+-- Older addons (VendorFlip) ask Vendor about locks; they're Custodian'ss answers when it's installed.
 SA.GetLevel = function(id) return Level(id) end
 SA.IsLocked = function(id) return Level(id) >= CONFIRM end
 SA.Guard = KS and KS.Guard or function() return false end
@@ -266,15 +267,15 @@ local function RunAutopilot()
 end
 
 ---------------------------------------------------------------------------------------------------
--- Auto-marking Junk (needs Quartermaster). Unmarked items at or below the chosen quality become Junk when
+-- Auto-marking Junk (needs Custodian). Unmarked items at or below the chosen quality become Junk when
 -- they land in your bags. Each item ID is only auto-marked once, so if you change it back, it stays.
 
--- Quartermaster can do its own auto-marking (Junk and Mail, set in /soq settings). Then Vendor's is off,
--- so the two never fight over an item (e.g. Vendor junking a white material Quartermaster marked Mail).
-local function QMAutoMarks() return KS and KS.AUTO_MARKS end
+-- Custodian can do its own auto-marking (Junk and Mail, set in /soc settings). Then Vendor's is off,
+-- so the two never fight over an item (e.g. Vendor junking a white material Custodian marked Mail).
+local function CustodianAutoMarks() return KS and KS.AUTO_MARKS end
 
 local function AutoMark()
-  if not (KS and db.autoMark) or QMAutoMarks() then return end
+  if not (KS and db.autoMark) or CustodianAutoMarks() then return end
   local marked = {}
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
@@ -301,7 +302,7 @@ end
 
 local autoMarkQueued = false
 local function QueueAutoMark()
-  if autoMarkQueued or not (KS and db and db.autoMark) or QMAutoMarks() then return end
+  if autoMarkQueued or not (KS and db and db.autoMark) or CustodianAutoMarks() then return end
   autoMarkQueued = true
   C_Timer.After(0.5, function()
     autoMarkQueued = false
@@ -369,7 +370,7 @@ local function ProtectionLine(tip)
   if KS then
     tip:AddLine("Skips items you protect with Standing Orders (Confirm, Locked or Always on me).", 1, 1, 1, true)
   else
-    tip:AddLine("Standing Orders: Quartermaster isn't installed, so no items are protected. Get it to mark items to keep.", 1, 0.5, 0.25, true)
+    tip:AddLine("Standing Orders: Custodian isn't installed, so no items are protected. Get it to mark items to keep.", 1, 0.5, 0.25, true)
   end
 end
 
@@ -522,14 +523,15 @@ local function CreatePanel()
 
   local h2 = Header(panel, "Auto-mark Junk", prev)
   local markNote
-  if QMAutoMarks() then
+  if CustodianAutoMarks() then
     markNote = Note(panel, "Standing Orders marks new items as Junk or Mail for you. Choose what it marks in its settings.", h2, 0, -6)
     local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     open:SetSize(150, 22)
     open:SetPoint("TOPLEFT", markNote, "BOTTOMLEFT", 0, -6)
     open:SetText("Open Standing Orders settings")
     open:SetScript("OnClick", function()
-      if KS.OpenSettings then KS.OpenSettings() elseif SlashCmdList.SOQ then SlashCmdList.SOQ("settings") end
+      local soc = SlashCmdList.SOC or SlashCmdList.SOQ
+      if KS.OpenSettings then KS.OpenSettings() elseif soc then soc("settings") end
     end)
     markNote = open
   else
@@ -544,14 +546,14 @@ local function CreatePanel()
     mPick:SetPoint("LEFT", mark.Text, "RIGHT", 8, 0)
     markNote = Note(panel, KS
       and "Only unmarked items, and each item only once: if you change an auto-marked item's level, it stays changed. Items with no vendor price and VendorFlip's held items are left alone."
-      or ("|cffff8040Needs Standing Orders: Quartermaster (" .. QM_URL .. "): it keeps the Junk marks.|r"), mark, 26, -2)
+      or ("|cffff8040Needs Standing Orders: Custodian (" .. CUSTODIAN_URL .. "): it keeps the Junk marks.|r"), mark, 26, -2)
     panelRefreshers[#panelRefreshers + 1] = function()
       mark:SetChecked(db.autoMark)
       mark:SetEnabled(KS ~= nil)
     end
   end
 
-  local h3 = Header(panel, "Standing Orders: Quartermaster", markNote)
+  local h3 = Header(panel, "Standing Orders: Custodian", markNote)
   local last
   if KS and KS.GetScope then
     local acct = Check(panel, "New marks apply to all my characters", h3, 0, -6, function()
@@ -568,7 +570,7 @@ local function CreatePanel()
       char:SetChecked(KS.GetScope() == "char")
     end
   else
-    last = Note(panel, "|cffff8040Standing Orders: Quartermaster isn't installed, so no items are protected.|r Get it (" .. QM_URL ..
+    last = Note(panel, "|cffff8040Standing Orders: Custodian isn't installed, so no items are protected.|r Get it (" .. CUSTODIAN_URL ..
       ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
   end
 
@@ -597,24 +599,24 @@ function SA:OpenSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- Moving levels from Vendor test builds (StandingOrdersVendorDB.items) into Quartermaster, once.
+-- Moving levels from Vendor test builds (StandingOrdersVendorDB.items) into Custodian, once.
 
 local function MigrateLevels()
   if not KS or type(db.items) ~= "table" then return end
   local n = KS.ImportLevels(db.items)
   db.items = nil
-  db.log, db.introSeen = nil, nil -- now kept by Quartermaster
+  db.log, db.introSeen = nil, nil -- now kept by Custodian
   if n > 0 then
-    Print("Moved %d item levels to Standing Orders: Quartermaster, which now handles item protection.", n)
+    Print("Moved %d item levels to Standing Orders: Custodian, which now handles item protection.", n)
     Journal("upgrade-migrate", true, n .. " levels")
   end
 end
 
--- Without Quartermaster, say so at every login: nothing is protected.
-local function WarnNoQM()
+-- Without Custodian, say so at every login: nothing is protected.
+local function WarnNoCustodian()
   if KS then return end
-  Print("|cffff8040Standing Orders: Quartermaster isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
-    "Get it (%s) to mark items Junk, Confirm or Locked.", QM_URL)
+  Print("|cffff8040Standing Orders: Custodian isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
+    "Get it (%s) to mark items Junk, Confirm or Locked.", CUSTODIAN_URL)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -639,9 +641,9 @@ local function Help()
   print("  /sov debug - toggle debug messages")
   print("  /sov test - run the self-tests")
   if KS then
-    print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Quartermaster: Alt+Click items in your bags, or /soq help.")
+    print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Custodian: Alt+Click items in your bags, or /soc help.")
   else
-    print("  Without Standing Orders: Quartermaster, Junk means gray items. Install it (" .. QM_URL .. ") to mark items Junk, Confirm or Locked.")
+    print("  Without Standing Orders: Custodian, Junk means gray items. Install it (" .. CUSTODIAN_URL .. ") to mark items Junk, Confirm or Locked.")
   end
 end
 
@@ -650,14 +652,14 @@ local function Status()
   print("  vendor open: " .. tostring(merchantOpen) .. ", when a vendor opens: " .. ModeText())
   print("  up to a quality: " .. QualityText(db.quality) .. ", white crafting materials " ..
     (db.includeWhiteMats and "included" or "kept"))
-  if QMAutoMarks() then print("  auto-mark Junk: done by Standing Orders (/soq settings)") else
+  if CustodianAutoMarks() then print("  auto-mark Junk: done by Standing Orders (/soc settings)") else
   print("  auto-mark Junk: " .. (db.autoMark and ("on, " .. QualityText(db.autoMarkQuality) .. " and lower") or "off") ..
-    (KS and "" or " (needs Standing Orders: Quartermaster)"))
+    (KS and "" or " (needs Standing Orders: Custodian)"))
   end
   local VF = _G.VendorFlip
   print("  VendorFlip's held flips (to post / to disenchant): " ..
     ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
-  print("  item protection: " .. (KS and "Standing Orders: Quartermaster (/soq status)" or ("|cffff8040none, Standing Orders: Quartermaster isn't installed|r (" .. QM_URL .. ")")))
+  print("  item protection: " .. (KS and "Standing Orders: Custodian (/soc status)" or ("|cffff8040none, Standing Orders: Custodian isn't installed|r (" .. CUSTODIAN_URL .. ")")))
 end
 
 local function ParseQuality(word)
@@ -712,11 +714,12 @@ SlashCmdList.SOV = function(msg)
   elseif cmd == "help" then
     Help()
   else
-    -- Commands that moved to Quartermaster (levels, list, intro, log): pass them on.
-    if SlashCmdList.SOQ then
-      SlashCmdList.SOQ(msg)
+    -- Commands that moved to Custodian (levels, list, intro, log): pass them on.
+    local soc = SlashCmdList.SOC or SlashCmdList.SOQ -- SOQ: Custodian's old name
+    if soc then
+      soc(msg)
     else
-      Print("Item levels need Standing Orders: Quartermaster (%s). /sov help lists this addon's own commands.", QM_URL)
+      Print("Item levels need Standing Orders: Custodian (%s). /sov help lists this addon's own commands.", CUSTODIAN_URL)
     end
   end
 end
@@ -734,7 +737,7 @@ SA.internal = {
   KeepWhiteMat = KeepWhiteMat,
   IsCraftingMat = IsCraftingMat,
   ParseQuality = ParseQuality,
-  Quartermaster = function() return KS end,
+  Custodian = function() return KS end,
   DB = function() return db end,
   Category = function() return category end,
   Print = Print,
@@ -768,7 +771,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     MigrateLevels()
     CreateMerchantButtons()
     CreatePanel()
-    C_Timer.After(5, WarnNoQM)
+    C_Timer.After(5, WarnNoCustodian)
     QueueAutoMark()
   elseif event == "MERCHANT_SHOW" then
     merchantOpen = true

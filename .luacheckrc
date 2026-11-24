@@ -14,7 +14,7 @@ globals = {
   "SlashCmdList",
 }
 
--- WoW Forever (16001) API and frames Vendor reads, plus optional addons (Quartermaster, VendorFlip, Mechanic).
+-- WoW Forever (16001) API and frames Vendor reads, plus optional addons (Custodian, VendorFlip, Mechanic).
 read_globals = {
   "time", "C_AddOns", "C_Container", "C_Item", "C_Timer", "CreateFrame", "debugprofilestop", "DEFAULT_CHAT_FRAME", "Enum",
   "GameTooltip", "GameTooltip_Hide", "GetAddOnMetadata", "GetCoinTextureString", "GetItemInfo", "GetItemInfoInstant",

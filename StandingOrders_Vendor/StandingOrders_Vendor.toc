@@ -3,7 +3,7 @@
 ## Notes: Sells your junk, or everything up to a quality you pick, with one click at any vendor, and skips what you protect with Standing Orders.
 ## Author: MatthewSokol
 ## Version: @project-version@
-## OptionalDeps: StandingOrders_Quartermaster, !Mechanic
+## OptionalDeps: StandingOrders_Custodian, !Mechanic
 ## SavedVariables: StandingOrdersVendorDB
 ## IconTexture: Interface\AddOns\StandingOrders_Vendor\Icon
 ## Category: Inventory

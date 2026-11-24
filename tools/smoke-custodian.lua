@@ -1,9 +1,9 @@
--- With Quartermaster and Mechanic installed. Quartermaster is faked with just the API Vendor uses; Mechanic with
+-- With Custodian and Mechanic installed. Custodian is faked with just the API Vendor uses; Mechanic with
 -- LibStub and the parts of MechanicLib-1.0 Vendor calls.
 local JUNK, MAIL, NORMAL, CONFIRM, LOCK = 1, 1.5, 2, 3, 4
 local levels = { [100] = JUNK, [2589] = JUNK, [200] = MAIL, [300] = CONFIRM, [500] = LOCK }
 local imported = 0
-StandingOrdersQuartermaster = {
+StandingOrdersCustodian = {
   LEVELS = { JUNK = JUNK, MAIL = MAIL, NORMAL = NORMAL, CONFIRM = CONFIRM, LOCK = LOCK },
   AUTO_MARKS = true,
   GetLevel = function(id) return levels[id] or NORMAL end,
@@ -13,7 +13,7 @@ StandingOrdersQuartermaster = {
   ImportLevels = function(t) for id, lv in pairs(t) do levels[id] = lv; imported = imported + 1 end return imported end,
   GetScope = function() return "account" end,
   SetScope = function() end,
-  OpenSettings = function() QM_SETTINGS_OPENED = true end,
+  OpenSettings = function() CUSTODIAN_SETTINGS_OPENED = true end,
 }
 
 local registered, logged = {}, {}
@@ -27,7 +27,7 @@ LibStub = function(major, silent)
   if not silent then error("Cannot find a library instance of " .. tostring(major)) end
 end
 
--- A Vendor test build kept item levels itself: they move to Quartermaster at login.
+-- A Vendor test build kept item levels itself: they move to Custodian at login.
 StandingOrdersVendorDB = { items = { [600] = LOCK } }
 
 STUB_BAGS[0] = {
@@ -42,7 +42,7 @@ STUB_BAGS[0] = {
 
 LOGIN()
 local SA = StandingOrdersVendor
-EXPECT("old levels moved to Quartermaster", imported == 1 and levels[600] == LOCK, imported)
+EXPECT("old levels moved to Custodian", imported == 1 and levels[600] == LOCK, imported)
 EXPECT("old levels removed from StandingOrdersVendorDB", StandingOrdersVendorDB.items == nil)
 
 -- Mechanic registration
@@ -66,9 +66,9 @@ EXPECT("debug lines go to Mechanic's console", #logged > 0, #logged)
 caps.clearDebugBuffer()
 EXPECT("Mechanic can clear the debug buffer", #SA.debugBuffer == 0, #SA.debugBuffer)
 
--- Autopilot (Junk) sells Quartermaster Junk: the gray item and the cloth marked Junk.
+-- Autopilot (Junk) sells Custodian Junk: the gray item and the cloth marked Junk.
 OPEN_VENDOR()
-EXPECT("autopilot sold Quartermaster Junk", SOLD(100) and SOLD(2589), SOLD_LIST())
+EXPECT("autopilot sold Custodian Junk", SOLD(100) and SOLD(2589), SOLD_LIST())
 EXPECT("autopilot sold only Junk", #STUB_SOLD == 2, SOLD_LIST())
 
 -- Sell All: the Normal sword only. Mail, Confirm and both Locked items stay.
@@ -80,15 +80,15 @@ EXPECT("Sell All kept the Locked gray", not SOLD(500))
 EXPECT("Sell All kept the migrated Locked item", not SOLD(600))
 CLOSE_VENDOR()
 
--- Quartermaster does the auto-marking, so Vendor's panel points there.
+-- Custodian does the auto-marking, so Vendor's panel points there.
 SLASH("status")
 CALL("panel OnShow", STUB_CATEGORY.panel:GetScript("OnShow"))
 
--- Commands Vendor doesn't know go to Quartermaster.
+-- Commands Vendor doesn't know go to Custodian.
 local passed
-SlashCmdList.SOQ = function(msg) passed = msg end
+SlashCmdList.SOC = function(msg) passed = msg end
 SLASH("list")
-EXPECT("unknown commands pass to /soq", passed == "list", passed)
+EXPECT("unknown commands pass to /soc", passed == "list", passed)
 
 local migrated
 for _, e in ipairs(StandingOrdersVendorDB.journal or {}) do if e.step == "upgrade-migrate" then migrated = e end end

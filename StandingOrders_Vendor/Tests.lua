@@ -38,7 +38,7 @@ local function Checker()
   return c
 end
 
--- Quartermaster's "Mail" (1.5) and "Always on me" (5) levels: no Vendor mode may ever sell them.
+-- Custodian'ss "Mail" (1.5) and "Always on me" (5) levels: no Vendor mode may ever sell them.
 local MAIL, ONME = 1.5, 5
 
 ---------------------------------------------------------------------------------------------------
@@ -127,20 +127,20 @@ Add("env.ui", "Vendor buttons and settings panel exist", "Environment", function
   return c.result("Buttons and panel are there")
 end)
 
-Add("env.quartermaster", "Standing Orders: Quartermaster (optional) is usable", "Environment", function()
-  local c, KS = Checker(), I.Quartermaster()
+Add("env.custodian", "Standing Orders: Custodian (optional) is usable", "Environment", function()
+  local c, KS = Checker(), I.Custodian()
   if not KS then
-    c.warn("Standing Orders: Quartermaster", "not installed: nothing is protected, Junk means gray")
-    return c.result("Standing Orders: Quartermaster isn't installed (optional)")
+    c.warn("Standing Orders: Custodian", "not installed: nothing is protected, Junk means gray")
+    return c.result("Standing Orders: Custodian isn't installed (optional)")
   end
   for _, fn in ipairs({ "GetLevel", "IsLocked", "Guard", "SetLevel" }) do
-    c.eq("StandingOrdersQuartermaster." .. fn, type(KS[fn]), "function")
+    c.eq("StandingOrdersCustodian." .. fn, type(KS[fn]), "function")
   end
-  c.eq("StandingOrdersQuartermaster.LEVELS.JUNK", KS.LEVELS and KS.LEVELS.JUNK, I.LEVELS.JUNK)
-  c.eq("StandingOrdersQuartermaster.LEVELS.NORMAL", KS.LEVELS and KS.LEVELS.NORMAL, I.LEVELS.NORMAL)
-  c.eq("StandingOrdersQuartermaster.LEVELS.CONFIRM", KS.LEVELS and KS.LEVELS.CONFIRM, I.LEVELS.CONFIRM)
+  c.eq("StandingOrdersCustodian.LEVELS.JUNK", KS.LEVELS and KS.LEVELS.JUNK, I.LEVELS.JUNK)
+  c.eq("StandingOrdersCustodian.LEVELS.NORMAL", KS.LEVELS and KS.LEVELS.NORMAL, I.LEVELS.NORMAL)
+  c.eq("StandingOrdersCustodian.LEVELS.CONFIRM", KS.LEVELS and KS.LEVELS.CONFIRM, I.LEVELS.CONFIRM)
   if KS.AUTO_MARKS then c.warn("Auto-mark Junk", "done by Standing Orders") end
-  return c.result("Standing Orders: Quartermaster is installed and its API matches")
+  return c.result("Standing Orders: Custodian is installed and its API matches")
 end)
 
 ---------------------------------------------------------------------------------------------------

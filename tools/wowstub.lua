@@ -1,5 +1,5 @@
 -- Minimal WoW Forever (16001) API stubs: enough to load Vendor, open a vendor and sell from fake bags.
--- Smoke scripts set up STUB_BAGS (and optionally a fake Quartermaster or Mechanic), then call LOAD_ADDON().
+-- Smoke scripts set up STUB_BAGS (and optionally a fake Custodian or Mechanic), then call LOAD_ADDON().
 
 -- Only events that exist on Forever: registering an unknown event throws in game and stops the file
 -- loading, so the stub does the same. Check an event exists before adding it here.
@@ -144,7 +144,7 @@ time = os.time
 C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "test" or nil end }
 
 -- Optional globals Vendor checks for on purpose; reading them while they're nil is fine.
-local OPTIONAL = { LAST_CHAT = true, StandingOrdersQuartermaster = true, VendorFlip = true, LibStub = true, MenuUtil = true, StandingOrdersVendorDB = true,
+local OPTIONAL = { LAST_CHAT = true, StandingOrdersCustodian = true, StandingOrdersQuartermaster = true, VendorFlip = true, LibStub = true, MenuUtil = true, StandingOrdersVendorDB = true,
   StandingOrdersVendorSellAllButton = true, InterfaceOptions_AddCategory = true, InterfaceOptionsFrame_OpenToCategory = true,
   GetMoneyString = true, ITEM_QUALITY_COLORS = true, GetAddOnMetadata = true }
 setmetatable(_G, { __index = function(_, k)
