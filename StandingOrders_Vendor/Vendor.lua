@@ -50,6 +50,7 @@ local function IsDevVersion(v)
   v = v or ""
   return v == "" or v == "dev" or v:find("@project%-version@") ~= nil or v:find("%-g%x+") ~= nil
     or v:find("dirty", 1, true) ~= nil or v:find("candidate/", 1, true) ~= nil
+    or v:find("^%x+$") ~= nil -- git describe --always with no tag: a bare hash
 end
 SA.IsDevVersion = IsDevVersion
 

@@ -105,7 +105,7 @@ end)
 Add("commands.log", "Chat logging: off, basic, verbose", "Commands", function()
   local c, dev = Checker(), SA.IsDevVersion
   for v, want in pairs({ ["@project-version@"] = true, ["v1.0.3-2-gabc1234"] = true, ["1.0.3-dirty"] = true,
-      ["candidate/v1.0.3"] = true, dev = true, [""] = true, ["1.0.3"] = false, ["v1.0.3"] = false }) do
+      ["candidate/v1.0.3"] = true, ["1152a65"] = true, dev = true, [""] = true, ["1.0.3"] = false, ["v1.0.3"] = false }) do
     c.eq("dev build? " .. (v == "" and "(no version)" or v), dev(v), want)
   end
   local level = SA.ChatLevel()
