@@ -36,6 +36,15 @@ deps.includes("StandingOrders_Custodian") && deps.includes("!Mechanic") && !meta
   : fail("Custodian and Mechanic are optional", `OptionalDeps: ${meta.OptionalDeps}, Dependencies: ${meta.Dependencies || meta.RequiredDeps}`);
 meta["X-Curse-Project-ID"] ? pass("CurseForge project ID", meta["X-Curse-Project-ID"])
   : warn("CurseForge project ID", "add ## X-Curse-Project-ID once the project exists");
+// Keybindings: each CLICK binding names a button the addon creates, and has a name in the Key Bindings list.
+const bindFile = path.join(dir, "Bindings.xml");
+if (fs.existsSync(bindFile)) {
+  const lua = files.filter((f) => f.endsWith(".lua")).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  const clicks = [...fs.readFileSync(bindFile, "utf8").matchAll(/name="CLICK ([A-Za-z0-9_]+):(\w+)"/g)];
+  const bad = clicks.filter(([, btn, mouse]) => !lua.includes(`"${btn}"`) || !lua.includes(`BINDING_NAME_CLICK ${btn}:${mouse}`));
+  clicks.length && !bad.length ? pass("Keybindings click real buttons and have names", clicks.map((m) => m[1]).join(", "))
+    : fail("Keybindings click real buttons and have names", bad.map((m) => m[1]).join(", ") || "no CLICK bindings");
+}
 
 // 2. Changelog: Keep a Changelog headings, which dev-routine's candidate and prep read
 const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");

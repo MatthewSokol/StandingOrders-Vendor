@@ -274,8 +274,10 @@ end
 -- so the two never fight over an item (e.g. Vendor junking a white material Custodian marked Mail).
 local function CustodianAutoMarks() return KS and KS.AUTO_MARKS end
 
-local function AutoMark()
-  if not (KS and db.autoMark) or CustodianAutoMarks() then return end
+-- manual: "Mark Junk now" (button or /sov mark), which runs even with the automatic marking off.
+-- Returns how many items it marked.
+local function AutoMark(manual)
+  if not KS or CustodianAutoMarks() or not (manual or db.autoMark) then return 0 end
   local marked = {}
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
@@ -297,6 +299,19 @@ local function AutoMark()
     local shown = table.concat(marked, ", ", 1, math.min(#marked, 5))
     if #marked > 5 then shown = shown .. (" and %d more"):format(#marked - 5) end
     Print("Marked as Junk: %s.", shown)
+  end
+  return #marked
+end
+
+-- The second and third way to mark: a settings button and /sov mark (the first is automatic).
+function SA:MarkJunkNow()
+  if not KS then
+    return Print("Marking Junk needs Standing Orders: Custodian (%s).", CUSTODIAN_URL)
+  elseif CustodianAutoMarks() then
+    return Print("Standing Orders: Custodian marks new items itself: choose what it marks in its settings (/soc settings).")
+  end
+  if AutoMark(true) == 0 then
+    Print("Nothing to mark: no unmarked items at %s or lower.", QualityText(db.autoMarkQuality))
   end
 end
 
@@ -547,9 +562,16 @@ local function CreatePanel()
     markNote = Note(panel, KS
       and "Only unmarked items, and each item only once: if you change an auto-marked item's level, it stays changed. Items with no vendor price and VendorFlip's held items are left alone."
       or ("|cffff8040Needs Standing Orders: Custodian (" .. CUSTODIAN_URL .. "): it keeps the Junk marks.|r"), mark, 26, -2)
+    local now = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    now:SetSize(130, 22)
+    now:SetPoint("TOPLEFT", markNote, "BOTTOMLEFT", 0, -6)
+    now:SetText("Mark Junk now")
+    now:SetScript("OnClick", function() SA:MarkJunkNow() end)
+    markNote = now
     panelRefreshers[#panelRefreshers + 1] = function()
       mark:SetChecked(db.autoMark)
       mark:SetEnabled(KS ~= nil)
+      now:SetEnabled(KS ~= nil)
     end
   end
 
@@ -636,7 +658,9 @@ local function Help()
   print("  /sov upto [poor||common||uncommon||rare||epic] - sell that quality and lower (default: the one picked)")
   print("  /sov junk - sell only Junk items")
   print("  /sov auto off||junk||quality||all - what to do when a vendor opens (now: " .. ModeText() .. ")")
+  print("  /sov mark - mark unmarked items at the auto-mark quality or lower as Junk now (needs Custodian)")
   print("  /sov config - open the settings")
+  print("  Keybindings for Sell Junk, Sell up to and Sell All: Esc > Key Bindings > AddOns > Standing Orders: Vendor")
   print("  /sov status - show settings")
   print("  /sov debug - toggle debug messages")
   print("  /sov test - run the self-tests")
@@ -677,6 +701,12 @@ local function ParseQuality(word)
   if word == "purple" then return 4 end
 end
 
+-- Keybindings (Bindings.xml): they click the vendor buttons, so they do exactly what a click does.
+BINDING_HEADER_STANDINGORDERSVENDOR = "Standing Orders: Vendor"
+_G["BINDING_NAME_CLICK StandingOrdersVendorJunkButton:LeftButton"] = "Sell Junk (vendor open)"
+_G["BINDING_NAME_CLICK StandingOrdersVendorUpToButton:LeftButton"] = "Sell up to the picked quality (vendor open)"
+_G["BINDING_NAME_CLICK StandingOrdersVendorSellAllButton:LeftButton"] = "Sell All (vendor open)"
+
 SLASH_SOV1 = "/sov"
 SlashCmdList.SOV = function(msg)
   local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
@@ -685,6 +715,8 @@ SlashCmdList.SOV = function(msg)
     SA:SellAll()
   elseif cmd == "junk" and rest == "" then
     SA:SellJunk()
+  elseif cmd == "mark" and rest == "" then -- "/sov mark <item>" still goes to Custodian below
+    SA:MarkJunkNow()
   elseif cmd == "upto" then
     local q = ParseQuality(rest)
     if rest ~= "" and not q then return Err("Pick poor, common, uncommon, rare or epic.") end

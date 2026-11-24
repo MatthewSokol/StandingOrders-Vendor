@@ -89,6 +89,21 @@ local passed
 SlashCmdList.SOC = function(msg) passed = msg end
 SLASH("list")
 EXPECT("unknown commands pass to /soc", passed == "list", passed)
+SLASH("mark 25")
+EXPECT("/sov mark <item> still goes to /soc", passed == "mark 25", passed)
+
+-- Mark Junk now (button and /sov mark): while Custodian auto-marks, it points there...
+SLASH("mark")
+EXPECT("/sov mark defers to Custodian's own auto-marking", LAST_CHAT and LAST_CHAT:find("marks new items itself", 1, true), LAST_CHAT)
+-- ...and without that, it marks unmarked grays now, even with the automatic marking off.
+StandingOrdersCustodian.AUTO_MARKS = nil
+STUB_BAGS[0][8] = { itemID = 700, quality = 0, price = 2 }
+StandingOrdersVendorDB.autoMark = false
+SLASH("mark")
+EXPECT("/sov mark marked the unmarked gray Junk", levels[700] == JUNK, levels[700])
+EXPECT("/sov mark left the Locked gray alone", levels[500] == LOCK, levels[500])
+SLASH("mark")
+EXPECT("/sov mark again: nothing to mark", LAST_CHAT and LAST_CHAT:find("Nothing to mark", 1, true), LAST_CHAT)
 
 local migrated
 for _, e in ipairs(StandingOrdersVendorDB.journal or {}) do if e.step == "upgrade-migrate" then migrated = e end end

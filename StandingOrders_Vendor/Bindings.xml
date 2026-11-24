@@ -1,0 +1,7 @@
+<Bindings>
+	<!-- Each binding clicks one of the vendor buttons: one key press, one click. With no vendor open,
+	     the button says "Talk to a vendor first" and does nothing. Names are set in Vendor.lua. -->
+	<Binding name="CLICK StandingOrdersVendorJunkButton:LeftButton" header="STANDINGORDERSVENDOR" category="ADDONS"/>
+	<Binding name="CLICK StandingOrdersVendorUpToButton:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK StandingOrdersVendorSellAllButton:LeftButton" category="ADDONS"/>
+</Bindings>
