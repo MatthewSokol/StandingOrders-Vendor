@@ -102,6 +102,18 @@ Add("commands.quality", "/sov upto understands quality names", "Commands", funct
   return c.result("Names, colors and numbers all work")
 end)
 
+Add("commands.log", "Chat logging: off, basic, verbose", "Commands", function()
+  local c, dev = Checker(), SA.IsDevVersion
+  for v, want in pairs({ ["@project-version@"] = true, ["v1.0.3-2-gabc1234"] = true, ["1.0.3-dirty"] = true,
+      ["candidate/v1.0.3"] = true, dev = true, [""] = true, ["1.0.3"] = false, ["v1.0.3"] = false }) do
+    c.eq("dev build? " .. (v == "" and "(no version)" or v), dev(v), want)
+  end
+  local level = SA.ChatLevel()
+  c.eq("current level is valid", SA.LOG_LEVELS[level] ~= nil, true)
+  c.eq("levels are ordered", SA.LOG_LEVELS.off < SA.LOG_LEVELS.basic and SA.LOG_LEVELS.basic < SA.LOG_LEVELS.verbose, true)
+  return c.result("Now " .. level .. (SA.IsDevBuild() and " on this dev build" or " on this release build"))
+end)
+
 ---------------------------------------------------------------------------------------------------
 -- Environment: how Vendor is set up on this character
 

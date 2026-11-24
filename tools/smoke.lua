@@ -74,8 +74,29 @@ CALL("quality picker click", StandingOrdersVendorUpToButton:GetScript("OnClick")
 EXPECT("picker moved up to Uncommon", StandingOrdersVendorDB.quality == 2, StandingOrdersVendorDB.quality)
 CALL("Sell All tooltip", StandingOrdersVendorSellAllButton:GetScript("OnEnter"), StandingOrdersVendorSellAllButton)
 
+-- Chat logging (wow-mod-dev ui.md §5). The stub's version is "test": a release build, so off.
+EXPECT("chat logging: release builds default to off", SA.ChatLevel() == "off" and StandingOrdersVendorDB.chatLog == nil, SA.ChatLevel())
+LAST_CHAT = nil
+SA.Log("basic", "routine line")
+EXPECT("off: routine lines stay out of chat", LAST_CHAT == nil, LAST_CHAT)
+SLASH("log basic")
+EXPECT("/sov log basic is saved", StandingOrdersVendorDB.chatLog == "basic")
+local logged
+for _, e in ipairs(StandingOrdersVendorDB.journal or {}) do if e.step == "sm-chatlog" then logged = e end end
+EXPECT("journal proves sm-chatlog", logged and logged.ok and logged.info == "basic", logged and logged.info)
+SA.Log("basic", "routine line")
+EXPECT("basic: routine lines show", LAST_CHAT and LAST_CHAT:find("routine line", 1, true), LAST_CHAT)
+LAST_CHAT = nil
+SA.Log("verbose", "detail line")
+EXPECT("basic: debugging detail stays out", LAST_CHAT == nil, LAST_CHAT)
+SLASH("log loud")
+EXPECT("/sov log with a bad level keeps the old one", StandingOrdersVendorDB.chatLog == "basic")
+SLASH("log")
+EXPECT("/sov log alone prints the level", LAST_CHAT and LAST_CHAT:find("Chat logging: basic", 1, true), LAST_CHAT)
 SLASH("debug")
-EXPECT("debug toggles on", StandingOrdersVendorDB.debug == true)
+EXPECT("/sov debug switches verbose on", SA.ChatLevel() == "verbose")
+SA.Log("verbose", "detail line")
+EXPECT("verbose: debugging detail shows", LAST_CHAT and LAST_CHAT:find("detail line", 1, true), LAST_CHAT)
 SLASH("test")
 EXPECT("debug lines are kept for Mechanic", #SA.debugBuffer > 0, #SA.debugBuffer)
 EXPECT("not registered with Mechanic (not installed)", SA.OnDebug == nil)

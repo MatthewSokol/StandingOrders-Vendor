@@ -28,7 +28,7 @@ LibStub = function(major, silent)
 end
 
 -- A Vendor test build kept item levels itself: they move to Custodian at login.
-StandingOrdersVendorDB = { items = { [600] = LOCK } }
+StandingOrdersVendorDB = { items = { [600] = LOCK }, debug = true } -- debug: the old /sov debug switch
 
 STUB_BAGS[0] = {
   [1] = { itemID = 100, quality = 0, price = 5 },               -- Junk
@@ -44,6 +44,7 @@ LOGIN()
 local SA = StandingOrdersVendor
 EXPECT("old levels moved to Custodian", imported == 1 and levels[600] == LOCK, imported)
 EXPECT("old levels removed from StandingOrdersVendorDB", StandingOrdersVendorDB.items == nil)
+EXPECT("the old debug switch became verbose chat logging", StandingOrdersVendorDB.chatLog == "verbose" and StandingOrdersVendorDB.debug == nil, StandingOrdersVendorDB.chatLog)
 
 -- Mechanic registration
 local caps = registered.StandingOrders_Vendor

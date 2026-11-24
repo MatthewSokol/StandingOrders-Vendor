@@ -38,18 +38,54 @@ local function Print(msg, ...)
   DEFAULT_CHAT_FRAME:AddMessage(ICON_TAG .. " |cff33ff99Standing Orders: Vendor|r: " .. msg)
 end
 
--- Debug lines are always kept (the last 200) so Mechanic's console can show them; /sov debug
--- also prints them. SA.OnDebug is set by Mechanic.lua when Mechanic is installed.
+-- Chat logging (wow-mod-dev ui.md §5): off, basic or verbose. It limits logging only: sale
+-- summaries, warnings, errors and replies to commands always use Print. Log("basic") is for routine
+-- lines, Debug() for verbose detail. Release builds default to off, dev builds to basic; only a
+-- choice the player made is saved (db.chatLog), so the default follows the build.
+local LOG_LEVELS = { off = 0, basic = 1, verbose = 2 }
+SA.LOG_LEVELS = LOG_LEVELS
+
+-- A dev build's version came from git describe (install.ps1) or is still the unfilled token.
+local function IsDevVersion(v)
+  v = v or ""
+  return v == "" or v == "dev" or v:find("@project%-version@") ~= nil or v:find("%-g%x+") ~= nil
+    or v:find("dirty", 1, true) ~= nil or v:find("candidate/", 1, true) ~= nil
+end
+SA.IsDevVersion = IsDevVersion
+
+local function IsDevBuild()
+  local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+  return IsDevVersion(get and get(ADDON, "Version"))
+end
+SA.IsDevBuild = IsDevBuild
+
+function SA.ChatLevel()
+  return (db and LOG_LEVELS[db.chatLog or ""] and db.chatLog) or (IsDevBuild() and "basic" or "off")
+end
+
+local function LogText()
+  local level = SA.ChatLevel()
+  if db and LOG_LEVELS[db.chatLog or ""] then return level end
+  return level .. (IsDevBuild() and " (the default for a dev build)" or " (the default)")
+end
+
+-- Every logged line is kept (the last 200) so Mechanic's console can show it, whatever the chat
+-- level. SA.OnDebug is set by Mechanic.lua when Mechanic is installed.
 local debugBuffer = {}
 SA.debugBuffer = debugBuffer
 
-local function Debug(msg, ...)
+local function Log(level, msg, ...)
   if select("#", ...) > 0 then msg = msg:format(...) end
   debugBuffer[#debugBuffer + 1] = msg
   if #debugBuffer > 200 then table.remove(debugBuffer, 1) end
   if SA.OnDebug then SA.OnDebug(msg) end
-  if db and db.debug then Print("|cff888888[debug]|r %s", msg) end
+  if LOG_LEVELS[SA.ChatLevel()] >= LOG_LEVELS[level] then
+    Print(level == "verbose" and ("|cff888888[debug]|r " .. msg) or msg)
+  end
 end
+SA.Log = Log
+
+local function Debug(msg, ...) Log("verbose", msg, ...) end
 
 -- Test journal (wow-mod-dev): a short capped log in StandingOrdersVendorDB, each entry stamped with this build's
 -- version, which tools/release-check.js reads after the game exits to tick release-checklist steps.
@@ -298,7 +334,8 @@ local function AutoMark(manual)
   if #marked > 0 then
     local shown = table.concat(marked, ", ", 1, math.min(#marked, 5))
     if #marked > 5 then shown = shown .. (" and %d more"):format(#marked - 5) end
-    Print("Marked as Junk: %s.", shown)
+    -- A reply when the player asked (Mark Junk now); a routine line when it happened by itself.
+    if manual then Print("Marked as Junk: %s.", shown) else Log("basic", "Marked as Junk: %s.", shown) end
   end
   return #marked
 end
@@ -467,6 +504,13 @@ local function RefreshPanel()
   for _, fn in ipairs(panelRefreshers) do fn() end
 end
 
+local function SetChatLevel(level)
+  db.chatLog = level -- nil: back to this build's default
+  Journal("sm-chatlog", true, SA.ChatLevel())
+  RefreshPanel()
+  Print("Chat logging: %s.", LogText())
+end
+
 local function Check(panel, text, anchor, x, y, onClick)
   local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
   cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", x or 0, y or -2)
@@ -596,6 +640,20 @@ local function CreatePanel()
       ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
   end
 
+  -- Chat logging: Off and Basic, plus Verbose on dev builds (or when it's already the choice).
+  local h4 = Header(panel, "Chat logging", last)
+  local LOG_TEXT = { off = "Off: only sales, warnings and replies to your commands",
+    basic = "Basic: also what it does by itself, like auto-marking Junk",
+    verbose = "Verbose: also debugging detail (for addon developers)" }
+  local prevLog = h4
+  for _, level in ipairs({ "off", "basic", "verbose" }) do
+    if level ~= "verbose" or IsDevBuild() or SA.ChatLevel() == "verbose" then
+      local cb = Check(panel, LOG_TEXT[level], prevLog, 0, prevLog == h4 and -6 or -2, function() SetChatLevel(level) end)
+      panelRefreshers[#panelRefreshers + 1] = function() cb:SetChecked(SA.ChatLevel() == level) end
+      prevLog = cb
+    end
+  end
+
   panel:SetScript("OnShow", function()
     RefreshPanel()
     Journal("acc-settings", true)
@@ -662,7 +720,8 @@ local function Help()
   print("  /sov config - open the settings")
   print("  Keybindings for Sell Junk, Sell up to and Sell All: Esc > Key Bindings > AddOns > Standing Orders: Vendor")
   print("  /sov status - show settings")
-  print("  /sov debug - toggle debug messages")
+  print("  /sov log off||basic||verbose - how much the addon logs to chat (now: " .. LogText() .. ")")
+  print("  /sov debug - turn verbose logging on or off")
   print("  /sov test - run the self-tests")
   if KS then
     print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Custodian: Alt+Click items in your bags, or /soc help.")
@@ -684,6 +743,7 @@ local function Status()
   print("  VendorFlip's held flips (to post / to disenchant): " ..
     ((VF and VF.IsHeld) and "skipped by Sell All" or "VendorFlip not loaded"))
   print("  item protection: " .. (KS and "Standing Orders: Custodian (/soc status)" or ("|cffff8040none, Standing Orders: Custodian isn't installed|r (" .. CUSTODIAN_URL .. ")")))
+  print("  chat logging: " .. LogText())
 end
 
 local function ParseQuality(word)
@@ -738,9 +798,17 @@ SlashCmdList.SOV = function(msg)
     SA:OpenSettings()
   elseif cmd == "status" then
     Status()
-  elseif cmd == "debug" then
-    db.debug = not db.debug
-    Print("Debug messages %s.", db.debug and "on" or "off")
+  elseif cmd == "log" then
+    local level = rest:lower()
+    if level == "" then
+      Print("Chat logging: %s.", LogText())
+    elseif LOG_LEVELS[level] then
+      SetChatLevel(level)
+    else
+      return Err("Use /sov log off, basic or verbose.")
+    end
+  elseif cmd == "debug" then -- an alias: verbose on, or back to the default
+    SetChatLevel(SA.ChatLevel() ~= "verbose" and "verbose" or nil)
   elseif cmd == "test" and SA.RunTests then
     SA.RunTests()
   elseif cmd == "help" then
@@ -798,6 +866,8 @@ f:SetScript("OnEvent", function(_, event, arg1)
     if db.autoMarkQuality == nil then db.autoMarkQuality = 0 end
     if db.includeWhiteMats == nil then db.includeWhiteMats = false end
     db.autoMarked = db.autoMarked or {}
+    if db.debug then db.chatLog = db.chatLog or "verbose" end -- the old /sov debug switch
+    db.debug = nil
     Journal("smoke-login", true, "autopilot " .. tostring(db.autopilot))
   elseif event == "PLAYER_LOGIN" then
     MigrateLevels()
