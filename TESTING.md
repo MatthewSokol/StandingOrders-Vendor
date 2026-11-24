@@ -1,6 +1,6 @@
 # Release testing checklist
 
-This is the standing checklist for the next release, as described in [RELEASING.md](RELEASING.md). It fills as work happens: when a unit of work starts, its rows go in as their own group under acceptance (`2.2.n <title> (#issue)`), and the group header gets the candidate version once it merges. Setup, smoke, the gate and deploy are standing rows. After a release ships, the released groups go and the standing rows are unticked. Open it as a GitHub issue (or a checklist page), and fill in the build under test first. Item protection (disenchant, destroy, trade, mail, buyback, Alt+Click) is tested in Quartermaster's own checklist.
+This is the standing checklist for the next release, as described in [RELEASING.md](RELEASING.md). It fills as work happens: when a unit of work starts, its rows go in as their own group under acceptance (`2.2.n <title> (#issue)`), and the group header gets the candidate version once it merges. Setup, smoke, the gate and deploy are standing rows. After a release ships, the released groups go and the standing rows are unticked. Open it as a GitHub issue (or a checklist page), and fill in the build under test first. Item protection (disenchant, destroy, trade, mail, buyback, Alt+Click) is tested in Custodian'ss own checklist.
 
 Every row starts with an outline id (`1.2`, `2.1.3`), so you can say "2.1.3 is in trouble". Ids only need to hold for the pass under way. If another client gets a pass, its rows get a letter in front (`A.2.1.3`, `B.2.1.3`). The journal step ids in backticks (`acc-sell-all`) are separate: they name what the game recorded.
 
@@ -21,7 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: 5dc33bf (candidate 1.0.3), stamped 2026-11-17        Open problems: 0
-Waiting since the last release (none yet): 8 changes, 36 rows
+Waiting since the last release (none yet): 9 changes, 39 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -41,14 +41,14 @@ Waiting since the last release (none yet): 8 changes, 36 rows
 - [ ] 2.1.3 Without dev addons: `wow-env profile disable !Mechanic Mechanic`, then `/reload`. No errors, and nothing mentions Mechanic `auto validated`
 - [ ] 2.1.4 With no other addons: `wow-env profile only StandingOrders_Vendor !BugGrabber BugSack`, then `/reload`. Vendor works alone, warns that nothing is protected, and `/sov test` passes with a note (`smoke-selftest`) `auto validated`
 - [ ] 2.1.5 Upgrade from the last release (from 1.0.1 on): `wow-env restore`, then `wow-env profile upgrade --addon StandingOrders_Vendor --from v<last>`. Your settings are kept `auto validated`
-- [ ] 2.1.6 An old Vendor test build's levels move to Standing Orders: Quartermaster once ("Moved N item levels", `upgrade-migrate`) `auto validated`
+- [ ] 2.1.6 An old Vendor test build's levels move to Standing Orders: Custodian once ("Moved N item levels", `upgrade-migrate`) `auto validated`
 - [ ] 2.1.7 `wow-env restore --client forever` `auto executed · after you say the pass is done`
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 38</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 41</summary>
 
-Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.8 (gate) is standing.
+Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.9 (gate) is standing.
 
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 1.0.0</strong> · 0 / 6</summary>
 
@@ -61,7 +61,7 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.2 Quartermaster split: Up to and Junk buttons, settings panel (#6) · 1.0.0</strong> · 0 / 13</summary>
+<details open><summary><strong>2.2.2 Custodian split: Up to and Junk buttons, settings panel (#6) · 1.0.0</strong> · 0 / 13</summary>
 
 - [ ] 2.2.2.1 Three buttons under the vendor window: Sell All, Up to <quality> with an arrow, and Junk. They don't overlap the Merchant/Buyback tabs
 - [ ] 2.2.2.2 The arrow (or right-clicking Up to) opens a quality menu, Poor to Epic, each name in its color
@@ -73,9 +73,9 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 - [ ] 2.2.2.8 Each "when a vendor opens" choice works: Sell Junk (`acc-autopilot-junk`), Sell up to (`acc-autopilot-quality`), Sell All (`acc-autopilot-all`) `auto validated`
 - [ ] 2.2.2.9 "Do nothing" leaves your bags alone at a vendor
 - [ ] 2.2.2.10 `/sov auto quality` changes it and the panel shows the change. `/sov auto off` stops it, and `/sov auto junk` turns it back on
-- [ ] 2.2.2.11 Auto-mark (when Quartermaster doesn't do it): on, Poor. Gray items become Junk and chat lists them once. An item you raise back to Normal isn't re-marked
-- [ ] 2.2.2.12 With Quartermaster's own auto-marking, the panel shows "Open Standing Orders settings" instead
-- [ ] 2.2.2.13 The Standing Orders: Quartermaster section's "all my characters / this character only" switch matches `/soq scope`
+- [ ] 2.2.2.11 Auto-mark (when Custodian doesn't do it): on, Poor. Gray items become Junk and chat lists them once. An item you raise back to Normal isn't re-marked
+- [ ] 2.2.2.12 With Custodian'ss own auto-marking, the panel shows "Open Standing Orders settings" instead
+- [ ] 2.2.2.13 The Standing Orders: Custodian section's "all my characters / this character only" switch matches `/soc scope`
 
 </details>
 
@@ -97,9 +97,9 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 - [ ] 2.2.5.1 After a full restart, the AddOn List shows **Standing Orders: Vendor** with the summary as its tooltip, and chat lines start with "Standing Orders: Vendor:"
 - [ ] 2.2.5.2 `/sov help` lists the `/sov` commands, and `/sellall` no longer does anything
-- [ ] 2.2.5.3 Esc > Options > AddOns lists **Standing Orders: Vendor**, and its protection section is titled "Standing Orders: Quartermaster"
-- [ ] 2.2.5.4 Without Quartermaster: the login warning, the Sell All tooltip and `/sov status` say Standing Orders: Quartermaster isn't installed, with the `standing-orders-quartermaster` link
-- [ ] 2.2.5.5 With Quartermaster: the Sell All tooltip says "Skips items you protect with Standing Orders", and `/sov status` shows "Standing Orders: Quartermaster (/soq status)"
+- [ ] 2.2.5.3 Esc > Options > AddOns lists **Standing Orders: Vendor**, and its protection section is titled "Standing Orders: Custodian"
+- [ ] 2.2.5.4 Without Custodian: the login warning, the Sell All tooltip and `/sov status` say Standing Orders: Custodian isn't installed, with the `standing-orders-custodian` link
+- [ ] 2.2.5.5 With Custodian: the Sell All tooltip says "Skips items you protect with Standing Orders", and `/sov status` shows "Standing Orders: Custodian (/soc status)"
 - [ ] 2.2.5.6 Your settings from before the rename are kept (quality picked, when a vendor opens)
 - [ ] 2.2.5.7 The AddOn List has one Standing Orders: Vendor (folder StandingOrders_Vendor; the old SellAll folder is gone), and VendorFlip's `/vf auto sellall on` still runs Sell All
 
@@ -121,10 +121,18 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 </details>
 
-<details open><summary><strong>2.2.8 Gate</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.8 Follow the Custodian rename (#33)</strong> · 0 / 3</summary>
 
-- [ ] 2.2.8.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.8.2 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.8.1 With Custodian installed, `/sov list` shows Custodian's marked items (forwarded to `/soc`)
+- [ ] 2.2.8.2 With Custodian's own auto-marking, the settings panel's "Open Standing Orders settings" button opens Custodian's settings
+- [ ] 2.2.8.3 `/sov status` shows "item protection: Standing Orders: Custodian (/soc status)"
+
+</details>
+
+<details open><summary><strong>2.2.9 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.9.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.9.2 No step is still flagged as a Problem `auto validated`
 
 </details>
 
@@ -132,8 +140,8 @@ Start with `/sov debug` on, and keep BugSack (or Mechanic's `/mech errors`) open
 
 <details open><summary><strong>3 Stage 3: deploy</strong> · 0 / 9</summary>
 
-- [ ] 3.1 Standing Orders: Quartermaster is released first (or at the same time), so the link in Vendor's warning works
-- [ ] 3.2 CurseForge project created, its ID in the `.toc` (`## X-Curse-Project-ID`), and Standing Orders: Quartermaster listed as an **Optional Dependency**
+- [ ] 3.1 Standing Orders: Custodian is released first (or at the same time), so the link in Vendor's warning works
+- [ ] 3.2 CurseForge project created, its ID in the `.toc` (`## X-Curse-Project-ID`), and Standing Orders: Custodian listed as an **Optional Dependency**
 - [ ] 3.3 Screenshots of the main features are in `docs/screenshots/` and the README, with every name blurred or made up. Claude checks each image `auto executed · before the tag`
 - [ ] 3.4 No character, realm, guild or player names in the repo, its history or PR text (masked name scan against the WTF folders) `auto executed · before the tag` `auto validated`
 - [ ] 3.5 Release tag `v<version>` on the candidate's commit (`pipeline.js released <version>`, a lightweight tag), pushed by name `auto executed · after your go-ahead`

@@ -6,6 +6,10 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Works with Standing Orders: Custodian** (Quartermaster's new name): commands Vendor doesn't know, such as `/sov list`, reach Custodian again, and the settings button opens its settings.
+
 ## [1.0.3] - 2026-11-17
 
 ### Added
@@ -30,14 +34,14 @@ gets its own version, and a release publishes one of them.
 
 First release.
 
-- **Standing Orders: Vendor:** part of the Standing Orders set (Quartermaster marks and protects items, Mail sends to alts). The command is `/sov`.
+- **Standing Orders: Vendor:** part of the Standing Orders set (Custodian marks and protects items, Mail sends to alts). The command is `/sov`.
 - **Three vendor buttons:** Sell All, Up to *quality* (with a quality picker, Poor to Epic), and Junk. No confirmation.
 - **White crafting materials** (cloth, herbs, ore...) are kept when selling up to a quality, unless you include them in the settings.
 - **Settings panel** (`/sov config`): what to do when a vendor opens (nothing, Sell Junk, Sell up to a quality, or Sell All; Sell Junk by default), and auto-marking new low-quality items as Junk (off by default).
-- **Works with Standing Orders: Quartermaster** for item protection: every button skips Confirm, Locked and Always on me items, and Junk means items marked Junk there. Choose whether new marks apply to all characters or just one.
-- **Runs without Quartermaster** too: it warns at login that nothing is protected, and Junk means gray items.
+- **Works with Standing Orders: Custodian** for item protection: every button skips Confirm, Locked and Always on me items, and Junk means items marked Junk there. Choose whether new marks apply to all characters or just one.
+- **Runs without Custodian** too: it warns at login that nothing is protected, and Junk means gray items.
 - **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
-- Item levels set in earlier Vendor test builds move to Standing Orders: Quartermaster automatically.
-- **Self-tests:** `/sov test` checks what each sell mode would sell, your settings, and that Standing Orders: Quartermaster works with it.
+- Item levels set in earlier Vendor test builds move to Standing Orders: Custodian automatically.
+- **Self-tests:** `/sov test` checks what each sell mode would sell, your settings, and that Standing Orders: Custodian works with it.
 - **Mechanic (optional, for addon developers):** with Mechanic installed, the self-tests show in Mechanic's Tests tab and the debug lines in its console. Players don't need it.
 

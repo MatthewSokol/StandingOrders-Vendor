@@ -32,10 +32,10 @@ node tools/check-all.js --release                             # before a release
 ```
 
 `check-all.js` checks:
-- the `.toc`: interface 16001, `@project-version@`, every file present and listed, Quartermaster and Mechanic only optional, and the CurseForge ID
+- the `.toc`: interface 16001, `@project-version@`, every file present and listed, Custodian and Mechanic only optional, and the CurseForge ID
 - Keep a Changelog headings
 - the Lua structure
-- the smoke tests: 68 checks with and without Quartermaster and Mechanic, failing on any bare `|` in chat text
+- the smoke tests: 68 checks with and without Custodian and Mechanic, failing on any bare `|` in chat text
 - that debug is off
 
 The pipeline's test stage also runs `tools/test-gate.js`, which tests the gate against fake WoW folders.
@@ -62,7 +62,7 @@ The gate's last row needs zero open problems.
 
 ## Lessons from earlier releases
 
-These come from WaterboyReimagined, VendorFlip, Quartermaster and Vendor:
+These come from WaterboyReimagined, VendorFlip, Custodian and Vendor:
 
 - **No character or player names** in anything public, test characters included. That covers the repo, its history, test data, screenshots and the addon page. WaterboyReimagined had to be republished because of this.
 - **Check the CurseForge slug** before settling on a name. Keepsake was already taken.
@@ -72,7 +72,7 @@ These come from WaterboyReimagined, VendorFlip, Quartermaster and Vendor:
 - **Merge by fast-forward locally**, never with GitHub's merge button.
 - **Only register events that exist on Forever.** The smoke stub enforces this.
 - **Restart the game fully** after a `.toc` change or a new addon folder.
-- **Release Quartermaster first,** and list it as an *Optional* dependency on CurseForge.
+- **Release Custodian first,** and list it as an *Optional* dependency on CurseForge.
 - **Write literal pipes in chat text as `||`.**
 - **Mechanic's Run All** expects `runAll()` to return `passed, total`.
 
@@ -80,7 +80,7 @@ These come from WaterboyReimagined, VendorFlip, Quartermaster and Vendor:
 
 prep writes the general steps. For Vendor:
 
-1. **First time only:** create the CurseForge project (category Bags & Inventory, with the README as the description). Add `## X-Curse-Project-ID` to the `.toc` on a branch and merge it. List Quartermaster as an Optional Dependency. Wago works the same way, with `## X-Wago-ID`.
+1. **First time only:** create the CurseForge project (category Bags & Inventory, with the README as the description). Add `## X-Curse-Project-ID` to the `.toc` on a branch and merge it. List Custodian as an Optional Dependency. Wago works the same way, with `## X-Wago-ID`.
 2. Build and check the zip from the tag: `package.ps1`, then `tools/verify-zip.ps1`. Install it once (`wow-env profile zip`) and log in.
 3. Push the tag by name (`git push origin v<version>`), after your go-ahead.
 4. Upload the zip to CurseForge: Release, WoW Forever, with prep's release notes. Then Wago if you use it. Optionally run `gh release create v<version> dist/StandingOrders_Vendor-<version>.zip --notes-file <notes>`.
