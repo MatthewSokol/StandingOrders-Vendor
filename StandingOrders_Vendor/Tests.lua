@@ -38,8 +38,8 @@ local function Checker()
   return c
 end
 
--- Custodian's "Mail" (1.5) and "Always on me" (5) levels: no Vendor mode may ever sell them.
-local MAIL, ONME = 1.5, 5
+-- Custodian's "Disenchant" (1.25), "Mail" (1.5) and "Always on me" (5) levels: no Vendor mode may ever sell them.
+local DISENCHANT, MAIL, ONME = 1.25, 1.5, 5
 
 ---------------------------------------------------------------------------------------------------
 -- Filters
@@ -50,7 +50,8 @@ Add("filters.levels", "Each mode sells only the levels it should", "Filters", fu
   -- quality 1 is left out here: it needs an item ID (white crafting materials, next test)
   c.eq("Sell All: Junk", all(L.JUNK, nil, 0), true)
   c.eq("Sell All: Normal", all(L.NORMAL, nil, 3), true)
-  for _, lv in ipairs({ { "Mail", MAIL }, { "Confirm", L.CONFIRM }, { "Locked", L.LOCK }, { "Always on me", ONME } }) do
+  for _, lv in ipairs({ { "Disenchant", DISENCHANT }, { "Mail", MAIL }, { "Confirm", L.CONFIRM }, { "Locked", L.LOCK },
+      { "Always on me", ONME } }) do
     c.eq("Sell All: " .. lv[1], all(lv[2], nil, 0), false)
     c.eq("Junk: " .. lv[1], junk(lv[2], nil, 0), false)
     c.eq("Up to Uncommon: " .. lv[1], upTo(lv[2], nil, 0), false)
@@ -62,7 +63,7 @@ Add("filters.levels", "Each mode sells only the levels it should", "Filters", fu
   c.eq("Up to Uncommon: Normal green", upTo(L.NORMAL, nil, 2), true)
   c.eq("Up to Uncommon: Normal blue", upTo(L.NORMAL, nil, 3), false)
   c.eq("Up to Uncommon: unknown quality", upTo(L.NORMAL, nil, nil), false)
-  return c.result("Every mode keeps Mail, Confirm, Locked and Always on me")
+  return c.result("Every mode keeps Disenchant, Mail, Confirm, Locked and Always on me")
 end)
 
 -- Linen Cloth (Trade Goods) and Worn Shortsword (a weapon): both white, in every client's item cache.
@@ -167,6 +168,24 @@ Add("env.custodian", "Standing Orders: Custodian (optional) is usable", "Environ
   c.eq("StandingOrdersCustodian.LEVELS.NORMAL", KS.LEVELS and KS.LEVELS.NORMAL, I.LEVELS.NORMAL)
   c.eq("StandingOrdersCustodian.LEVELS.CONFIRM", KS.LEVELS and KS.LEVELS.CONFIRM, I.LEVELS.CONFIRM)
   if KS.AUTO_MARKS then c.warn("Auto-mark Junk", "done by Standing Orders") end
+  -- Per-copy marks (Custodian 1.2.0): Vendor sells by the mark of the copy in each slot. Read them all once.
+  if KS.GetSlotLevel then
+    local C, failed, own = C_Container, 0, 0
+    for bag = 0, NUM_BAG_SLOTS or 4 do
+      for slot = 1, C.GetContainerNumSlots(bag) do
+        local info = C.GetContainerItemInfo(bag, slot)
+        if info and info.itemID then
+          local ok, level = pcall(KS.GetSlotLevel, bag, slot)
+          if not (ok and type(level) == "number") then failed = failed + 1
+          elseif level ~= KS.GetLevel(info.itemID) then own = own + 1 end
+        end
+      end
+    end
+    c.eq("StandingOrdersCustodian.GetSlotLevel reads every bag slot (failures)", failed, 0)
+    if own > 0 then c.warn("Per-copy marks", own .. " bag item(s) go by their own copy's mark") end
+  else
+    c.warn("Per-copy marks", "not in this Custodian build: each item's mark counts")
+  end
   return c.result("Standing Orders: Custodian is installed and its API matches")
 end)
 

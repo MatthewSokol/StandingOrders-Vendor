@@ -142,6 +142,12 @@ local function GetSlotLevel(bag, slot)
   if not it then return NORMAL end
   return (bag == 0 and copyLevel[slot]) or StandingOrdersCustodian.GetLevel(it.itemID)
 end
+-- The self-test env.custodian (/sov test) reads every bag slot through GetSlotLevel, and notes when there's none.
+local function CustodianTest()
+  local r, note = SA.tests.run("env.custodian"), nil
+  for _, row in ipairs(r.details or {}) do if row.label == "Per-copy marks" then note = row.value end end
+  return r, note
+end
 StandingOrdersCustodian.GetSlotLevel = GetSlotLevel
 STUB_SOLD = {}
 local before = #StandingOrdersVendorDB.journal
@@ -164,6 +170,9 @@ end
 EXPECT("journal: no copy kept by its own mark before GetSlotLevel", not earlier)
 EXPECT("journal proves acc-copy-normal (the soulbound green)", kept["acc-copy-normal"] == "1 kept", kept["acc-copy-normal"])
 EXPECT("journal proves acc-copy-protected (the Locked copy)", kept["acc-copy-protected"] == "1 kept", kept["acc-copy-protected"])
+local r, note = CustodianTest()
+EXPECT("self-test: GetSlotLevel reads every bag slot", r.passed, r.message)
+EXPECT("self-test notes the copies with a mark of their own", note == "2 bag item(s) go by their own copy's mark", note)
 CLOSE_VENDOR()
 
 -- When GetSlotLevel fails, and without it (Custodian 1.1.0): the item's mark, as before.
@@ -173,6 +182,10 @@ EXPECT("per-copy: GetSlotLevel failing falls back to the item's Junk mark", SOLD
 local said
 for _, line in ipairs(SA.debugBuffer) do said = said or line:find("GetSlotLevel failed", 1, true) end
 EXPECT("per-copy: the failure is in the debug lines", said)
+r = CustodianTest()
+EXPECT("self-test catches a failing GetSlotLevel", not r.passed, r.message)
 CLOSE_VENDOR()
 StandingOrdersCustodian.GetSlotLevel = nil
 EXPECT("per-copy: without GetSlotLevel, the item's mark counts", SA.internal.SlotLevel(0, 4, 820, 1) == NORMAL)
+r, note = CustodianTest()
+EXPECT("self-test notes a Custodian without per-copy marks", r.passed and note and note:find("not in this Custodian build", 1, true), note)
