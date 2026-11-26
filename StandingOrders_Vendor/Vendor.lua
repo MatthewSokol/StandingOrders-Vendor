@@ -275,7 +275,7 @@ local function StartSelling(filter, label, quiet, onDone, step)
   end
   local queue, _, kept = Collect(filter)
   for kind, n in pairs(kept) do
-    if n > 0 then -- the test journal: copies kept by a mark of their own (TESTING.md 2.2.11)
+    if n > 0 then -- the test journal: copies kept by a mark of their own (TESTING.md 2.2.36)
       Debug("%s: %d kept by their copy's own mark (%s)", label, n, kind)
       Journal("acc-copy-" .. kind, true, n .. " kept")
     end

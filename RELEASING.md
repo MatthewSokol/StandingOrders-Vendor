@@ -35,7 +35,7 @@ node tools/check-all.js --release                             # before a release
 - the `.toc`: interface 16001, `@project-version@`, every file present and listed, Custodian and Mechanic only optional, and the CurseForge ID
 - Keep a Changelog headings
 - the Lua structure
-- the smoke tests: 68 checks with and without Custodian and Mechanic, failing on any bare `|` in chat text
+- the smoke tests: 134 checks with and without Custodian (with and without its per-copy marks) and Mechanic, failing on any bare `|` in chat text
 - that debug is off
 
 The pipeline's test stage also runs `tools/test-gate.js`, which tests the gate against fake WoW folders.

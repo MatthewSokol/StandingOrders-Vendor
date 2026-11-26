@@ -22,7 +22,7 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 - **Pick the quality:** sell Poor up to Epic, plus everything below it, from a menu with each quality in its color.
 - **Keeps crafting materials:** white cloth, herbs and ore stay in your bags when you sell up to Common, unless you choose to include them.
 - **Sells junk when a vendor opens** (on by default). You can also make it do nothing, sell up to a quality, or Sell All.
-- **Never sells what you protect:** with [Standing Orders: Custodian](https://www.curseforge.com/projects/1806484), items marked Confirm, Locked or Always on me are always skipped.
+- **Never sells what you protect:** with [Standing Orders: Custodian](https://www.curseforge.com/projects/1806484), items marked Disenchant, Confirm, Locked or Always on me are always skipped. When Custodian marks copies (1.2.0), each copy counts on its own: a BoE item you've equipped isn't sold for its item's Junk mark, and a copy you've locked stays.
 - **Works with VendorFlip:** Sell All leaves the items VendorFlip is holding to post or disenchant alone.
 
 ## Screenshots

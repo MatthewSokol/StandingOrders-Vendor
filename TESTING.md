@@ -27,7 +27,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: d913737 (candidate 0.1.1), stamped 2026-11-30        Open problems: 0
-Waiting since the last release (none yet): 16 changes, 61 rows
+Waiting since the last release (none yet): 17 changes, 65 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -54,7 +54,7 @@ Waiting since the last release (none yet): 16 changes, 61 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 61</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 65</summary>
 
 Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; the gate (2.3) is standing.
 
@@ -191,6 +191,17 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 <details open><summary><strong>2.2.50 Release from a tag (#50, #51)</strong> · 0 / 1</summary>
 
 - [ ] 2.2.50.1 The 0.1.2 Beta reaches CurseForge from its tag: the Release run is green, CurseForge lists the file as a Beta (WoW Forever), and the v0.1.2 GitHub prerelease has the zip and a `CurseForge file: <id>` line `auto validated` [beta]
+
+</details>
+
+<details open><summary><strong>2.2.36 Sell by each copy's mark (#36)</strong> · 0 / 4</summary>
+
+Needs Custodian with per-copy marks (MatthewSokol/StandingOrders-Custodian#56, Custodian 1.2.0). Set up first: get a green that says "Binds when equipped" and isn't bound yet (loot one, or buy a cheap one at the auction house), mark its item Junk (`/soc junk` and shift-click it), equip it (now it's soulbound) and take it off again.
+
+- [ ] 2.2.36.1 That green stays in your bags when you click **Junk** and when the Sell Junk autopilot runs (`acc-copy-normal`) `auto validated` [beta]
+- [ ] 2.2.36.2 Away from a vendor, Alt+Click the green until it's Locked "(this copy)" (its item is still Junk). **Junk** and **Up to** leave it in your bags, with no red error from Custodian buying it back (`acc-copy-protected`) `auto validated` [release]
+- [ ] 2.2.36.3 Ordinary Junk still sells in those runs, and `/sov test` passes with a note counting the bag items that go by their own copy's mark [backlog]
+- [ ] 2.2.36.4 With Custodian 1.1.0 instead (`wow-env profile zip` its 1.1.0 zip, `wow-env restore` after; Claude runs both with the game closed): `/sov test` notes "Per-copy marks: not in this Custodian build", and Junk sells by each item's mark as before. Bank the green first: 1.1.0 would sell it [backlog]
 
 </details>
 

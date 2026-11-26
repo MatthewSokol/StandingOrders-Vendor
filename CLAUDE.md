@@ -14,6 +14,7 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 
 ## Notes
 
-- Use Custodian for anything about item levels or locks (`StandingOrdersCustodian.GetLevel`, `IsLocked`, `Guard`). `StandingOrdersVendor.IsLocked`/`Guard`/`GetLevel` are kept only as aliases for VendorFlip.
+- Use Custodian for anything about item levels or locks (`StandingOrdersCustodian.GetLevel`, `IsLocked`, `Guard`). `StandingOrdersVendor.IsLocked`/`Guard`/`GetLevel` are kept only as aliases for VendorFlip, and stay the item's mark.
+- Selling goes by the copy in each bag slot (`SlotLevel`: Custodian's `GetSlotLevel(bag, slot)`, pcall'd, when it has per-copy marks, else `GetLevel(id)`), since a soulbound copy or one marked on its own can differ from its item. Auto-marking still marks items.
 - Don't replace Blizzard functions (`UseContainerItem`) to change selling: that taints them.
 - Autopilot selling at a vendor the player opened is allowed (wow-mod-dev ground rule 2: a non-protected action in a window the user opened). Never add selling or buying without an open vendor, or chains that keep going after it closes.
