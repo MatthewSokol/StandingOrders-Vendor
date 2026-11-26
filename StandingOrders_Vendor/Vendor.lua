@@ -1,6 +1,7 @@
 -- Standing Orders: Vendor (folder StandingOrders_Vendor, global StandingOrdersVendor): one-click selling at vendors, three ways: Sell All, Sell up to a quality, and Sell Junk.
 -- Item protection lives in Custodian (an optional dependency): with it, every mode skips Confirm/Locked
--- items and Junk means Custodian Junk. Without it Vendor still works, warns at login, and Junk means gray.
+-- items and Junk means Custodian Junk, going by the mark of the copy in each bag slot when Custodian has
+-- per-copy marks. Without it Vendor still works, warns at login, and Junk means gray.
 
 local ADDON = ...
 local SA = {}
@@ -158,7 +159,25 @@ local function Level(id, quality)
   return quality == 0 and JUNK or NORMAL
 end
 
--- Older addons (VendorFlip) ask Vendor about locks; they're Custodian's answers when it's installed.
+-- The level that counts for the copy in a bag slot. With per-copy marks (Custodian 1.2.0, GetSlotLevel) a
+-- copy can differ from its item: a BoE item you've equipped is yours, so its item's Junk mark doesn't sell
+-- it, and a copy locked on its own stays though its item is Junk. Without GetSlotLevel (Custodian 1.1.0),
+-- or if it fails: the item's mark, as before.
+local slotLevelFailed = false
+local function SlotLevel(bag, slot, id, quality)
+  if KS and KS.GetSlotLevel and bag and slot then
+    local ok, level = pcall(KS.GetSlotLevel, bag, slot)
+    if ok and type(level) == "number" then return level end
+    if not slotLevelFailed then
+      slotLevelFailed = true
+      Debug("Custodian's GetSlotLevel failed (%s): selling by item marks", tostring(level))
+    end
+  end
+  return Level(id, quality)
+end
+
+-- Older addons (VendorFlip) ask Vendor about locks; they're Custodian's answers when it's installed. These
+-- stay the item's mark: they get an item ID, not a bag slot.
 SA.GetLevel = function(id) return Level(id) end
 SA.IsLocked = function(id) return Level(id) >= CONFIRM end
 SA.Guard = KS and KS.Guard or function() return false end
@@ -208,8 +227,9 @@ end
 -- For VendorFlip's autopilot: this version skips its held flips and calls back when done.
 SA.SkipsHeldFlips = true
 
-local function Allowed(filter, info)
-  return filter(Level(info.itemID, info.quality), info.itemID, info.quality)
+-- Whether the filter sells the item in this slot, by its copy's level.
+local function Allowed(filter, info, bag, slot)
+  return filter(SlotLevel(bag, slot, info.itemID, info.quality), info.itemID, info.quality)
 end
 
 -- Sellable slots that pass the filter. `pending` counts matching slots still locked by an earlier sale.
@@ -218,7 +238,7 @@ local function Collect(filter)
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
       local info = C.GetContainerItemInfo(bag, slot)
-      if info and info.itemID and not info.hasNoValue and Allowed(filter, info) then
+      if info and info.itemID and not info.hasNoValue and Allowed(filter, info, bag, slot) then
         if info.isLocked then
           pending = pending + 1
         else
@@ -272,7 +292,7 @@ local function StartSelling(filter, label, quiet, onDone, step)
       if not item then break end
       local info = C.GetContainerItemInfo(item.bag, item.slot)
       -- Bags can change mid-run: only sell a slot that still holds the same, still-allowed item.
-      if info and info.itemID == item.id and not info.isLocked and Allowed(filter, info) then
+      if info and info.itemID == item.id and not info.isLocked and Allowed(filter, info, item.bag, item.slot) then
         C.UseContainerItem(item.bag, item.slot)
       end
     end
@@ -955,6 +975,7 @@ SA.internal = {
   UpToFilter = UpToFilter,
   KeepWhiteMat = KeepWhiteMat,
   IsCraftingMat = IsCraftingMat,
+  SlotLevel = SlotLevel,
   ParseQuality = ParseQuality,
   Custodian = function() return KS end,
   DB = function() return db end,

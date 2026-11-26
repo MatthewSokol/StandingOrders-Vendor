@@ -126,3 +126,45 @@ EXPECT("a word Custodian lists itself passes to /soc", passed == "newword 7", pa
 SLASH("locked 7")
 EXPECT("with Custodian's own list, a word it doesn't list is unknown", LAST_CHAT and LAST_CHAT:find("Unknown command 'locked'", 1, true), LAST_CHAT)
 StandingOrdersCustodian.COMMANDS = nil
+
+-- Per-copy marks (Custodian 1.2.0): Vendor goes by the copy in each slot (GetSlotLevel), not its item's mark.
+local DISENCHANT = 1.25
+levels[800], levels[810] = JUNK, JUNK
+STUB_BAGS[0] = {
+  [1] = { itemID = 800, quality = 2, price = 40 }, -- a BoE green you equipped: soulbound, Normal for this copy
+  [2] = { itemID = 810, quality = 1, price = 30 }, -- this copy Locked on its own
+  [3] = { itemID = 100, quality = 0, price = 5 },  -- ordinary Junk
+  [4] = { itemID = 820, quality = 1, price = 20 }, -- a Normal item, this copy marked Disenchant
+}
+local copyLevel = { [1] = NORMAL, [2] = LOCK, [4] = DISENCHANT }
+local function GetSlotLevel(bag, slot)
+  local it = STUB_BAGS[bag] and STUB_BAGS[bag][slot]
+  if not it then return NORMAL end
+  return (bag == 0 and copyLevel[slot]) or StandingOrdersCustodian.GetLevel(it.itemID)
+end
+StandingOrdersCustodian.GetSlotLevel = GetSlotLevel
+STUB_SOLD = {}
+OPEN_VENDOR() -- the autopilot sells Junk
+EXPECT("per-copy: autopilot sold ordinary Junk", SOLD(100), SOLD_LIST())
+EXPECT("per-copy: autopilot kept the soulbound copy of a Junk item", not SOLD(800), SOLD_LIST())
+EXPECT("per-copy: autopilot kept the Locked copy of a Junk item", not SOLD(810), SOLD_LIST())
+SLASH("junk")
+EXPECT("per-copy: Junk kept both copies", not SOLD(800) and not SOLD(810), SOLD_LIST())
+SLASH("upto common")
+EXPECT("per-copy: Up to Common kept the soulbound green", not SOLD(800), SOLD_LIST())
+EXPECT("per-copy: Up to Common kept the Locked and Disenchant copies", not SOLD(810) and not SOLD(820), SOLD_LIST())
+SLASH("")
+EXPECT("per-copy: Sell All sold the soulbound green, Normal for its copy", SOLD(800), SOLD_LIST())
+EXPECT("per-copy: Sell All kept the Locked and Disenchant copies", not SOLD(810) and not SOLD(820), SOLD_LIST())
+CLOSE_VENDOR()
+
+-- When GetSlotLevel fails, and without it (Custodian 1.1.0): the item's mark, as before.
+StandingOrdersCustodian.GetSlotLevel = function() error("no copies here") end
+OPEN_VENDOR()
+EXPECT("per-copy: GetSlotLevel failing falls back to the item's Junk mark", SOLD(810), SOLD_LIST())
+local said
+for _, line in ipairs(SA.debugBuffer) do said = said or line:find("GetSlotLevel failed", 1, true) end
+EXPECT("per-copy: the failure is in the debug lines", said)
+CLOSE_VENDOR()
+StandingOrdersCustodian.GetSlotLevel = nil
+EXPECT("per-copy: without GetSlotLevel, the item's mark counts", SA.internal.SlotLevel(0, 4, 820, 1) == NORMAL)
