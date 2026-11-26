@@ -144,6 +144,7 @@ local function GetSlotLevel(bag, slot)
 end
 StandingOrdersCustodian.GetSlotLevel = GetSlotLevel
 STUB_SOLD = {}
+local before = #StandingOrdersVendorDB.journal
 OPEN_VENDOR() -- the autopilot sells Junk
 EXPECT("per-copy: autopilot sold ordinary Junk", SOLD(100), SOLD_LIST())
 EXPECT("per-copy: autopilot kept the soulbound copy of a Junk item", not SOLD(800), SOLD_LIST())
@@ -156,6 +157,13 @@ EXPECT("per-copy: Up to Common kept the Locked and Disenchant copies", not SOLD(
 SLASH("")
 EXPECT("per-copy: Sell All sold the soulbound green, Normal for its copy", SOLD(800), SOLD_LIST())
 EXPECT("per-copy: Sell All kept the Locked and Disenchant copies", not SOLD(810) and not SOLD(820), SOLD_LIST())
+local kept, earlier = {}, false
+for i, e in ipairs(StandingOrdersVendorDB.journal) do
+  if i <= before then earlier = earlier or e.step:find("^acc%-copy") ~= nil else kept[e.step] = kept[e.step] or e.info end
+end
+EXPECT("journal: no copy kept by its own mark before GetSlotLevel", not earlier)
+EXPECT("journal proves acc-copy-normal (the soulbound green)", kept["acc-copy-normal"] == "1 kept", kept["acc-copy-normal"])
+EXPECT("journal proves acc-copy-protected (the Locked copy)", kept["acc-copy-protected"] == "1 kept", kept["acc-copy-protected"])
 CLOSE_VENDOR()
 
 -- When GetSlotLevel fails, and without it (Custodian 1.1.0): the item's mark, as before.

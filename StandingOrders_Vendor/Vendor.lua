@@ -227,27 +227,40 @@ end
 -- For VendorFlip's autopilot: this version skips its held flips and calls back when done.
 SA.SkipsHeldFlips = true
 
--- Whether the filter sells the item in this slot, by its copy's level.
+-- Whether the filter sells the item in this slot, by its copy's level. A copy kept only by a mark of its
+-- own (its item's mark would have sold it) also returns that level, for the test journal.
 local function Allowed(filter, info, bag, slot)
-  return filter(SlotLevel(bag, slot, info.itemID, info.quality), info.itemID, info.quality)
+  local id, quality = info.itemID, info.quality
+  local level = SlotLevel(bag, slot, id, quality)
+  if filter(level, id, quality) then return true end
+  local item = Level(id, quality)
+  if item ~= level and filter(item, id, quality) then return false, level end
+  return false
 end
 
--- Sellable slots that pass the filter. `pending` counts matching slots still locked by an earlier sale.
+-- Sellable slots that pass the filter. `pending` counts matching slots still locked by an earlier sale;
+-- `kept` counts copies kept by a mark of their own, by kind: "normal" (soulbound now, or marked Normal on
+-- their own) or "protected" (Disenchant, Mail, Locked or Always on me on their own).
 local function Collect(filter)
-  local list, pending = {}, 0
+  local list, pending, kept = {}, 0, { normal = 0, protected = 0 }
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
       local info = C.GetContainerItemInfo(bag, slot)
-      if info and info.itemID and not info.hasNoValue and Allowed(filter, info, bag, slot) then
-        if info.isLocked then
+      if info and info.itemID and not info.hasNoValue then
+        local allowed, copyLevel = Allowed(filter, info, bag, slot)
+        if copyLevel then
+          local kind = copyLevel == NORMAL and "normal" or "protected"
+          kept[kind] = kept[kind] + 1
+        end
+        if allowed and info.isLocked then
           pending = pending + 1
-        else
+        elseif allowed then
           list[#list + 1] = { bag = bag, slot = slot, id = info.itemID }
         end
       end
     end
   end
-  return list, pending
+  return list, pending, kept
 end
 
 local run = 0
@@ -260,7 +273,13 @@ local function StartSelling(filter, label, quiet, onDone, step)
     if not quiet then Err("Talk to a vendor first.") end
     return
   end
-  local queue = Collect(filter)
+  local queue, _, kept = Collect(filter)
+  for kind, n in pairs(kept) do
+    if n > 0 then -- the test journal: copies kept by a mark of their own (TESTING.md 2.2.11)
+      Debug("%s: %d kept by their copy's own mark (%s)", label, n, kind)
+      Journal("acc-copy-" .. kind, true, n .. " kept")
+    end
+  end
   if #queue == 0 then
     Journal(step, true, "nothing to sell")
     if not quiet then Print("%s: nothing to sell.", label) end
