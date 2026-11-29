@@ -64,6 +64,16 @@ function SA.ChatLevel()
   return (db and LOG_LEVELS[db.chatLog or ""] and db.chatLog) or "off"
 end
 
+-- One-time upgrade (wow-mod-dev 1.13.0): dev builds used to show Basic when nothing was chosen, and
+-- now everything starts at Off. An existing dev install with no saved choice keeps Basic, saved as
+-- its own choice; a fresh install starts at Off. A saved choice is never changed. The flag makes it
+-- run once.
+function SA.UpgradeChatLog(t, existed, dev)
+  if t.chatLogDefaultOff then return end
+  if existed and dev and t.chatLog == nil then t.chatLog = "basic" end
+  t.chatLogDefaultOff = true
+end
+
 local function LogText()
   local level = SA.ChatLevel()
   if db and LOG_LEVELS[db.chatLog or ""] then return level end
@@ -924,6 +934,7 @@ f:RegisterEvent("BAG_UPDATE_DELAYED")
 
 f:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
+    local existed = StandingOrdersVendorDB ~= nil
     StandingOrdersVendorDB = StandingOrdersVendorDB or {}
     db = StandingOrdersVendorDB
     -- Settings. Defaults: sell Junk at vendors, no auto-marking. (autoJunk was the old on/off switch.)
@@ -936,6 +947,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     db.autoMarked = db.autoMarked or {}
     if db.debug then db.chatLog = db.chatLog or "verbose" end -- the old /sov debug switch
     db.debug = nil
+    SA.UpgradeChatLog(db, existed, IsDevBuild())
     Journal("smoke-login", true, "autopilot " .. tostring(db.autopilot))
   elseif event == "PLAYER_LOGIN" then
     MigrateLevels()

@@ -115,6 +115,20 @@ Add("commands.log", "Chat logging: off, basic, verbose", "Commands", function()
   return c.result("Now " .. level .. ", off by default")
 end)
 
+-- The one-time upgrade to "off by default", on scratch tables (never the real settings).
+Add("commands.logupgrade", "Chat logging: your saved level survives the switch to off", "Commands", function()
+  local c, U = Checker(), SA.UpgradeChatLog
+  local function run(t, existed, dev) U(t, existed, dev); return t end
+  c.eq("fresh install, dev build: off", run({}, false, true).chatLog, nil)
+  c.eq("existing dev install, nothing chosen: keeps basic", run({}, true, true).chatLog, "basic")
+  c.eq("existing dev install, verbose chosen: stays verbose", run({ chatLog = "verbose" }, true, true).chatLog, "verbose")
+  c.eq("existing dev install, off chosen: stays off", run({ chatLog = "off" }, true, true).chatLog, "off")
+  c.eq("existing release install, nothing chosen: off", run({}, true, false).chatLog, nil)
+  local t = run({}, false, true)
+  c.eq("runs once: a later load doesn't add basic", run(t, true, true).chatLog, nil)
+  return c.result("Saved Basic or Verbose stays; fresh installs start at Off")
+end)
+
 ---------------------------------------------------------------------------------------------------
 -- Environment: how Vendor is set up on this character
 
