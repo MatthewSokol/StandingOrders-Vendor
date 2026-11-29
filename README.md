@@ -6,6 +6,16 @@ Sell junk, everything up to a quality you pick, or your whole bag with one click
 
 Part of **Standing Orders**, a set of addons that each work on their own: Vendor sells, [Custodian](https://www.curseforge.com/projects/1806484) marks and protects your items, and Mail sends them to your alts.
 
+![The three buttons under every vendor: Sell All, Up to a quality, and Junk.](docs/screenshots/vendor-buttons.png)
+
+## Why this junk seller
+
+- **Sell up to any quality, from the vendor window:** pick Poor to Epic on the Up to button, and everything at or below it sells in one click.
+- **Your crafting materials stay:** white cloth, herbs, ore and leather are kept when you sell up to Common or higher, while white gear and weapons still go.
+- **One set of marks protects everywhere:** items you mark Confirm, Locked or Always on me in Standing Orders: Custodian are skipped here, and Custodian also guards them from disenchanting, trading and mailing.
+- **Sell however you like:** a button, a keybinding, a `/sov` command, or automatically when a vendor opens.
+- **It only sells:** it never destroys or buys anything, and chat tells you what each sale made.
+
 ## Features
 
 - **Three buttons on every vendor:** Sell All, Up to *quality*, and Junk. No confirmation popups.
