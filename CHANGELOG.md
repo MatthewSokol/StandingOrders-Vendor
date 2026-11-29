@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Added
 
 First beta.
@@ -24,3 +26,4 @@ First beta.
 - **CurseForge project ID** in the .toc, so the CurseForge app and other addon managers match your installed copy to the project.
 - **Self-tests:** `/sov test` checks what each sell mode would sell, your settings, chat logging, and that Standing Orders: Custodian works with it.
 - **Mechanic (optional, for addon developers):** with Mechanic installed, the self-tests show in Mechanic's Tests tab and the debug lines in its console. Players don't need it.
+
