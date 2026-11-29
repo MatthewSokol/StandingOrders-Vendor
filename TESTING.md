@@ -21,7 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: 6663ff4 (candidate 1.1.0), stamped 2026-11-29        Open problems: 0
-Waiting since the last release (none yet): 11 changes, 51 rows
+Waiting since the last release (none yet): 12 changes, 53 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -47,9 +47,9 @@ Waiting since the last release (none yet): 11 changes, 51 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 53</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 55</summary>
 
-Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.11 (gate) is standing.
+Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.12 (gate) is standing.
 
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 1.0.0</strong> · 0 / 6</summary>
 
@@ -152,10 +152,17 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.11 Gate</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.11 Beta layout fixes (#38)</strong> · 0 / 2</summary>
 
-- [ ] 2.2.11.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.11.2 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.11.1 On the default vendor window, all three buttons show in full ("Sell All", "Up to <quality>" with its arrow, "Junk"), below the Merchant and Buyback tabs if they don't fit beside them; picking a longer quality (Uncommon) moves the row if needed
+- [ ] 2.2.11.2 The settings page scrolls down to Chat logging, every section header lines up on the left, and the "Open Standing Orders settings" button fits its text
+
+</details>
+
+<details open><summary><strong>2.2.12 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.12.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.12.2 No step is still flagged as a Problem `auto validated`
 
 </details>
 
