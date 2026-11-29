@@ -15,6 +15,23 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 - **Never sells what you protect:** with [Standing Orders: Custodian](https://www.curseforge.com/projects/1806484), items marked Confirm, Locked or Always on me are always skipped.
 - **Works with VendorFlip:** Sell All leaves the items VendorFlip is holding to post or disenchant alone.
 
+## Screenshots
+
+![The three buttons under every vendor: Sell All, Up to a quality, and Junk.](docs/screenshots/vendor-buttons.png)
+*The three buttons under every vendor: Sell All, Up to a quality, and Junk.*
+
+![Pick how far Up to goes: Poor to Epic, each in its color.](docs/screenshots/quality-menu.png)
+*Pick how far Up to goes: Poor to Epic, each in its color.*
+
+![One click sells it all, and chat tells you what you made.](docs/screenshots/sale-summary.png)
+*One click sells it all, and chat tells you what you made.*
+
+![Protected items are always skipped.](docs/screenshots/tooltip.png)
+*Protected items are always skipped.*
+
+![Choose what happens when a vendor opens, auto-marking Junk, and chat logging.](docs/screenshots/settings.png)
+*Choose what happens when a vendor opens, auto-marking Junk, and chat logging.*
+
 ## How to use it
 
 Talk to any vendor. Three buttons sit under the vendor window:
