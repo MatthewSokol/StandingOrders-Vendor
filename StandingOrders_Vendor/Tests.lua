@@ -111,7 +111,8 @@ Add("commands.log", "Chat logging: off, basic, verbose", "Commands", function()
   local level = SA.ChatLevel()
   c.eq("current level is valid", SA.LOG_LEVELS[level] ~= nil, true)
   c.eq("levels are ordered", SA.LOG_LEVELS.off < SA.LOG_LEVELS.basic and SA.LOG_LEVELS.basic < SA.LOG_LEVELS.verbose, true)
-  return c.result("Now " .. level .. (SA.IsDevBuild() and " on this dev build" or " on this release build"))
+  c.eq("no choice saved: off", (StandingOrdersVendorDB and StandingOrdersVendorDB.chatLog) and "off" or level, "off")
+  return c.result("Now " .. level .. ", off by default")
 end)
 
 ---------------------------------------------------------------------------------------------------

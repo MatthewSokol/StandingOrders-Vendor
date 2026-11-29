@@ -40,8 +40,8 @@ end
 
 -- Chat logging (wow-mod-dev ui.md §5): off, basic or verbose. It limits logging only: sale
 -- summaries, warnings, errors and replies to commands always use Print. Log("basic") is for routine
--- lines, Debug() for verbose detail. Release builds default to off, dev builds to basic; only a
--- choice the player made is saved (db.chatLog), so the default follows the build.
+-- lines, Debug() for verbose detail. The default is off on every build (the user's choice); only a
+-- choice the player made is saved (db.chatLog), so changing the default later reaches everyone who never chose.
 local LOG_LEVELS = { off = 0, basic = 1, verbose = 2 }
 SA.LOG_LEVELS = LOG_LEVELS
 
@@ -61,13 +61,13 @@ end
 SA.IsDevBuild = IsDevBuild
 
 function SA.ChatLevel()
-  return (db and LOG_LEVELS[db.chatLog or ""] and db.chatLog) or (IsDevBuild() and "basic" or "off")
+  return (db and LOG_LEVELS[db.chatLog or ""] and db.chatLog) or "off"
 end
 
 local function LogText()
   local level = SA.ChatLevel()
   if db and LOG_LEVELS[db.chatLog or ""] then return level end
-  return level .. (IsDevBuild() and " (the default for a dev build)" or " (the default)")
+  return level .. " (the default)"
 end
 
 -- Every logged line is kept (the last 200) so Mechanic's console can show it, whatever the chat
@@ -524,7 +524,7 @@ local function RefreshPanel()
 end
 
 local function SetChatLevel(level)
-  db.chatLog = level -- nil: back to this build's default
+  db.chatLog = level -- nil: back to the default (off)
   Journal("sm-chatlog", true, SA.ChatLevel())
   RefreshPanel()
   Print("Chat logging: %s.", LogText())
@@ -712,7 +712,7 @@ local function CreatePanel()
     local level = SA.ChatLevel()
     logPick:SetText(LOG_NAMES[level] .. "   ")
     local default = not (db and LOG_LEVELS[db.chatLog or ""])
-    logNote:SetText(LOG_TEXT[level] .. (default and (IsDevBuild() and " (The default for a dev build.)" or " (The default.)") or "")
+    logNote:SetText(LOG_TEXT[level] .. (default and " (The default.)" or "")
       .. " Also /sov log off, basic or verbose.")
   end
   local prevLog = logNote

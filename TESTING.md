@@ -42,7 +42,7 @@ Waiting since the last release (none yet): 12 changes, 53 rows
 - [ ] 2.1.4 With no other addons: `wow-env profile only StandingOrders_Vendor !BugGrabber BugSack`, then `/reload`. Vendor works alone, warns that nothing is protected, and `/sov test` passes with a note (`smoke-selftest`) `auto validated`
 - [ ] 2.1.5 Upgrade from the last release (from 1.0.1 on): `wow-env restore`, then `wow-env profile upgrade --addon StandingOrders_Vendor --from v<last>`. Your settings are kept `auto validated`
 - [ ] 2.1.6 An old Vendor test build's levels move to Standing Orders: Custodian once ("Moved N item levels", `upgrade-migrate`) `auto validated`
-- [ ] 2.1.7 Chat logging: this dev build starts at Basic (`/sov log` says so), `/sov log off` hides the automatic "Marked as Junk" lines while sale summaries still show, and the setting sticks after `/reload` (`sm-chatlog`) `auto validated`
+- [ ] 2.1.7 Chat logging: with no choice saved it starts at Off (`/sov log` says "off (the default)"); `/sov log basic` shows the automatic "Marked as Junk" lines, `/sov log off` hides the automatic "Marked as Junk" lines while sale summaries still show, and the setting sticks after `/reload` (`sm-chatlog`) `auto validated`
 - [ ] 2.1.8 `wow-env restore --client forever` `auto executed · after you say the pass is done`
 
 </details>
