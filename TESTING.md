@@ -20,7 +20,7 @@ Each row also says who does it (dev-routine's checklist rows):
 The gate needs zero open problems.
 
 ```
-Build under test: 6663ff4 (candidate 1.1.0), stamped 2026-11-29        Open problems: 0
+Build under test: ab2053c (candidate 1.1.1), stamped 2026-11-29        Open problems: 0
 Waiting since the last release (none yet): 12 changes, 53 rows
 ```
 
@@ -152,7 +152,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.11 Beta layout fixes (#38)</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.11 Beta layout fixes (#38) · 1.1.1</strong> · 0 / 2</summary>
 
 - [ ] 2.2.11.1 On the default vendor window, all three buttons show in full ("Sell All", "Up to <quality>" with its arrow, "Junk"), below the Merchant and Buyback tabs if they don't fit beside them; picking a longer quality (Uncommon) moves the row if needed
 - [ ] 2.2.11.2 The settings page scrolls down to Chat logging, every section header lines up on the left, and the "Open Standing Orders settings" button fits its text
