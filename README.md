@@ -66,7 +66,7 @@ It only sells while a vendor window you opened is open, with the same action as 
 
 `/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov mark` (mark Junk now), `/sov config`, `/sov status`, `/sov log off|basic|verbose`, `/sov debug` (verbose on or off), `/sov test` (self-tests), `/sov help`.
 
-Item levels and protection belong to Standing Orders: Custodian (`/soc help`). `/sov lock <item>`, `/sov list`, `/sov intro` and `/sov log` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
+Item levels and protection belong to Standing Orders: Custodian (`/soc help`). `/sov lock <item>`, `/sov list` and `/sov intro` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
 
 ## Without Standing Orders: Custodian
 
