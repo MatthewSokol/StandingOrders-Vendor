@@ -40,7 +40,7 @@ Waiting since the last release (none yet): 12 changes, 53 rows
 - [ ] 2.1.2 Clean install: `wow-env profile clean --addon StandingOrders_Vendor`, then install and restart the game fully. Log in with no Lua errors, and autopilot is Sell Junk (`smoke-login`, `smoke-selftest`) `auto validated`
 - [ ] 2.1.3 Without dev addons: `wow-env profile disable !Mechanic Mechanic`, then `/reload`. No errors, and nothing mentions Mechanic `auto validated`
 - [ ] 2.1.4 With no other addons: `wow-env profile only StandingOrders_Vendor !BugGrabber BugSack`, then `/reload`. Vendor works alone, warns that nothing is protected, and `/sov test` passes with a note (`smoke-selftest`) `auto validated`
-- [ ] 2.1.5 Upgrade from the last release (from 1.0.1 on): `wow-env restore`, then `wow-env profile upgrade --addon StandingOrders_Vendor --from v<last>`. Your settings are kept `auto validated`
+- [ ] 2.1.5 Upgrade from the last release (from the release after 0.1.0 on): `wow-env restore`, then `wow-env profile upgrade --addon StandingOrders_Vendor --from v<last>`. Your settings are kept `auto validated`
 - [ ] 2.1.6 An old Vendor test build's levels move to Standing Orders: Custodian once ("Moved N item levels", `upgrade-migrate`) `auto validated`
 - [ ] 2.1.7 Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates (`/sov log` shows it); `/sov log basic` shows the automatic "Marked as Junk" lines, `/sov log off` hides the automatic "Marked as Junk" lines while sale summaries still show, and the setting sticks after `/reload` (`sm-chatlog`) `auto validated`
 - [ ] 2.1.8 `wow-env restore --client forever` `auto executed · after you say the pass is done`
@@ -51,7 +51,7 @@ Waiting since the last release (none yet): 12 changes, 53 rows
 
 Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.12 (gate) is standing.
 
-<details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 1.0.0</strong> · 0 / 6</summary>
+<details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 0.1.0</strong> · 0 / 6</summary>
 
 - [ ] 2.2.1.1 **Sell All** sells everything except Confirm/Locked/Always on me items and VendorFlip's held items, and the chat summary shows the right gold (`acc-sell-all`) `auto validated`
 - [ ] 2.2.1.2 **Junk** sells only Junk items (`acc-sell-junk`) `auto validated`
@@ -62,7 +62,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.2 Custodian split: Up to and Junk buttons, settings panel (#6) · 1.0.0</strong> · 0 / 13</summary>
+<details open><summary><strong>2.2.2 Custodian split: Up to and Junk buttons, settings panel (#6) · 0.1.0</strong> · 0 / 13</summary>
 
 - [ ] 2.2.2.1 Three buttons under the vendor window: Sell All, Up to <quality> with an arrow, and Junk. They don't overlap the Merchant/Buyback tabs
 - [ ] 2.2.2.2 The arrow (or right-clicking Up to) opens a quality menu, Poor to Epic, each name in its color
@@ -80,7 +80,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.3 Optional Mechanic, self-tests and release tooling (#8, #10–#18) · 1.0.0</strong> · 0 / 3</summary>
+<details open><summary><strong>2.2.3 Optional Mechanic, self-tests and release tooling (#8, #10–#18) · 0.1.0</strong> · 0 / 3</summary>
 
 - [ ] 2.2.3.1 `/sov help` shows `[poor|common|uncommon|rare|epic]` in full
 - [ ] 2.2.3.2 `/mech tests` lists StandingOrders_Vendor (Filters, Commands, Environment), and **Run All** passes with no error
@@ -88,13 +88,13 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.4 CurseForge listing (#19, #20) · 1.0.0</strong> · 0 / 1</summary>
+<details open><summary><strong>2.2.4 CurseForge listing (#19, #20) · 0.1.0</strong> · 0 / 1</summary>
 
 - [ ] 2.2.4.1 The README reads as the CurseForge description: features, buttons table, settings, commands and support, with no private-repo links
 
 </details>
 
-<details open><summary><strong>2.2.5 Rename to Standing Orders: Vendor (#21, #22) · 1.0.0</strong> · 0 / 7</summary>
+<details open><summary><strong>2.2.5 Rename to Standing Orders: Vendor (#21, #22) · 0.1.0</strong> · 0 / 7</summary>
 
 - [ ] 2.2.5.1 After a full restart, the AddOn List shows **Standing Orders: Vendor** with the summary as its tooltip, and chat lines start with "Standing Orders: Vendor:"
 - [ ] 2.2.5.2 `/sov help` lists the `/sov` commands, and `/sellall` no longer does anything
@@ -106,7 +106,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.6 Logo and in-game icon (#25, #26 · 1.0.1; #28, #29 · 1.0.2)</strong> · 0 / 5</summary>
+<details open><summary><strong>2.2.6 Logo and in-game icon (#25, #26, #28, #29) · 0.1.0</strong> · 0 / 5</summary>
 
 - [ ] 2.2.6.1 After a full restart, the AddOn List shows the pot-and-coin icon next to Standing Orders: Vendor
 - [ ] 2.2.6.2 The README on GitHub shows the logo at the top right
@@ -116,13 +116,13 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.7 CurseForge project ID (#31) · 1.0.3</strong> · 0 / 1</summary>
+<details open><summary><strong>2.2.7 CurseForge project ID (#31) · 0.1.0</strong> · 0 / 1</summary>
 
 - [ ] 2.2.7.1 `node tools/check-all.js --release` finds `## X-Curse-Project-ID: 1806465` and is GREEN `auto executed · after prep` `auto validated`
 
 </details>
 
-<details open><summary><strong>2.2.8 Follow the Custodian rename (#33) · 1.1.0</strong> · 0 / 3</summary>
+<details open><summary><strong>2.2.8 Follow the Custodian rename (#33) · 0.1.0</strong> · 0 / 3</summary>
 
 - [ ] 2.2.8.1 With Custodian installed, `/sov list` shows Custodian's marked items (forwarded to `/soc`)
 - [ ] 2.2.8.2 With Custodian's own auto-marking, the settings panel's "Open Standing Orders settings" button opens Custodian's settings
@@ -130,7 +130,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.9 More ways: Mark Junk now and keybindings (#34) · 1.1.0</strong> · 0 / 8</summary>
+<details open><summary><strong>2.2.9 More ways: Mark Junk now and keybindings (#34) · 0.1.0</strong> · 0 / 8</summary>
 
 - [ ] 2.2.9.1 In the settings, with automatic marking off and Custodian's own auto-marking off: **Mark Junk now** marks unmarked grays Junk and chat lists them
 - [ ] 2.2.9.2 `/sov mark` does the same; run again, it says "Nothing to mark"
@@ -143,7 +143,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.10 Chat logging levels (#35) · 1.1.0</strong> · 0 / 4</summary>
+<details open><summary><strong>2.2.10 Chat logging levels (#35) · 0.1.0</strong> · 0 / 4</summary>
 
 - [ ] 2.2.10.1 `/sov log verbose`, `/sov log basic` and `/sov log off` change the level, and `/sov log` alone prints it
 - [ ] 2.2.10.2 The settings' Chat logging dropdown offers Off, Basic and (on a dev build) Verbose, shows the current level and what it shows in chat; picking one changes it
@@ -152,7 +152,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.11 Beta layout fixes (#38) · 1.1.1</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.11 Beta layout fixes (#38) · 0.1.0</strong> · 0 / 2</summary>
 
 - [ ] 2.2.11.1 On the default vendor window, all three buttons show in full ("Sell All", "Up to <quality>" with its arrow, "Junk"), below the Merchant and Buyback tabs if they don't fit beside them; picking a longer quality (Uncommon) moves the row if needed
 - [ ] 2.2.11.2 The settings page scrolls down to Chat logging, every section header lines up on the left, and the "Open Standing Orders settings" button fits its text
