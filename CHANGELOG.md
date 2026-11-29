@@ -6,6 +6,11 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Vendor buttons** move below the Merchant and Buyback tabs when the vendor window is too narrow for both, so Sell All no longer hides behind the Buyback tab.
+- **Settings page** scrolls, so every option fits, its sections line up, and the "Open Standing Orders settings" button fits its text.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added

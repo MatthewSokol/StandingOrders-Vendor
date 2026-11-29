@@ -16,6 +16,15 @@ EXPECT("defaults: autopilot sells Junk", StandingOrdersVendorDB.autopilot == "ju
 EXPECT("defaults: up to Common", StandingOrdersVendorDB.quality == 1, StandingOrdersVendorDB.quality)
 EXPECT("defaults: no auto-marking", StandingOrdersVendorDB.autoMark == false)
 EXPECT("vendor buttons created", StandingOrdersVendorSellAllButton and StandingOrdersVendorUpToButton and StandingOrdersVendorJunkButton)
+-- The row moves below the Merchant/Buyback tabs when the vendor window is too narrow for both.
+MerchantFrameTab2:Show()
+rawset(MerchantFrameTab2, "__right", 160)
+rawset(StandingOrdersVendorSellAllButton, "__left", 120)
+SA.LayoutMerchantButtons()
+EXPECT("vendor buttons move below the tabs when they would overlap", StandingOrdersVendorJunkButton.__point[5] == -32, StandingOrdersVendorJunkButton.__point[5])
+rawset(StandingOrdersVendorSellAllButton, "__left", 200)
+SA.LayoutMerchantButtons()
+EXPECT("vendor buttons stay beside the tabs when they fit", StandingOrdersVendorJunkButton.__point[5] == -2, StandingOrdersVendorJunkButton.__point[5])
 EXPECT("settings panel registered", STUB_CATEGORY and STUB_CATEGORY.name == "Standing Orders: Vendor")
 EXPECT("/sov is the only command", SLASH_SOV1 == "/sov" and rawget(_G, "SLASH_SOV2") == nil)
 

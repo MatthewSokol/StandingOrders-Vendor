@@ -467,6 +467,7 @@ local function CreateMerchantButtons()
     self:SetText("")
     upTo:SetText(QualityText(db.quality))
     upTo:SetWidth(math.max(62, upTo:GetFontString():GetStringWidth() + 18))
+    if SA.LayoutMerchantButtons then SA.LayoutMerchantButtons() end -- the row's width changed
   end
   upTo:SetPoint("RIGHT", pick, "LEFT", 0, 0)
   upTo:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -494,6 +495,23 @@ local function CreateMerchantButtons()
     tip:AddLine("Also skips what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
   end)
 end
+
+-- The row sits right-aligned under the vendor window, beside its Merchant and Buyback tabs. When the
+-- window is too narrow for both (the default one is, once Up to shows a long quality), the row moves
+-- down below the tabs, so no button hides behind one.
+local function LayoutMerchantButtons()
+  local junk, all, tab = StandingOrdersVendorJunkButton, StandingOrdersVendorSellAllButton, _G.MerchantFrameTab2
+  if not (junk and all) then return end
+  junk:ClearAllPoints()
+  junk:SetPoint("TOPRIGHT", MerchantFrame, "BOTTOMRIGHT", 0, -2)
+  local tabRight, rowLeft = tab and tab:IsShown() and tab:GetRight(), all:GetLeft()
+  if tabRight and rowLeft and rowLeft < tabRight + 2 then
+    junk:ClearAllPoints()
+    junk:SetPoint("TOPRIGHT", MerchantFrame, "BOTTOMRIGHT", 0, -32)
+  end
+  Debug("Vendor buttons: %s the tabs", (tabRight and rowLeft and rowLeft < tabRight + 2) and "below" or "beside")
+end
+SA.LayoutMerchantButtons = LayoutMerchantButtons
 
 ---------------------------------------------------------------------------------------------------
 -- Settings panel (Esc > Options > AddOns > Standing Orders: Vendor, or /sov config)
@@ -523,15 +541,16 @@ end
 local function Note(panel, text, anchor, x, y)
   local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   fs:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", x or 0, y or -4)
-  fs:SetWidth(560)
+  fs:SetWidth(530)
   fs:SetJustifyH("LEFT")
   fs:SetText(text)
   return fs
 end
 
-local function Header(panel, text, anchor, y)
+-- x: how far the anchor is indented from the panel's left column, so every header lines up.
+local function Header(panel, text, anchor, y, x)
   local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-  if anchor then fs:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, y or -18) else fs:SetPoint("TOPLEFT", 16, -16) end
+  if anchor then fs:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -(x or 0), y or -18) else fs:SetPoint("TOPLEFT", 16, -16) end
   fs:SetText(text)
   return fs
 end
@@ -544,8 +563,15 @@ local AUTOPILOT_TEXT = {
 }
 
 local function CreatePanel()
-  local panel = CreateFrame("Frame")
-  panel.name = "Standing Orders: Vendor"
+  -- The settings page scrolls: its content is taller than the Options window's AddOns area.
+  local outer = CreateFrame("Frame")
+  outer.name = "Standing Orders: Vendor"
+  local scroll = CreateFrame("ScrollFrame", nil, outer, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 0, -4)
+  scroll:SetPoint("BOTTOMRIGHT", -28, 4)
+  local panel = CreateFrame("Frame", nil, scroll)
+  panel:SetSize(600, 800)
+  scroll:SetScrollChild(panel)
 
   local icon = panel:CreateTexture(nil, "ARTWORK")
   icon:SetSize(32, 32)
@@ -581,14 +607,15 @@ local function CreatePanel()
   panelRefreshers[#panelRefreshers + 1] = function() mats:SetChecked(db.includeWhiteMats) end
   prev = matsNote
 
-  local h2 = Header(panel, "Auto-mark Junk", prev)
-  local markNote
+  local h2 = Header(panel, "Auto-mark Junk", prev, nil, 26)
+  local markNote, markIndent = nil, 0
   if CustodianAutoMarks() then
     markNote = Note(panel, "Standing Orders marks new items as Junk or Mail for you. Choose what it marks in its settings.", h2, 0, -6)
     local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    open:SetSize(150, 22)
     open:SetPoint("TOPLEFT", markNote, "BOTTOMLEFT", 0, -6)
     open:SetText("Open Standing Orders settings")
+    local label = open.GetFontString and open:GetFontString()
+    open:SetSize(math.max(150, (label and label:GetStringWidth() or 0) + 24), 22) -- fit the text
     open:SetScript("OnClick", function()
       local soc = SlashCmdList.SOC or SlashCmdList.SOQ
       if KS.OpenSettings then KS.OpenSettings() elseif soc then soc("settings") end
@@ -612,7 +639,7 @@ local function CreatePanel()
     now:SetPoint("TOPLEFT", markNote, "BOTTOMLEFT", 0, -6)
     now:SetText("Mark Junk now")
     now:SetScript("OnClick", function() SA:MarkJunkNow() end)
-    markNote = now
+    markNote, markIndent = now, 26
     panelRefreshers[#panelRefreshers + 1] = function()
       mark:SetChecked(db.autoMark)
       mark:SetEnabled(KS ~= nil)
@@ -620,8 +647,8 @@ local function CreatePanel()
     end
   end
 
-  local h3 = Header(panel, "Standing Orders: Custodian", markNote)
-  local last
+  local h3 = Header(panel, "Standing Orders: Custodian", markNote, nil, markIndent)
+  local last, lastIndent = nil, 0
   if KS and KS.GetScope then
     local acct = Check(panel, "New marks apply to all my characters", h3, 0, -6, function()
       KS.SetScope("account")
@@ -632,6 +659,7 @@ local function CreatePanel()
       RefreshPanel()
     end)
     last = Note(panel, "Alt+Click an item in your bags to change its level. Alt+Shift+Left-click moves an item's mark between all characters and this character only.", char, 26, -2)
+    lastIndent = 26
     panelRefreshers[#panelRefreshers + 1] = function()
       acct:SetChecked(KS.GetScope() ~= "char")
       char:SetChecked(KS.GetScope() == "char")
@@ -642,7 +670,7 @@ local function CreatePanel()
   end
 
   -- Chat logging: Off and Basic, plus Verbose on dev builds (or when it's already the choice).
-  local h4 = Header(panel, "Chat logging", last)
+  local h4 = Header(panel, "Chat logging", last, nil, lastIndent)
   local LOG_TEXT = { off = "Off: only sales, warnings and replies to your commands",
     basic = "Basic: also what it does by itself, like auto-marking Junk",
     verbose = "Verbose: also debugging detail (for addon developers)" }
@@ -655,17 +683,22 @@ local function CreatePanel()
     end
   end
 
-  panel:SetScript("OnShow", function()
+  outer:SetScript("OnShow", function()
     RefreshPanel()
+    -- Size the scrolling content to what's on it, so the scroll bar reaches the last option.
+    local top, bottom = panel:GetTop(), prevLog:GetBottom()
+    if top and bottom then panel:SetHeight(top - bottom + 16) end
+    local w = scroll:GetWidth()
+    if w and w > 0 then panel:SetWidth(w) end
     Journal("acc-settings", true)
   end)
 
   if Settings and Settings.RegisterCanvasLayoutCategory then
-    category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+    category = Settings.RegisterCanvasLayoutCategory(outer, outer.name)
     Settings.RegisterAddOnCategory(category)
   elseif InterfaceOptions_AddCategory then
-    InterfaceOptions_AddCategory(panel)
-    category = panel
+    InterfaceOptions_AddCategory(outer)
+    category = outer
   end
 end
 
@@ -879,6 +912,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
   elseif event == "MERCHANT_SHOW" then
     merchantOpen = true
     Debug("MERCHANT_SHOW")
+    LayoutMerchantButtons()
     C_Timer.After(0.3, RunAutopilot)
   elseif event == "MERCHANT_CLOSED" then
     merchantOpen = false

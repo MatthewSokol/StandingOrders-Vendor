@@ -17,6 +17,8 @@ local function stub(name)
         local fs = rawget(t, "__fs") or stub(name .. ".FontString"); rawset(t, "__fs", fs); return fs
       end
       if k == "GetStringWidth" or k == "GetWidth" then return 40 end
+      if k == "SetPoint" then rawset(t, "__point", a); return end
+      if k == "GetLeft" or k == "GetRight" or k == "GetTop" or k == "GetBottom" then return rawget(t, "__" .. k:sub(4):lower()) end
       if k == "GetText" then return rawget(t, "__text") or "" end
       if k == "SetText" then rawset(t, "__text", a[1]); return end
       if k == "IsShown" or k == "IsVisible" then return rawget(t, "__shown") or false end
@@ -139,6 +141,7 @@ GameTooltip = stub("GameTooltip")
 GameTooltip_Hide = function() end
 UIParent = stub("UIParent")
 MerchantFrame = CreateFrame("Frame", "MerchantFrame")
+MerchantFrameTab2 = CreateFrame("Button", "MerchantFrameTab2") -- the Buyback tab
 debugprofilestop = function() return 0 end
 time = os.time
 C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "test" or nil end }
