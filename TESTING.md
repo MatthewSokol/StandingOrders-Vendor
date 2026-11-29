@@ -21,7 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: 006918c (v0.1.0, beta), stamped 2026-11-29        Open problems: 0
-Waiting since the last release (none yet): 13 changes, 54 rows
+Waiting since the last release (none yet): 14 changes, 57 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -34,7 +34,7 @@ Waiting since the last release (none yet): 13 changes, 54 rows
 
 </details>
 
-<details open><summary><strong>2.1 Stage 2: <code>_forever_</code> smoke</strong> · 0 / 8</summary>
+<details open><summary><strong>2.1 Stage 2: <code>_forever_</code> smoke</strong> · 0 / 9</summary>
 
 - [ ] 2.1.1 `wow-env snapshot pre-smoke --client forever` `auto executed · game closed`
 - [ ] 2.1.2 Clean install: `wow-env profile clean --addon StandingOrders_Vendor`, then install and restart the game fully. Log in with no Lua errors, and autopilot is Sell Junk (`smoke-login`, `smoke-selftest`) `auto validated`
@@ -43,13 +43,14 @@ Waiting since the last release (none yet): 13 changes, 54 rows
 - [ ] 2.1.5 Upgrade from the last release (from the release after 0.1.0 on): `wow-env restore`, then `wow-env profile upgrade --addon StandingOrders_Vendor --from v<last>`. Your settings are kept `auto validated`
 - [ ] 2.1.6 An old Vendor test build's levels move to Standing Orders: Custodian once ("Moved N item levels", `upgrade-migrate`) `auto validated`
 - [ ] 2.1.7 Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates (`/sov log` shows it); `/sov log basic` shows the automatic "Marked as Junk" lines, `/sov log off` hides the automatic "Marked as Junk" lines while sale summaries still show, and the setting sticks after `/reload` (`sm-chatlog`) `auto validated`
-- [ ] 2.1.8 `wow-env restore --client forever` `auto executed · after you say the pass is done`
+- [ ] 2.1.8 Bare command and help: `/sov` alone sells (the main action, vendor open), `/sov help` and `/sov ?` list every command, and `/sov banana` prints one line pointing to `/sov help` (`sm-help`) `auto validated`
+- [ ] 2.1.9 `wow-env restore --client forever` `auto executed · after you say the pass is done`
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 56</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 59</summary>
 
-Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.13 (gate) is standing.
+Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.14 (gate) is standing.
 
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 0.1.0</strong> · 0 / 6</summary>
 
@@ -165,10 +166,18 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.13 Gate</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.13 Help and unknown words (#44)</strong> · 0 / 3</summary>
 
-- [ ] 2.2.13.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.13.2 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.13.1 `/sov help` and `/sov ?` list every command, and the first line says `/sov settings` opens the settings
+- [ ] 2.2.13.2 `/sov banana` prints one line: "Unknown command 'banana': /sov help lists them."
+- [ ] 2.2.13.3 With Custodian, `/sov list` and `/sov lock <item>` still go to Custodian; without it, they say they need Custodian
+
+</details>
+
+<details open><summary><strong>2.2.14 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.14.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.14.2 No step is still flagged as a Problem `auto validated`
 
 </details>
 

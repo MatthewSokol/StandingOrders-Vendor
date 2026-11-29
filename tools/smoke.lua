@@ -38,6 +38,16 @@ SLASH("debug") -- prints one line through Print; toggled back below
 
 EXPECT("chat prefix shows the icon", LAST_CHAT and LAST_CHAT:find("|TInterface\\AddOns\\StandingOrders_Vendor\\Icon:0|t", 1, true) == 1, LAST_CHAT)
 SLASH("debug")
+-- Help and unknown words (wow-mod-dev ui.md §6). /sov alone sells, so it stays the main action.
+SLASH("?")
+EXPECT("/sov ? lists the commands", LAST_CHAT and LAST_CHAT:find("Commands (/sov settings opens the settings)", 1, true), LAST_CHAT)
+SLASH("banana")
+EXPECT("an unknown word points to /sov help", LAST_CHAT and LAST_CHAT:find("Unknown command 'banana': /sov help lists them.", 1, true), LAST_CHAT)
+SLASH("lock")
+EXPECT("a Custodian command without Custodian says it needs it", LAST_CHAT and LAST_CHAT:find("'lock' needs Standing Orders: Custodian", 1, true), LAST_CHAT)
+local helped
+for _, e in ipairs(StandingOrdersVendorDB.journal or {}) do if e.step == "sm-help" then helped = e end end
+EXPECT("journal proves sm-help", helped and helped.ok)
 SLASH("status")
 SLASH("mark")
 EXPECT("/sov mark without Custodian says it needs it", LAST_CHAT and LAST_CHAT:find("needs Standing Orders: Custodian", 1, true), LAST_CHAT)

@@ -89,7 +89,7 @@ CALL("panel OnShow", STUB_CATEGORY.panel:GetScript("OnShow"))
 local passed
 SlashCmdList.SOC = function(msg) passed = msg end
 SLASH("list")
-EXPECT("unknown commands pass to /soc", passed == "list", passed)
+EXPECT("Custodian's commands pass to /soc", passed == "list", passed)
 SLASH("mark 25")
 EXPECT("/sov mark <item> still goes to /soc", passed == "mark 25", passed)
 

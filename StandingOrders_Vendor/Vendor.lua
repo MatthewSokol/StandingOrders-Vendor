@@ -788,14 +788,23 @@ local function ModeText()
   return text
 end
 
+-- Custodian's commands that /sov passes on (item levels and protection live there). Words Vendor
+-- handles itself (config, status, log, debug, test, help, junk, mark) are checked before these.
+local CUSTODIAN_WORDS = { lock = true, unlock = true, confirm = true, normal = true, junk = true, mail = true,
+  onme = true, list = true, intro = true, mark = true, marks = true, scope = true, protect = true, why = true,
+  set = true, sets = true, automail = true, icon = true, icons = true, altclick = true, click = true,
+  clicks = true, simple = true, chat = true }
+
 local function Help()
-  Print("Commands:")
+  Journal("sm-help", true)
+  Print("Commands (/sov settings opens the settings):")
   print("  /sov - sell everything except protected items and VendorFlip's held flips (vendor must be open)")
   print("  /sov upto [poor||common||uncommon||rare||epic] - sell that quality and lower (default: the one picked)")
   print("  /sov junk - sell only Junk items")
   print("  /sov auto off||junk||quality||all - what to do when a vendor opens (now: " .. ModeText() .. ")")
   print("  /sov mark - mark unmarked items at the auto-mark quality or lower as Junk now (needs Custodian)")
-  print("  /sov config - open the settings")
+  print("  /sov settings (or config) - open the settings")
+  print("  /sov help (or ?) - this list")
   print("  Keybindings for Sell Junk, Sell up to and Sell All: Esc > Key Bindings > AddOns > Standing Orders: Vendor")
   print("  /sov status - show settings")
   print("  /sov log off||basic||verbose - how much the addon logs to chat (now: " .. LogText() .. ")")
@@ -889,16 +898,18 @@ SlashCmdList.SOV = function(msg)
     SetChatLevel(SA.ChatLevel() ~= "verbose" and "verbose" or nil)
   elseif cmd == "test" and SA.RunTests then
     SA.RunTests()
-  elseif cmd == "help" then
+  elseif cmd == "help" or cmd == "?" then
     Help()
-  else
-    -- Commands that moved to Custodian (levels, list, intro, log): pass them on.
+  elseif CUSTODIAN_WORDS[cmd] then
+    -- Item levels and protection are Custodian's (levels, list, intro...): pass them on.
     local soc = SlashCmdList.SOC or SlashCmdList.SOQ -- SOQ: Custodian's old name
     if soc then
       soc(msg)
     else
-      Print("Item levels need Standing Orders: Custodian (%s). /sov help lists this addon's own commands.", CUSTODIAN_URL)
+      Print("'%s' needs Standing Orders: Custodian (%s). /sov help lists this addon's own commands.", cmd, CUSTODIAN_URL)
     end
+  else
+    Print("Unknown command '%s': /sov help lists them.", cmd)
   end
 end
 

@@ -6,6 +6,10 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Changed
+
+- **Help:** `/sov ?` lists the commands like `/sov help`, whose first line says `/sov settings` opens the settings. An unknown word prints one line pointing to `/sov help`; only Custodian's own commands (such as `/sov list`) are passed on to it.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
