@@ -135,7 +135,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 - [ ] 2.2.9.1 In the settings, with automatic marking off and Custodian's own auto-marking off: **Mark Junk now** marks unmarked grays Junk and chat lists them
 - [ ] 2.2.9.2 `/sov mark` does the same; run again, it says "Nothing to mark"
 - [ ] 2.2.9.3 `/sov mark <item link>` still goes to Custodian and marks that item
-- [ ] 2.2.9.4 Esc > Key Bindings > AddOns > Standing Orders: Vendor lists Sell Junk, Sell up to the picked quality, and Sell All
+- [ ] 2.2.9.4 Esc > Key Bindings > AddOns > Standing Orders: Vendor lists Sell Junk (vendor open), Sell up to (vendor open) and Sell All (vendor open)
 - [ ] 2.2.9.5 At a vendor, the Sell Junk key sells only Junk
 - [ ] 2.2.9.6 At a vendor, the Sell up to key sells the picked quality and lower
 - [ ] 2.2.9.7 At a vendor, the Sell All key sells everything not protected

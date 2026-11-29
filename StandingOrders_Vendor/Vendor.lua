@@ -832,7 +832,7 @@ end
 -- Keybindings (Bindings.xml): they click the vendor buttons, so they do exactly what a click does.
 BINDING_HEADER_STANDINGORDERSVENDOR = "Standing Orders: Vendor"
 _G["BINDING_NAME_CLICK StandingOrdersVendorJunkButton:LeftButton"] = "Sell Junk (vendor open)"
-_G["BINDING_NAME_CLICK StandingOrdersVendorUpToButton:LeftButton"] = "Sell up to the picked quality (vendor open)"
+_G["BINDING_NAME_CLICK StandingOrdersVendorUpToButton:LeftButton"] = "Sell up to (vendor open)"
 _G["BINDING_NAME_CLICK StandingOrdersVendorSellAllButton:LeftButton"] = "Sell All (vendor open)"
 
 SLASH_SOV1 = "/sov"
