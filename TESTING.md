@@ -20,7 +20,7 @@ Each row also says who does it (dev-routine's checklist rows):
 The gate needs zero open problems.
 
 ```
-Build under test: 5dc33bf (candidate 1.0.3), stamped 2026-11-17        Open problems: 0
+Build under test: 6663ff4 (candidate 1.1.0), stamped 2026-11-29        Open problems: 0
 Waiting since the last release (none yet): 11 changes, 51 rows
 ```
 
@@ -122,7 +122,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.8 Follow the Custodian rename (#33)</strong> · 0 / 3</summary>
+<details open><summary><strong>2.2.8 Follow the Custodian rename (#33) · 1.1.0</strong> · 0 / 3</summary>
 
 - [ ] 2.2.8.1 With Custodian installed, `/sov list` shows Custodian's marked items (forwarded to `/soc`)
 - [ ] 2.2.8.2 With Custodian's own auto-marking, the settings panel's "Open Standing Orders settings" button opens Custodian's settings
@@ -130,7 +130,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.9 More ways: Mark Junk now and keybindings (#34)</strong> · 0 / 8</summary>
+<details open><summary><strong>2.2.9 More ways: Mark Junk now and keybindings (#34) · 1.1.0</strong> · 0 / 8</summary>
 
 - [ ] 2.2.9.1 In the settings, with automatic marking off and Custodian's own auto-marking off: **Mark Junk now** marks unmarked grays Junk and chat lists them
 - [ ] 2.2.9.2 `/sov mark` does the same; run again, it says "Nothing to mark"
@@ -143,7 +143,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.10 Chat logging levels (#35)</strong> · 0 / 4</summary>
+<details open><summary><strong>2.2.10 Chat logging levels (#35) · 1.1.0</strong> · 0 / 4</summary>
 
 - [ ] 2.2.10.1 `/sov log verbose`, `/sov log basic` and `/sov log off` change the level, and `/sov log` alone prints it
 - [ ] 2.2.10.2 The settings' Chat logging section shows Off, Basic and (on a dev build) Verbose, with the current one ticked; ticking one changes it
