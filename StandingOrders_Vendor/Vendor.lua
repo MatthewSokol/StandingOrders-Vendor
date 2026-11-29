@@ -148,7 +148,7 @@ local function Level(id, quality)
   return quality == 0 and JUNK or NORMAL
 end
 
--- Older addons (VendorFlip) ask Vendor about locks; they're Custodian'ss answers when it's installed.
+-- Older addons (VendorFlip) ask Vendor about locks; they're Custodian's answers when it's installed.
 SA.GetLevel = function(id) return Level(id) end
 SA.IsLocked = function(id) return Level(id) >= CONFIRM end
 SA.Guard = KS and KS.Guard or function() return false end

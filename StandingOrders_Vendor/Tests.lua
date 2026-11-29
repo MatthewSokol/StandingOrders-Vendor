@@ -38,7 +38,7 @@ local function Checker()
   return c
 end
 
--- Custodian'ss "Mail" (1.5) and "Always on me" (5) levels: no Vendor mode may ever sell them.
+-- Custodian's "Mail" (1.5) and "Always on me" (5) levels: no Vendor mode may ever sell them.
 local MAIL, ONME = 1.5, 5
 
 ---------------------------------------------------------------------------------------------------

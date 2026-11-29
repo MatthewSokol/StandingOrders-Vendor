@@ -1,6 +1,6 @@
 # Release testing checklist
 
-This is the standing checklist for the next release, as described in [RELEASING.md](RELEASING.md). It fills as work happens: when a unit of work starts, its rows go in as their own group under acceptance (`2.2.n <title> (#issue)`), and the group header gets the candidate version once it merges. Setup, smoke, the gate and deploy are standing rows. After a release ships, the released groups go and the standing rows are unticked. Open it as a GitHub issue (or a checklist page), and fill in the build under test first. Item protection (disenchant, destroy, trade, mail, buyback, Alt+Click) is tested in Custodian'ss own checklist.
+This is the standing checklist for the next release, as described in [RELEASING.md](RELEASING.md). It fills as work happens: when a unit of work starts, its rows go in as their own group under acceptance (`2.2.n <title> (#issue)`), and the group header gets the candidate version once it merges. Setup, smoke, the gate and deploy are standing rows. After a release ships, the released groups go and the standing rows are unticked. Open it as a GitHub issue (or a checklist page), and fill in the build under test first. Item protection (disenchant, destroy, trade, mail, buyback, Alt+Click) is tested in Custodian's own checklist.
 
 Every row starts with an outline id (`1.2`, `2.1.3`), so you can say "2.1.3 is in trouble". Ids only need to hold for the pass under way. If another client gets a pass, its rows get a letter in front (`A.2.1.3`, `B.2.1.3`). The journal step ids in backticks (`acc-sell-all`) are separate: they name what the game recorded.
 
@@ -75,7 +75,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 - [ ] 2.2.2.9 "Do nothing" leaves your bags alone at a vendor
 - [ ] 2.2.2.10 `/sov auto quality` changes it and the panel shows the change. `/sov auto off` stops it, and `/sov auto junk` turns it back on
 - [ ] 2.2.2.11 Auto-mark (when Custodian doesn't do it): on, Poor. Gray items become Junk and chat lists them once. An item you raise back to Normal isn't re-marked
-- [ ] 2.2.2.12 With Custodian'ss own auto-marking, the panel shows "Open Standing Orders settings" instead
+- [ ] 2.2.2.12 With Custodian's own auto-marking, the panel shows "Open Standing Orders settings" instead
 - [ ] 2.2.2.13 The Standing Orders: Custodian section's "all my characters / this character only" switch matches `/soc scope`
 
 </details>
