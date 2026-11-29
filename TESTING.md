@@ -20,7 +20,7 @@ Each row also says who does it (dev-routine's checklist rows):
 The gate needs zero open problems.
 
 ```
-Build under test: ab2053c (candidate 1.1.1), stamped 2026-11-29        Open problems: 0
+Build under test: 006918c (v0.1.0, beta), stamped 2026-11-29        Open problems: 0
 Waiting since the last release (none yet): 12 changes, 53 rows
 ```
 
