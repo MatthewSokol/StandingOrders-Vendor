@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
 ### Added
 
 - **Keybindings** for Sell Junk, Sell up to and Sell All (Esc > Key Bindings > AddOns > Standing Orders: Vendor).
