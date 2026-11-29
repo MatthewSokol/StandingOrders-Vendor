@@ -669,19 +669,53 @@ local function CreatePanel()
       ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
   end
 
-  -- Chat logging: Off and Basic, plus Verbose on dev builds (or when it's already the choice).
+  -- Chat logging: a dropdown with Off and Basic, plus Verbose on dev builds (or when it's already the
+  -- choice), and a line saying what the current level shows.
   local h4 = Header(panel, "Chat logging", last, nil, lastIndent)
-  local LOG_TEXT = { off = "Off: only sales, warnings and replies to your commands",
-    basic = "Basic: also what it does by itself, like auto-marking Junk",
-    verbose = "Verbose: also debugging detail (for addon developers)" }
-  local prevLog = h4
-  for _, level in ipairs({ "off", "basic", "verbose" }) do
-    if level ~= "verbose" or IsDevBuild() or SA.ChatLevel() == "verbose" then
-      local cb = Check(panel, LOG_TEXT[level], prevLog, 0, prevLog == h4 and -6 or -2, function() SetChatLevel(level) end)
-      panelRefreshers[#panelRefreshers + 1] = function() cb:SetChecked(SA.ChatLevel() == level) end
-      prevLog = cb
-    end
+  local LOG_NAMES = { off = "Off", basic = "Basic", verbose = "Verbose" }
+  local LOG_TEXT = { off = "Only sales, warnings and replies to your commands.",
+    basic = "Also what it does by itself, like auto-marking Junk.",
+    verbose = "Also debugging detail, for addon developers." }
+  local function LogChoices()
+    local list = { "off", "basic" }
+    if IsDevBuild() or SA.ChatLevel() == "verbose" then list[3] = "verbose" end
+    return list
   end
+  local logPick = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+  logPick:SetSize(110, 22)
+  logPick:SetPoint("LEFT", h4, "RIGHT", 12, 0)
+  logPick:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  local logArrow = logPick:CreateTexture(nil, "OVERLAY")
+  logArrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+  logArrow:SetRotation(-math.pi / 2)
+  logArrow:SetSize(10, 10)
+  logArrow:SetPoint("RIGHT", -6, 0)
+  logPick:SetScript("OnClick", function(self, mouse)
+    local list = LogChoices()
+    if MenuUtil and MenuUtil.CreateContextMenu then
+      MenuUtil.CreateContextMenu(self, function(_, root)
+        for _, level in ipairs(list) do
+          root:CreateRadio(LOG_NAMES[level], function() return SA.ChatLevel() == level end, function() SetChatLevel(level) end)
+        end
+      end)
+    else
+      -- No menu API on this client: left-click steps to the next level, right-click back.
+      local at = 1
+      for i, level in ipairs(list) do if level == SA.ChatLevel() then at = i end end
+      at = at + (mouse == "RightButton" and -1 or 1)
+      if at > #list then at = 1 elseif at < 1 then at = #list end
+      SetChatLevel(list[at])
+    end
+  end)
+  local logNote = Note(panel, "", h4, 0, -10)
+  panelRefreshers[#panelRefreshers + 1] = function()
+    local level = SA.ChatLevel()
+    logPick:SetText(LOG_NAMES[level] .. "   ")
+    local default = not (db and LOG_LEVELS[db.chatLog or ""])
+    logNote:SetText(LOG_TEXT[level] .. (default and (IsDevBuild() and " (The default for a dev build.)" or " (The default.)") or "")
+      .. " Also /sov log off, basic or verbose.")
+  end
+  local prevLog = logNote
 
   outer:SetScript("OnShow", function()
     RefreshPanel()

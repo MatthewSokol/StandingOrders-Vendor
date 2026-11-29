@@ -146,7 +146,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 <details open><summary><strong>2.2.10 Chat logging levels (#35) · 1.1.0</strong> · 0 / 4</summary>
 
 - [ ] 2.2.10.1 `/sov log verbose`, `/sov log basic` and `/sov log off` change the level, and `/sov log` alone prints it
-- [ ] 2.2.10.2 The settings' Chat logging section shows Off, Basic and (on a dev build) Verbose, with the current one ticked; ticking one changes it
+- [ ] 2.2.10.2 The settings' Chat logging dropdown offers Off, Basic and (on a dev build) Verbose, shows the current level and what it shows in chat; picking one changes it
 - [ ] 2.2.10.3 `/sov debug` switches Verbose on, and again back to the default
 - [ ] 2.2.10.4 At Basic, auto-marking prints "Marked as Junk: ..."; at Off it doesn't, and "Mark Junk now" and sale summaries still print
 
