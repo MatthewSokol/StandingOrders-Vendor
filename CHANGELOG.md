@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
 ### Changed
 
 - **Settings:** "When a vendor opens" is a dropdown, with a line saying what the choice does; the quality for Sell up to sits right below it.
