@@ -3,9 +3,9 @@
 This is the standing checklist for the next release, as described in [RELEASING.md](RELEASING.md). It fills as work happens: when a unit of work starts, its rows go in as their own group under acceptance (`2.2.n <title> (#issue)`), and the group header gets the candidate version once it merges. Setup, smoke, the gate and deploy are standing rows. After a release ships, the released groups go and the standing rows are unticked. Open it as a GitHub issue (or a checklist page), and fill in the build under test first. Item protection (disenchant, destroy, trade, mail, buyback, Alt+Click) is tested in Custodian's own checklist.
 
 **Tiers** (wow-mod-dev "Beta, then promote"; Mod Todo reads the tag at the end of each row):
-- **[beta]:** the bar for shipping a candidate as a CurseForge Beta: clean install, upgrade from the last release, one quick test of the core feature (selling), one of each new feature, the gate, and screenshots when the change shows in them.
-- **[release]:** the bar for promoting that Beta to Release (your go-ahead): the new features' main rows, the core selling rows, and the standing checks. With no open problem and a few days in Beta without a new bug, that's the bar.
-- **[backlog]:** everything else (edge cases, other addons such as VendorFlip or Mechanic, older behavior). It never blocks: a failure becomes a fix and the next Beta.
+- **[beta]:** about five rows, the bar for shipping a candidate as a CurseForge Beta: clean install, upgrade from the last release, one quick test of the core feature (selling), one of the new feature, and screenshots when the change shows in them. No beta row needs another player.
+- **[release]:** three to eight rows, the bar for promoting that Beta to Release (your go-ahead): the new features' main rows, plus upgrade rows when a major version changes saved data. With no open problem and a few days in Beta without a new bug, that's the bar.
+- **[backlog]:** everything else, including the steps Claude runs itself (prep, the gate, the zip) and rows that can't be tested yet. It never blocks: a failure becomes a fix and the next Beta.
 - Feature ideas aren't test rows: they live in [BACKLOG.md](BACKLOG.md).
 
 Every row starts with an outline id (`1.2`, `2.1.3`), so you can say "2.1.3 is in trouble". Ids only need to hold for the pass under way. If another client gets a pass, its rows get a letter in front (`A.2.1.3`, `B.2.1.3`). The journal step ids in backticks (`acc-sell-all`) are separate: they name what the game recorded.
@@ -34,23 +34,23 @@ Waiting since the last release (none yet): 15 changes, 60 rows
 
 <details open><summary><strong>1 Stage 1: automated</strong> · 0 / 3</summary>
 
-- [ ] 1.1 `pipeline.js prep <version>` passed in a clean checkout: check, test (smoke tests and gate tests), package and verifyPackage `auto executed · when you say you're ready` `auto validated` [beta]
-- [ ] 1.2 `node tools/check-all.js --release` is GREEN (the CurseForge ID is in the `.toc`) `auto executed · after prep` `auto validated` [beta]
+- [ ] 1.1 `pipeline.js prep <version>` passed in a clean checkout: check, test (smoke tests and gate tests), package and verifyPackage `auto executed · when you say you're ready` `auto validated` [backlog]
+- [ ] 1.2 `node tools/check-all.js --release` is GREEN (the CurseForge ID is in the `.toc`) `auto executed · after prep` `auto validated` [backlog]
 - [ ] 1.3 Mechanic, if set up: `mech addon.validate StandingOrders_Vendor` and `mech addon.lint StandingOrders_Vendor` are clean `auto executed · after prep` `auto validated` [backlog]
 
 </details>
 
 <details open><summary><strong>2.1 Stage 2: <code>_forever_</code> smoke</strong> · 0 / 9</summary>
 
-- [ ] 2.1.1 `wow-env snapshot pre-smoke --client forever` `auto executed · game closed` [beta]
+- [ ] 2.1.1 `wow-env snapshot pre-smoke --client forever` `auto executed · game closed` [backlog]
 - [ ] 2.1.2 Clean install: `wow-env profile clean --addon StandingOrders_Vendor`, then install and restart the game fully. Log in with no Lua errors, and autopilot is Sell Junk (`smoke-login`, `smoke-selftest`) `auto validated` [beta]
-- [ ] 2.1.3 Without dev addons: `wow-env profile disable !Mechanic Mechanic`, then `/reload`. No errors, and nothing mentions Mechanic `auto validated` [release]
-- [ ] 2.1.4 With no other addons: `wow-env profile only StandingOrders_Vendor !BugGrabber BugSack`, then `/reload`. Vendor works alone, warns that nothing is protected, and `/sov test` passes with a note (`smoke-selftest`) `auto validated` [release]
-- [ ] 2.1.5 Upgrade from the last release (from the release after 0.1.0 on): `wow-env restore`, then `wow-env profile upgrade --addon StandingOrders_Vendor --from v<last>`. Your settings are kept `auto validated` [beta]
+- [ ] 2.1.3 Without dev addons: `wow-env profile disable !Mechanic Mechanic`, then `/reload`. No errors, and nothing mentions Mechanic `auto validated` [backlog]
+- [ ] 2.1.4 With no other addons: `wow-env profile only StandingOrders_Vendor !BugGrabber BugSack`, then `/reload`. Vendor works alone, warns that nothing is protected, and `/sov test` passes with a note (`smoke-selftest`) `auto validated` [backlog]
+- [ ] 2.1.5 Upgrade from the last release (now v0.1.0): `wow-env restore`, then `wow-env profile upgrade --addon StandingOrders_Vendor --from v<last>`. Your settings are kept `auto validated` [beta]
 - [ ] 2.1.6 An old Vendor test build's levels move to Standing Orders: Custodian once ("Moved N item levels", `upgrade-migrate`) `auto validated` [backlog]
-- [ ] 2.1.7 Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates (`/sov log` shows it); `/sov log basic` shows the automatic "Marked as Junk" lines, `/sov log off` hides the automatic "Marked as Junk" lines while sale summaries still show, and the setting sticks after `/reload` (`sm-chatlog`) `auto validated` [release]
-- [ ] 2.1.8 Bare command and help: `/sov` alone sells (the main action, vendor open), `/sov help` and `/sov ?` list every command, and `/sov banana` prints one line pointing to `/sov help` (`sm-help`) `auto validated` [release]
-- [ ] 2.1.9 `wow-env restore --client forever` `auto executed · after you say the pass is done` [beta]
+- [ ] 2.1.7 Chat logging: a fresh install starts at Off; your saved Basic or Verbose stays after updates (`/sov log` shows it); `/sov log basic` shows the automatic "Marked as Junk" lines, `/sov log off` hides the automatic "Marked as Junk" lines while sale summaries still show, and the setting sticks after `/reload` (`sm-chatlog`) `auto validated` [backlog]
+- [ ] 2.1.8 Bare command and help: `/sov` alone sells (the main action, vendor open), `/sov help` and `/sov ?` list every command, and `/sov banana` prints one line pointing to `/sov help` (`sm-help`) `auto validated` [backlog]
+- [ ] 2.1.9 `wow-env restore --client forever` `auto executed · after you say the pass is done` [backlog]
 
 </details>
 
@@ -61,7 +61,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 0.1.0</strong> · 0 / 6</summary>
 
 - [ ] 2.2.1.1 **Sell All** sells everything except Confirm/Locked/Always on me items and VendorFlip's held items, and the chat summary shows the right gold (`acc-sell-all`) `auto validated` [beta]
-- [ ] 2.2.1.2 **Junk** sells only Junk items (`acc-sell-junk`) `auto validated` [release]
+- [ ] 2.2.1.2 **Junk** sells only Junk items (`acc-sell-junk`) `auto validated` [backlog]
 - [ ] 2.2.1.3 Closing the vendor mid-run stops selling, and nothing gets used or equipped [backlog]
 - [ ] 2.2.1.4 Items with no vendor price (hearthstone, quest items) are skipped quietly [backlog]
 - [ ] 2.2.1.5 `/vf auto sellall on` runs Sell All at a vendor. VendorFlip still won't disenchant Locked items [backlog]
@@ -73,12 +73,12 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 - [ ] 2.2.2.1 Three buttons under the vendor window: Sell All, Up to <quality> with an arrow, and Junk. They don't overlap the Merchant/Buyback tabs [backlog]
 - [ ] 2.2.2.2 The arrow (or right-clicking Up to) opens a quality menu, Poor to Epic, each name in its color [backlog]
-- [ ] 2.2.2.3 Up to Common sells grays, whites and Junk, keeps greens and better, and keeps white crafting materials (Linen Cloth, Peacebloom, Copper Ore) but sells white gear (`acc-sell-upto`) `auto validated` [release]
+- [ ] 2.2.2.3 Up to Common sells grays, whites and Junk, keeps greens and better, and keeps white crafting materials (Linen Cloth, Peacebloom, Copper Ore) but sells white gear (`acc-sell-upto`) `auto validated` [backlog]
 - [ ] 2.2.2.4 With "Include white crafting materials" ticked, Up to Common sells them too [backlog]
 - [ ] 2.2.2.5 A white crafting material marked Junk in Standing Orders still sells, and Mail-marked items are never sold or auto-marked [backlog]
 - [ ] 2.2.2.6 The picked quality is remembered after `/reload`, and `/sov upto uncommon` updates the button [backlog]
 - [ ] 2.2.2.7 Esc > Options > AddOns > Standing Orders: Vendor opens the panel, and so does `/sov config` (`acc-settings`) `auto validated` [backlog]
-- [ ] 2.2.2.8 Each "when a vendor opens" choice works: Sell Junk (`acc-autopilot-junk`), Sell up to (`acc-autopilot-quality`), Sell All (`acc-autopilot-all`) `auto validated` [release]
+- [ ] 2.2.2.8 Each "when a vendor opens" choice works: Sell Junk (`acc-autopilot-junk`), Sell up to (`acc-autopilot-quality`), Sell All (`acc-autopilot-all`) `auto validated` [backlog]
 - [ ] 2.2.2.9 "Do nothing" leaves your bags alone at a vendor [backlog]
 - [ ] 2.2.2.10 `/sov auto quality` changes it and the panel shows the change. `/sov auto off` stops it, and `/sov auto junk` turns it back on [backlog]
 - [ ] 2.2.2.11 Auto-mark (when Custodian doesn't do it): on, Poor. Gray items become Junk and chat lists them once. An item you raise back to Normal isn't re-marked [backlog]
@@ -174,7 +174,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 <details open><summary><strong>2.2.13 Help and unknown words (#44) · 0.1.1</strong> · 0 / 3</summary>
 
-- [ ] 2.2.13.1 `/sov help` and `/sov ?` list every command, and the first line says `/sov settings` opens the settings [beta]
+- [ ] 2.2.13.1 `/sov help` and `/sov ?` list every command, and the first line says `/sov settings` opens the settings [release]
 - [ ] 2.2.13.2 `/sov banana` prints one line: "Unknown command 'banana': /sov help lists them." [release]
 - [ ] 2.2.13.3 With Custodian, `/sov list`, `/sov lock <item>` and `/sov locked <item>` still go to Custodian; without it, they say they need Custodian [release]
 
@@ -190,8 +190,8 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 <details open><summary><strong>2.2.15 Gate</strong> · 0 / 2</summary>
 
-- [ ] 2.2.15.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated` [beta]
-- [ ] 2.2.15.2 No step is still flagged as a Problem `auto validated` [beta]
+- [ ] 2.2.15.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated` [backlog]
+- [ ] 2.2.15.2 No step is still flagged as a Problem `auto validated` [backlog]
 
 </details>
 
@@ -199,14 +199,14 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 <details open><summary><strong>3 Stage 3: deploy</strong> · 0 / 9</summary>
 
-- [ ] 3.1 Standing Orders: Custodian is released first (or at the same time), so the link in Vendor's warning works [release]
-- [ ] 3.2 CurseForge project created, its ID in the `.toc` (`## X-Curse-Project-ID`), and Standing Orders: Custodian listed as an **Optional Dependency** [release]
+- [ ] 3.1 Standing Orders: Custodian is released first (or at the same time), so the link in Vendor's warning works [backlog]
+- [ ] 3.2 CurseForge project created, its ID in the `.toc` (`## X-Curse-Project-ID`), and Standing Orders: Custodian listed as an **Optional Dependency** [backlog]
 - [ ] 3.3 Screenshots of the main features are in `docs/screenshots/` and the README, with every name blurred or made up. Claude checks each image `auto executed · before the tag` (0.1.1: retake `settings.png`, since "When a vendor opens" is now a dropdown) [beta]
-- [ ] 3.4 No character, realm, guild or player names in the repo, its history or PR text (masked name scan against the WTF folders) `auto executed · before the tag` `auto validated` [beta]
-- [ ] 3.5 Release tag `v<version>` on the candidate's commit (`pipeline.js released <version>`, a lightweight tag), pushed by name `auto executed · after your go-ahead` [beta]
-- [ ] 3.6 `package.ps1` builds the zip from the tag, and `tools/verify-zip.ps1` passes `auto executed · after the tag` `auto validated` [beta]
-- [ ] 3.7 `wow-env profile zip dist\StandingOrders_Vendor-<version>.zip`: log in once, and the self-tests pass (`smoke-selftest`) `auto validated` [beta]
-- [ ] 3.8 `wow-env restore` `auto executed · after the zip test` [beta]
-- [ ] 3.9 Zip uploaded to CurseForge (as a Beta, WoW Forever; promoted to Release later on your go-ahead), with the release notes from prep and any known issues [beta]
+- [ ] 3.4 No character, realm, guild or player names in the repo, its history or PR text (masked name scan against the WTF folders) `auto executed · before the tag` `auto validated` [backlog]
+- [ ] 3.5 Release tag `v<version>` on the candidate's commit (`pipeline.js released <version>`, a lightweight tag), pushed by name `auto executed · after your go-ahead` [backlog]
+- [ ] 3.6 `package.ps1` builds the zip from the tag, and `tools/verify-zip.ps1` passes `auto executed · after the tag` `auto validated` [backlog]
+- [ ] 3.7 `wow-env profile zip dist\StandingOrders_Vendor-<version>.zip`: log in once, and the self-tests pass (`smoke-selftest`) `auto validated` [backlog]
+- [ ] 3.8 `wow-env restore` `auto executed · after the zip test` [backlog]
+- [ ] 3.9 Zip uploaded to CurseForge (as a Beta, WoW Forever; promoted to Release later on your go-ahead), with the release notes from prep and any known issues [backlog]
 
 </details>
