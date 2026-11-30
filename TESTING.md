@@ -204,9 +204,9 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 - [ ] 3.3 Screenshots of the main features are in `docs/screenshots/` and the README, with every name blurred or made up. Claude checks each image `auto executed · before the tag` (0.1.1: retake `settings.png`, since "When a vendor opens" is now a dropdown) [beta]
 - [ ] 3.4 No character, realm, guild or player names in the repo, its history or PR text (masked name scan against the WTF folders) `auto executed · before the tag` `auto validated` [backlog]
 - [ ] 3.5 Release tag `v<version>` on the candidate's commit (`pipeline.js released <version>`, a lightweight tag), pushed by name `auto executed · after your go-ahead` [backlog]
-- [ ] 3.6 `package.ps1` builds the zip from the tag, and `tools/verify-zip.ps1` passes `auto executed · after the tag` `auto validated` [backlog]
+- [ ] 3.6 The Release workflow builds the zip from the tag (`package.ps1`) and `tools/verify-zip.ps1` passes `auto executed · after the tag` `auto validated` [backlog]
 - [ ] 3.7 `wow-env profile zip dist\StandingOrders_Vendor-<version>.zip`: log in once, and the self-tests pass (`smoke-selftest`) `auto validated` [backlog]
 - [ ] 3.8 `wow-env restore` `auto executed · after the zip test` [backlog]
-- [ ] 3.9 Zip uploaded to CurseForge (as a Beta, WoW Forever; promoted to Release later on your go-ahead), with the release notes from prep and any known issues [backlog]
+- [ ] 3.9 The Release workflow uploads the zip to CurseForge (as a Beta, WoW Forever; promoted to Release later on your go-ahead), with the release notes from prep and any known issues [backlog]
 
 </details>
