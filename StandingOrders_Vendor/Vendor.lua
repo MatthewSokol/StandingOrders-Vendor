@@ -794,7 +794,7 @@ end
 -- a Custodian that lists its own commands (KS.COMMANDS) is asked instead, so new words just work.
 local CUSTODIAN_WORDS = {}
 for word in ([[junk disenchant de mail normal confirm lock locked onme always list intro mark marks scope
-    protect why set sets automail icon icons altclick click clicks simple chat highlight selftest wrap]]):gmatch("%a+") do
+    protect why set sets automail icon icons altclick click clicks simple chat highlight selftest]]):gmatch("%a+") do
   CUSTODIAN_WORDS[word] = true
 end
 SA.CUSTODIAN_WORDS = CUSTODIAN_WORDS
