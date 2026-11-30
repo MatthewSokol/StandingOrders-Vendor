@@ -109,3 +109,20 @@ EXPECT("/sov mark again: nothing to mark", LAST_CHAT and LAST_CHAT:find("Nothing
 local migrated
 for _, e in ipairs(StandingOrdersVendorDB.journal or {}) do if e.step == "upgrade-migrate" then migrated = e end end
 EXPECT("journal proves upgrade-migrate", migrated and migrated.ok and migrated.info == "1 levels", migrated and migrated.info)
+
+-- Every Custodian word /sov passes on reaches /soc with its arguments (e.g. /sov locked <item>).
+local missed = {}
+for word in pairs(SA.CUSTODIAN_WORDS) do
+  passed = nil
+  SLASH(word .. " 25")
+  if passed ~= word .. " 25" then missed[#missed + 1] = word end
+end
+EXPECT("every Custodian word passes to /soc", #missed == 0, table.concat(missed, ", "))
+-- A Custodian that lists its own commands is asked instead of Vendor's list.
+StandingOrdersCustodian.COMMANDS = { newword = true }
+passed = nil
+SLASH("newword 7")
+EXPECT("a word Custodian lists itself passes to /soc", passed == "newword 7", passed)
+SLASH("locked 7")
+EXPECT("with Custodian's own list, a word it doesn't list is unknown", LAST_CHAT and LAST_CHAT:find("Unknown command 'locked'", 1, true), LAST_CHAT)
+StandingOrdersCustodian.COMMANDS = nil

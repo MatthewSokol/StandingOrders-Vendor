@@ -790,10 +790,19 @@ end
 
 -- Custodian's commands that /sov passes on (item levels and protection live there). Words Vendor
 -- handles itself (config, status, log, debug, test, help, junk, mark) are checked before these.
-local CUSTODIAN_WORDS = { lock = true, unlock = true, confirm = true, normal = true, junk = true, mail = true,
-  onme = true, list = true, intro = true, mark = true, marks = true, scope = true, protect = true, why = true,
-  set = true, sets = true, automail = true, icon = true, icons = true, altclick = true, click = true,
-  clicks = true, simple = true, chat = true }
+-- Taken from Custodian's /soc handler and its level words (main and its open branches, 2026-11-29);
+-- a Custodian that lists its own commands (KS.COMMANDS) is asked instead, so new words just work.
+local CUSTODIAN_WORDS = {}
+for word in ([[junk disenchant de mail normal confirm lock locked onme always list intro mark marks scope
+    protect why set sets automail icon icons altclick click clicks simple chat highlight selftest wrap]]):gmatch("%a+") do
+  CUSTODIAN_WORDS[word] = true
+end
+SA.CUSTODIAN_WORDS = CUSTODIAN_WORDS
+
+local function IsCustodianWord(word)
+  if KS and type(KS.COMMANDS) == "table" then return KS.COMMANDS[word] and true or false end
+  return CUSTODIAN_WORDS[word] or false
+end
 
 local function Help()
   Journal("sm-help", true)
@@ -900,7 +909,7 @@ SlashCmdList.SOV = function(msg)
     SA.RunTests()
   elseif cmd == "help" or cmd == "?" then
     Help()
-  elseif CUSTODIAN_WORDS[cmd] then
+  elseif IsCustodianWord(cmd) then
     -- Item levels and protection are Custodian's (levels, list, intro...): pass them on.
     local soc = SlashCmdList.SOC or SlashCmdList.SOQ -- SOQ: Custodian's old name
     if soc then

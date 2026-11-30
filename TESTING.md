@@ -170,7 +170,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 - [ ] 2.2.13.1 `/sov help` and `/sov ?` list every command, and the first line says `/sov settings` opens the settings
 - [ ] 2.2.13.2 `/sov banana` prints one line: "Unknown command 'banana': /sov help lists them."
-- [ ] 2.2.13.3 With Custodian, `/sov list` and `/sov lock <item>` still go to Custodian; without it, they say they need Custodian
+- [ ] 2.2.13.3 With Custodian, `/sov list`, `/sov lock <item>` and `/sov locked <item>` still go to Custodian; without it, they say they need Custodian
 
 </details>
 
