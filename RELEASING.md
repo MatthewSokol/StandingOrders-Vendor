@@ -84,4 +84,5 @@ prep writes the general steps. For Vendor:
 2. Build and check the zip from the tag: `package.ps1`, then `tools/verify-zip.ps1`. Install it once (`wow-env profile zip`) and log in.
 3. Push the tag by name (`git push origin v<version>`), after your go-ahead.
 4. Upload the zip to CurseForge: Release, WoW Forever, with prep's release notes. Then Wago if you use it. Optionally run `gh release create v<version> dist/StandingOrders_Vendor-<version>.zip --notes-file <notes>`.
-5. Check that the new version shows on each site and in an addon manager.
+5. If the README changed, rebuild the CurseForge description (`node tools/curseforge-description.js`) and paste `docs/curseforge-description.md` (from its `# Standing Orders: Vendor` line) into the project's Description, Markdown editor.
+6. Check that the new version shows on each site and in an addon manager.

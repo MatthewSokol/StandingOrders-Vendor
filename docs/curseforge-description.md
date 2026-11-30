@@ -1,0 +1,79 @@
+<!-- Generated from README.md by tools/curseforge-description.js. Paste below this line into CurseForge's
+     description (Markdown editor). Don't edit by hand: change README.md and run the script. -->
+
+# Standing Orders: Vendor
+
+Sell junk, everything up to a quality you pick, or your whole bag with one click at any vendor in **WoW Forever**. It skips anything you protect with Standing Orders: Custodian, and can sell your junk by itself as soon as you open a vendor.
+
+Part of **Standing Orders**, a set of addons that each work on their own: Vendor sells, [Custodian](https://www.curseforge.com/projects/1806484) marks and protects your items, and Mail sends them to your alts.
+
+![The three buttons under every vendor: Sell All, Up to a quality, and Junk.](https://raw.githubusercontent.com/MatthewSokol/StandingOrders-Vendor/main/docs/screenshots/vendor-buttons.png)
+
+## Why this junk seller
+
+- **Sell up to any quality, from the vendor window:** pick Poor to Epic on the Up to button, and everything at or below it sells in one click.
+- **Your crafting materials stay:** white cloth, herbs, ore and leather are kept when you sell up to Common or higher, while white gear and weapons still go.
+- **One set of marks protects everywhere:** items you mark Confirm, Locked or Always on me in Standing Orders: Custodian are skipped here, and Custodian also guards them from disenchanting, trading and mailing.
+- **Sell however you like:** a button, a keybinding, a `/sov` command, or automatically when a vendor opens.
+- **It only sells:** it never destroys or buys anything, and chat tells you what each sale made.
+
+## Features
+
+- **Three buttons on every vendor:** Sell All, Up to *quality*, and Junk. No confirmation popups.
+- **Pick the quality:** sell Poor up to Epic, plus everything below it, from a menu with each quality in its color.
+- **Keeps crafting materials:** white cloth, herbs and ore stay in your bags when you sell up to Common, unless you choose to include them.
+- **Sells junk when a vendor opens** (on by default). You can also make it do nothing, sell up to a quality, or Sell All.
+- **Never sells what you protect:** with [Standing Orders: Custodian](https://www.curseforge.com/projects/1806484), items marked Confirm, Locked or Always on me are always skipped.
+- **Works with VendorFlip:** Sell All leaves the items VendorFlip is holding to post or disenchant alone.
+
+## How to use it
+
+Talk to any vendor. Three buttons sit under the vendor window:
+
+| Button | Sells |
+|---|---|
+| **Sell All** | Every bag item with a vendor price |
+| **Up to** *quality* ▾ | Items of that quality or lower, plus Junk. The arrow (or a right-click) picks the quality |
+| **Junk** | Only Junk items: marked Junk in Standing Orders, or gray items without it |
+
+You can also sell without clicking: **keybindings** for Sell Junk, Sell up to and Sell All (Esc > Key Bindings > AddOns > Standing Orders: Vendor), the `/sov` commands below, or the automatic run when a vendor opens.
+
+Settings are in Esc > Options > AddOns > Standing Orders: Vendor, or type `/sov config`. `/sov help` lists every command.
+
+## Game versions
+
+WoW Forever (interface 16001).
+
+## Within the game's rules
+
+It only sells while a vendor window you opened is open, with the same action as right-clicking an item. It stops as soon as you close the vendor, and it never buys, moves or plays for you.
+
+## Settings
+
+- **When a vendor opens:** do nothing, Sell Junk (the default), Sell up to a quality, or Sell All.
+- **Include white crafting materials** (off by default): when off, selling up to Common or higher keeps white trade goods and reagents, while white gear and weapons still sell. Items marked Junk always sell.
+- **Auto-mark Junk** (off by default, needs Standing Orders: Custodian): unmarked items at or below a quality you pick are marked Junk when they land in your bags. Each item is only auto-marked once, so if you change it back, it stays changed. When Custodian does its own auto-marking, Vendor leaves it to Custodian. **Mark Junk now** (button under it, or `/sov mark`) runs the same marking once, even with the automatic marking off.
+- **Standing Orders: Custodian:** whether new marks apply to all your characters or just this one.
+- **Chat logging:** Off (only sales, warnings and replies to your commands), Basic (also what it does by itself, like auto-marking Junk) or Verbose (debugging detail, on development builds). Off by default; `/sov log off|basic|verbose` sets it too.
+
+## Commands
+
+`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov mark` (mark Junk now), `/sov config`, `/sov status`, `/sov log off|basic|verbose`, `/sov debug` (verbose on or off), `/sov test` (self-tests), `/sov help` (or `/sov ?`). An unknown word just points to `/sov help`.
+
+Item levels and protection belong to Standing Orders: Custodian (`/soc help`). `/sov lock <item>`, `/sov list` and `/sov intro` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
+
+## Without Standing Orders: Custodian
+
+Vendor works on its own, but then nothing is protected: it warns you at login, Sell All sells everything with a vendor price, and Junk means gray items.
+
+## Support
+
+Bugs and ideas: the comments on [CurseForge](https://www.curseforge.com/wow/addons/standing-orders-vendor).
+
+## For addon developers
+
+With [Mechanic](https://github.com/Falkicon/Mechanic) installed (optional), the self-tests show in its Tests tab and the debug lines in its console. Players don't need it.
+
+## License
+
+MIT
