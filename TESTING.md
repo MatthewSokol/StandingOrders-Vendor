@@ -20,7 +20,7 @@ Each row also says who does it (dev-routine's checklist rows):
 The gate needs zero open problems.
 
 ```
-Build under test: 006918c (v0.1.0, beta), stamped 2026-11-29        Open problems: 0
+Build under test: d913737 (candidate 0.1.1), stamped 2026-11-30        Open problems: 0
 Waiting since the last release (none yet): 15 changes, 60 rows
 ```
 
@@ -160,13 +160,13 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.12 Why this junk seller (#43)</strong> · 0 / 1</summary>
+<details open><summary><strong>2.2.12 Why this junk seller (#43) · 0.1.1</strong> · 0 / 1</summary>
 
 - [ ] 2.2.12.1 The README (on GitHub) and the CurseForge description show "Why this junk seller" right after the lead and the vendor-buttons image, above Features; each bullet is still true (re-check against the most-used junk sellers at each release)
 
 </details>
 
-<details open><summary><strong>2.2.13 Help and unknown words (#44)</strong> · 0 / 3</summary>
+<details open><summary><strong>2.2.13 Help and unknown words (#44) · 0.1.1</strong> · 0 / 3</summary>
 
 - [ ] 2.2.13.1 `/sov help` and `/sov ?` list every command, and the first line says `/sov settings` opens the settings
 - [ ] 2.2.13.2 `/sov banana` prints one line: "Unknown command 'banana': /sov help lists them."
@@ -174,7 +174,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.14 Standards audit: dropdowns and /sov debug (#45)</strong> · 0 / 3</summary>
+<details open><summary><strong>2.2.14 Standards audit: dropdowns and /sov debug (#45) · 0.1.1</strong> · 0 / 3</summary>
 
 - [ ] 2.2.14.1 Settings: "When a vendor opens" is a dropdown (Do nothing, Sell Junk, Sell up to a quality, Sell All) with a line saying what the choice does, and "Sell up to:" picks the quality below it
 - [ ] 2.2.14.2 Picking each choice in that dropdown changes what happens at the next vendor, and `/sov auto` shows the same choice
