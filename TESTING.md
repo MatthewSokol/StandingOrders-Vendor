@@ -21,7 +21,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: 006918c (v0.1.0, beta), stamped 2026-11-29        Open problems: 0
-Waiting since the last release (none yet): 14 changes, 57 rows
+Waiting since the last release (none yet): 15 changes, 60 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -48,9 +48,9 @@ Waiting since the last release (none yet): 14 changes, 57 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 59</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 62</summary>
 
-Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.14 (gate) is standing.
+Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; 2.2.15 (gate) is standing.
 
 <details open><summary><strong>2.2.1 Sell All and Junk at vendors (#1, #2) · 0.1.0</strong> · 0 / 6</summary>
 
@@ -148,7 +148,7 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 - [ ] 2.2.10.1 `/sov log verbose`, `/sov log basic` and `/sov log off` change the level, and `/sov log` alone prints it
 - [ ] 2.2.10.2 The settings' Chat logging dropdown offers Off, Basic and (on a dev build) Verbose, shows the current level and what it shows in chat; picking one changes it
-- [ ] 2.2.10.3 `/sov debug` switches Verbose on, and again back to the default
+- [ ] 2.2.10.3 `/sov debug` switches Verbose on, and again back to the level you had before (Basic if you'd picked Verbose yourself)
 - [ ] 2.2.10.4 At Basic, auto-marking prints "Marked as Junk: ..."; at Off it doesn't, and "Mark Junk now" and sale summaries still print
 
 </details>
@@ -174,10 +174,18 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.14 Gate</strong> · 0 / 2</summary>
+<details open><summary><strong>2.2.14 Standards audit: dropdowns and /sov debug (#45)</strong> · 0 / 3</summary>
 
-- [ ] 2.2.14.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
-- [ ] 2.2.14.2 No step is still flagged as a Problem `auto validated`
+- [ ] 2.2.14.1 Settings: "When a vendor opens" is a dropdown (Do nothing, Sell Junk, Sell up to a quality, Sell All) with a line saying what the choice does, and "Sell up to:" picks the quality below it
+- [ ] 2.2.14.2 Picking each choice in that dropdown changes what happens at the next vendor, and `/sov auto` shows the same choice
+- [ ] 2.2.14.3 With Basic saved, `/sov debug` turns on Verbose and `/sov debug` again returns to Basic; from Off it returns to Off
+
+</details>
+
+<details open><summary><strong>2.2.15 Gate</strong> · 0 / 2</summary>
+
+- [ ] 2.2.15.1 `wow-env watch -- node tools/release-check.js` is GREEN: installed copy matches, journal steps ok, no Vendor Lua errors `auto executed · when the game exits` `auto validated`
+- [ ] 2.2.15.2 No step is still flagged as a Problem `auto validated`
 
 </details>
 

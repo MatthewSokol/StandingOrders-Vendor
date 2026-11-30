@@ -565,12 +565,44 @@ local function Header(panel, text, anchor, y, x)
   return fs
 end
 
+local AUTOPILOT_NAMES = { off = "Do nothing", junk = "Sell Junk", quality = "Sell up to a quality", all = "Sell All" }
 local AUTOPILOT_TEXT = {
-  off = "Do nothing",
-  junk = "Sell Junk",
-  quality = "Sell up to a quality (the one picked here and on the vendor button):",
-  all = "Sell All (everything with a vendor price that isn't protected)",
+  off = "Nothing happens until you click a button or press a key.",
+  junk = "Sells your Junk items as soon as you open a vendor.",
+  quality = "Sells everything up to the quality picked below (the same one as on the vendor button).",
+  all = "Sells everything with a vendor price that isn't protected.",
 }
+
+-- A dropdown (wow-mod-dev ui.md §1): a button showing the current choice; click it for a menu, or,
+-- on a client without the menu API, left-click steps forward and right-click back.
+local function Dropdown(parent, width, choices, nameOf, get, set)
+  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  b:SetSize(width, 22)
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  local arrow = b:CreateTexture(nil, "OVERLAY")
+  arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+  arrow:SetRotation(-math.pi / 2)
+  arrow:SetSize(10, 10)
+  arrow:SetPoint("RIGHT", -6, 0)
+  b:SetScript("OnClick", function(self, mouse)
+    local list = choices()
+    if MenuUtil and MenuUtil.CreateContextMenu then
+      MenuUtil.CreateContextMenu(self, function(_, root)
+        for _, v in ipairs(list) do
+          root:CreateRadio(nameOf(v), function() return get() == v end, function() set(v) end)
+        end
+      end)
+    else
+      local at = 1
+      for i, v in ipairs(list) do if v == get() then at = i end end
+      at = at + (mouse == "RightButton" and -1 or 1)
+      if at > #list then at = 1 elseif at < 1 then at = #list end
+      set(list[at])
+    end
+  end)
+  function b:Refresh() self:SetText(nameOf(get()) .. "   ") end
+  return b
+end
 
 local function CreatePanel()
   -- The settings page scrolls: its content is taller than the Options window's AddOns area.
@@ -592,22 +624,26 @@ local function CreatePanel()
   title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
   title:SetText("Standing Orders: Vendor")
 
+  -- When a vendor opens: a dropdown with a line saying what the choice does, then the quality that
+  -- "Sell up to" (here and on the vendor button) goes to.
   local h1 = Header(panel, "When a vendor opens", icon, -12)
-  local prev = h1
-  local radios = {}
-  for _, mode in ipairs(AUTOPILOT_MODES) do
-    local cb = Check(panel, AUTOPILOT_TEXT[mode], prev, 0, prev == h1 and -6 or -2, function()
-      db.autopilot = mode
+  local apPick = Dropdown(panel, 190, function() return AUTOPILOT_MODES end, function(m) return AUTOPILOT_NAMES[m] end,
+    function() return db.autopilot end, function(m)
+      db.autopilot = m
       RefreshPanel()
     end)
-    radios[mode] = cb
-    prev = cb
-  end
+  apPick:SetPoint("LEFT", h1, "RIGHT", 12, 0)
+  local apNote = Note(panel, "", h1, 0, -10)
+  local qLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  qLabel:SetPoint("TOPLEFT", apNote, "BOTTOMLEFT", 0, -12)
+  qLabel:SetText("Sell up to:")
   local qPick = CreateQualityPicker(panel, 110, function() return db.quality end, function(q) db.quality = q end)
-  qPick:SetPoint("LEFT", radios.quality.Text, "RIGHT", 8, 0)
+  qPick:SetPoint("LEFT", qLabel, "RIGHT", 8, 0)
   panelRefreshers[#panelRefreshers + 1] = function()
-    for mode, cb in pairs(radios) do cb:SetChecked(db.autopilot == mode) end
+    apPick:Refresh()
+    apNote:SetText(AUTOPILOT_TEXT[db.autopilot] or "")
   end
+  local prev = qLabel
 
   local h1b = Header(panel, "Selling up to a quality", prev)
   local mats = Check(panel, "Include white crafting materials (cloth, herbs, ore, leather...)", h1b, 0, -6, function(self)
@@ -691,36 +727,12 @@ local function CreatePanel()
     if IsDevBuild() or SA.ChatLevel() == "verbose" then list[3] = "verbose" end
     return list
   end
-  local logPick = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-  logPick:SetSize(110, 22)
+  local logPick = Dropdown(panel, 110, LogChoices, function(level) return LOG_NAMES[level] end, SA.ChatLevel, SetChatLevel)
   logPick:SetPoint("LEFT", h4, "RIGHT", 12, 0)
-  logPick:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-  local logArrow = logPick:CreateTexture(nil, "OVERLAY")
-  logArrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
-  logArrow:SetRotation(-math.pi / 2)
-  logArrow:SetSize(10, 10)
-  logArrow:SetPoint("RIGHT", -6, 0)
-  logPick:SetScript("OnClick", function(self, mouse)
-    local list = LogChoices()
-    if MenuUtil and MenuUtil.CreateContextMenu then
-      MenuUtil.CreateContextMenu(self, function(_, root)
-        for _, level in ipairs(list) do
-          root:CreateRadio(LOG_NAMES[level], function() return SA.ChatLevel() == level end, function() SetChatLevel(level) end)
-        end
-      end)
-    else
-      -- No menu API on this client: left-click steps to the next level, right-click back.
-      local at = 1
-      for i, level in ipairs(list) do if level == SA.ChatLevel() then at = i end end
-      at = at + (mouse == "RightButton" and -1 or 1)
-      if at > #list then at = 1 elseif at < 1 then at = #list end
-      SetChatLevel(list[at])
-    end
-  end)
   local logNote = Note(panel, "", h4, 0, -10)
   panelRefreshers[#panelRefreshers + 1] = function()
     local level = SA.ChatLevel()
-    logPick:SetText(LOG_NAMES[level] .. "   ")
+    logPick:Refresh()
     local default = not (db and LOG_LEVELS[db.chatLog or ""])
     logNote:SetText(LOG_TEXT[level] .. (default and " (The default.)" or "")
       .. " Also /sov log off, basic or verbose.")
@@ -903,8 +915,17 @@ SlashCmdList.SOV = function(msg)
     else
       return Err("Use /sov log off, basic or verbose.")
     end
-  elseif cmd == "debug" then -- an alias: verbose on, or back to the default
-    SetChatLevel(SA.ChatLevel() ~= "verbose" and "verbose" or nil)
+  elseif cmd == "debug" then
+    -- An alias for verbose: it remembers the level it switched from (a saved choice, or none) and
+    -- goes back to it. Verbose chosen some other way goes back to Basic, never to a reset.
+    if SA.ChatLevel() ~= "verbose" then
+      db.chatLogBeforeDebug = db.chatLog or "default"
+      SetChatLevel("verbose")
+    else
+      local before = db.chatLogBeforeDebug
+      db.chatLogBeforeDebug = nil
+      if before == "default" then SetChatLevel(nil) else SetChatLevel(LOG_LEVELS[before or ""] and before or "basic") end
+    end
   elseif cmd == "test" and SA.RunTests then
     SA.RunTests()
   elseif cmd == "help" or cmd == "?" then

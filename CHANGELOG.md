@@ -8,6 +8,8 @@ gets its own version, and a release publishes one of them.
 
 ### Changed
 
+- **Settings:** "When a vendor opens" is a dropdown, with a line saying what the choice does; the quality for Sell up to sits right below it.
+- **`/sov debug`** goes back to the chat-logging level you had before (or Basic if you picked Verbose yourself), instead of the default.
 - **Help:** `/sov ?` lists the commands like `/sov help`, whose first line says `/sov settings` opens the settings. An unknown word prints one line pointing to `/sov help`; only Custodian's own commands (such as `/sov list`) are passed on to it.
 
 ## [0.1.0] - 2026-11-29
