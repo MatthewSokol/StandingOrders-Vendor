@@ -1,7 +1,8 @@
 // Builds docs/curseforge-description.md, the paste for CurseForge's description editor, from README.md, so the
 // two never drift apart. CurseForge can't see the repo's relative paths, so images point at the public repo's raw
 // files; the logo is dropped (it's the project's own logo), and so are the Screenshots section (CurseForge's
-// Images tab shows them) and Development (repo-only). Usage: node tools/curseforge-description.js
+// Images tab shows them) and Development (repo-only). Usage: node tools/curseforge-description.js [--check]
+// --check writes nothing and fails if the committed file is out of date with the README (the Checks workflow runs it).
 const fs = require("fs");
 const path = require("path");
 const root = path.join(__dirname, "..");
@@ -19,5 +20,14 @@ if (relative) { console.error("relative link left: " + relative[0]); process.exi
 const out = path.join(root, "docs", "curseforge-description.md");
 const header = "<!-- Generated from README.md by tools/curseforge-description.js. Paste below this line into CurseForge's\n" +
   "     description (Markdown editor). Don't edit by hand: change README.md and run the script. -->\n\n";
-fs.writeFileSync(out, header + t);
-console.log("wrote docs/curseforge-description.md (" + t.split("\n").length + " lines)");
+if (process.argv.includes("--check")) {
+  const have = fs.existsSync(out) ? fs.readFileSync(out, "utf8").replace(/\r\n/g, "\n") : "";
+  if (have !== header + t) {
+    console.error("docs/curseforge-description.md is out of date with README.md: run node tools/curseforge-description.js");
+    process.exit(1);
+  }
+  console.log("docs/curseforge-description.md is up to date with README.md");
+} else {
+  fs.writeFileSync(out, header + t);
+  console.log("wrote docs/curseforge-description.md (" + t.split("\n").length + " lines)");
+}
