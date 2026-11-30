@@ -18,10 +18,30 @@ if (-not $Version) {
     if (-not $tag) { Write-Error "HEAD has no release tag. Tag the release on main first (git tag vX.Y.Z), or pass -Version for a test build."; exit 1 }
     $Version = $tag -replace "^v", ""
 }
-$tocVersion = if ($tag) { $tag } else { $Version }
+$tocVersion = $Version # plain X.Y.Z in the .toc, from the tag or -Version
 
 $dist = Join-Path $PSScriptRoot "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
+
+# The release notes for CurseForge: every CHANGELOG.md entry from this version's down to the previous release tag's
+# (betas included: a plain vX.Y.Z tag, never one with a suffix). A test build (-Version) takes this entry alone.
+$changelog = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "CHANGELOG.md")).Replace("`r`n", "`n")
+$start = [regex]::Match($changelog, "(?m)^## \[" + [regex]::Escape($Version) + "\]")
+if ($start.Success) {
+    $rest = $changelog.Substring($start.Index)
+    $prev = $null
+    if ($tag) {
+        $ErrorActionPreference = "Continue"
+        $prev = git -C $PSScriptRoot describe --tags --abbrev=0 --match "v[0-9]*.[0-9]*.[0-9]*" --exclude "*-*" "$tag^" 2>$null
+        $ErrorActionPreference = "Stop"
+    }
+    $next = if ($prev) { "(?m)^## \[" + [regex]::Escape(($prev -replace '^v', '')) + "\]" } else { "(?m)(?<!\A)^## \[" }
+    $end = [regex]::Match($rest, $next)
+    $notes = if ($end.Success) { $rest.Substring(0, $end.Index) } else { $rest }
+} else {
+    $notes = "## [$Version]`n`nTest build.`n"
+}
+[IO.File]::WriteAllText((Join-Path $dist "StandingOrders_Vendor-$Version-changelog.md"), $notes.TrimEnd() + "`n")
 $zipPath = Join-Path $dist "StandingOrders_Vendor-$Version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
