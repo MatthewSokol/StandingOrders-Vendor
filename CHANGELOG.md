@@ -6,6 +6,10 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Changed
+
+- **Releases** are now built and uploaded to CurseForge from the project's source: each version is a Beta first, and becomes a Release after a few days of play without a new bug. The addon itself is the same as 0.1.1.
+
 ## [0.1.1] - 2026-11-30
 
 ### Changed
