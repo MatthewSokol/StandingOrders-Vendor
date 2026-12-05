@@ -8,6 +8,7 @@
 // has the required steps, ok, for the installed version and written after the install; BugGrabber saved no
 // Vendor errors since the install. Account folder names are masked in the output.
 const fs = require("fs"), path = require("path");
+const { fileInstallTime } = require("./install-time.js");
 const { lua, lauxlib, lualib, to_luastring } = require("fengari");
 
 const args = process.argv.slice(2);
@@ -29,10 +30,8 @@ let installTime = 0, version = null;
 for (const f of fs.readdirSync(src)) {
   const dst = path.join(installed, f);
   if (!fs.existsSync(dst)) { fail(`installed copy is missing ${f}`); continue; }
-  // When the file landed: its creation time. A zip install (wow-env profile zip) keeps the zip's modified times,
-  // which have no time zone, so 00:00 UTC dates can unpack hours in the future; never trust a time past now.
-  const st = fs.statSync(dst);
-  installTime = Math.max(installTime, Math.min(st.birthtimeMs || st.mtimeMs, Date.now()));
+  // When the file landed (tools/install-time.js); the install time is the newest over the files.
+  installTime = Math.max(installTime, fileInstallTime(fs.statSync(dst)));
   if (strip(fs.readFileSync(path.join(src, f), "utf8")) !== strip(fs.readFileSync(dst, "utf8"))) fail(`installed ${f} differs from the repo`);
   if (f.endsWith(".toc")) version = (fs.readFileSync(dst, "utf8").match(/^## Version:\s*(.+?)\s*$/m) || [])[1];
 }
