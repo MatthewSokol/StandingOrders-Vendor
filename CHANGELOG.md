@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Added
 
 - **Custodian 1.2.0 per-copy marks:** every sell mode goes by the mark of the copy in each bag slot, so a BoE item you've equipped isn't sold for its item's Junk mark, and a copy you've locked on its own stays even when its item is Junk. With an older Custodian, each item's mark counts, as before.
