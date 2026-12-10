@@ -82,6 +82,34 @@ Item levels and protection belong to Standing Orders: Custodian (`/soc help`). `
 
 Vendor works on its own, but then nothing is protected: it warns you at login, Sell All sells everything with a vendor price, and Junk means gray items.
 
+<!-- feature-status:start -->
+## Feature status
+
+### In Beta
+
+In the Beta version. To get Betas in the CurseForge app, right-click the addon and set its release type to Beta.
+
+- **Standing Orders: Vendor:** part of the Standing Orders set (Custodian marks and protects items, Mail sends to alts). The command is `/sov`.
+- **Three vendor buttons:** Sell All, Up to *quality* (with a quality picker, Poor to Epic), and Junk. No confirmation. On a narrow vendor window they sit below the Merchant and Buyback tabs.
+- **Keybindings** for Sell Junk, Sell up to and Sell All (Esc > Key Bindings > AddOns > Standing Orders: Vendor).
+- **White crafting materials** (cloth, herbs, ore...) are kept when selling up to a quality, unless you include them in the settings.
+- **Settings page** (`/sov config`): what to do when a vendor opens (nothing, Sell Junk, Sell up to a quality, or Sell All; Sell Junk by default), auto-marking new low-quality items as Junk (off by default), and chat logging.
+- **Mark Junk now:** a button in the settings and `/sov mark` mark unmarked items at your auto-mark quality or lower as Junk right away, even with the automatic marking off.
+- **Works with Standing Orders: Custodian** for item protection: every button skips Confirm, Locked and Always on me items, and Junk means items marked Junk there. Choose whether new marks apply to all characters or just one.
+- **Runs without Custodian** too: it warns at login that nothing is protected, and Junk means gray items.
+- **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
+- **Chat logging:** Off, Basic or Verbose, in the settings dropdown or with `/sov log`. Off by default: sales, warnings and replies to your commands always show; Basic adds what it does by itself, such as auto-marking Junk. `/sov debug` switches Verbose on and off.
+- **Icon:** its own pot-and-coin icon in the AddOn List, the settings page, chat messages and the vendor buttons' tooltips.
+- **Self-tests:** `/sov test` checks what each sell mode would sell, your settings, chat logging, and that Standing Orders: Custodian works with it.
+
+### In development
+
+Done, not released yet.
+
+- **Custodian 1.2.0 per-copy marks:** every sell mode goes by the mark of the copy in each bag slot, so a BoE item you've equipped isn't sold for its item's Junk mark, and a copy you've locked on its own stays even when its item is Junk. With an older Custodian, each item's mark counts, as before.
+
+<!-- feature-status:end -->
+
 ## Support
 
 Bugs and ideas: the comments on [CurseForge](https://www.curseforge.com/wow/addons/standing-orders-vendor).

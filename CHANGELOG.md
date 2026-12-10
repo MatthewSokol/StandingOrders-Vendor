@@ -43,7 +43,9 @@ First beta.
 - **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
 - **Chat logging:** Off, Basic or Verbose, in the settings dropdown or with `/sov log`. Off by default: sales, warnings and replies to your commands always show; Basic adds what it does by itself, such as auto-marking Junk. `/sov debug` switches Verbose on and off.
 - **Icon:** its own pot-and-coin icon in the AddOn List, the settings page, chat messages and the vendor buttons' tooltips.
-- **CurseForge project ID** in the .toc, so the CurseForge app and other addon managers match your installed copy to the project.
 - **Self-tests:** `/sov test` checks what each sell mode would sell, your settings, chat logging, and that Standing Orders: Custodian works with it.
-- **Mechanic (optional, for addon developers):** with Mechanic installed, the self-tests show in Mechanic's Tests tab and the debug lines in its console. Players don't need it.
 
+### Other
+
+- **CurseForge project ID** in the .toc, so the CurseForge app and other addon managers match your installed copy to the project.
+- **Mechanic (optional, for addon developers):** with Mechanic installed, the self-tests show in Mechanic's Tests tab and the debug lines in its console. Players don't need it.
