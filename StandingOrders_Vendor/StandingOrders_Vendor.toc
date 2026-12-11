@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Standing Orders: Vendor
 ## Notes: Sells your junk, or everything up to a quality you pick, with one click at any vendor, and skips what you protect with Standing Orders.
-## Author: MatthewSokol
+## Author: ViperXpyro
 ## Version: @project-version@
 ## OptionalDeps: StandingOrders_Custodian, !Mechanic
 ## SavedVariables: StandingOrdersVendorDB
