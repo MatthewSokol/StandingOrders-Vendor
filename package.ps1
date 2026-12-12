@@ -46,7 +46,8 @@ $zipPath = Join-Path $dist "StandingOrders_Vendor-$Version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 $stamp = [DateTimeOffset]::new([DateTime]::UtcNow.Date, [TimeSpan]::Zero)
-$files = @(Get-ChildItem $src -Recurse -File)
+# DemoShots.lua (the demo's screenshot mode) is for development only: it and its #@do-not-package@ TOC block stay out.
+$files = @(Get-ChildItem $src -Recurse -File | Where-Object { $_.Name -ne "DemoShots.lua" })
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
     foreach ($f in $files) {
@@ -55,7 +56,7 @@ try {
         $entry.LastWriteTime = $stamp
         if ($f.Extension -eq ".toc") {
             # fill the version token, keeping the file's bytes otherwise
-            $bytes = [Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($f.FullName).Replace("@project-version@", $tocVersion))
+            $bytes = [Text.Encoding]::UTF8.GetBytes(([IO.File]::ReadAllText($f.FullName).Replace("@project-version@", $tocVersion) -replace "(?ms)^#@do-not-package@.*?^#@end-do-not-package@\r?\n", ""))
         } else {
             $bytes = [IO.File]::ReadAllBytes($f.FullName)
         }

@@ -31,6 +31,8 @@ try {
         Check ($missing.Count -eq 0) "every TOC file in the zip ($($listed -join ', '))" ($missing -join ", ")
     }
 
+    $shots = @($names | Where-Object { $_ -match "DemoShots\.lua$" })
+    Check ($shots.Count -eq 0 -and -not ($toc -match "do-not-package")) "no demo screenshot mode (DemoShots.lua, dev only)" (($shots -join ", ") + " TOC block")
     $dev = @($names | Where-Object { $_ -match '/(tools|docs|dist|\.devroutine)/|CLAUDE\.md|BACKLOG\.md|TESTING\.md|RELEASING\.md|\.ps1$|\.luacheckrc|\.pkgmeta' })
     Check ($dev.Count -eq 0) "no dev files" ($dev -join ", ")
     $timed = @($z.Entries | Where-Object { $_.LastWriteTime.TimeOfDay.TotalSeconds -ne 0 -and $_.LastWriteTime.UtcDateTime.TimeOfDay.TotalSeconds -ne 0 })

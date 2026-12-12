@@ -65,7 +65,11 @@ SLASH("demo quality")
 EXPECT("/sov demo <step> jumps to it", SA.Demo.Step() == 2, SA.Demo.Step())
 SLASH("demo shots")
 EXPECT("screenshot mode answers (dev build only)", LAST_CHAT and (LAST_CHAT:find("Screenshot mode", 1, true)), LAST_CHAT)
-if SA.demoShots then SLASH("demo shots") end
+EXPECT("screenshot mode is on (the harness loads DemoShots.lua, like a dev build)", SA.demoShots == true)
+EXPECT("screenshot mode hides the tour panel", not StandingOrdersVendorTour:IsShown())
+EXPECT("screenshot mode hides the DEMO marker", not StandingOrdersVendorDemoMerchant.TitleText:GetText():find("DEMO", 1, true))
+SLASH("demo shots")
+EXPECT("screenshot mode off: the marker is back", StandingOrdersVendorDemoMerchant.TitleText:GetText():find("DEMO", 1, true))
 SLASH("demo next")
 for _ = 1, #SA.Demo.STEPS do SLASH("demo next") end
 EXPECT("Next on the last step ends the tour", SA.demo == nil)

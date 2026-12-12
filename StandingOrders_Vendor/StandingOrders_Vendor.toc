@@ -13,5 +13,8 @@
 
 Vendor.lua
 Demo.lua
+#@do-not-package@
+DemoShots.lua
+#@end-do-not-package@
 Tests.lua
 Mechanic.lua
