@@ -57,6 +57,22 @@ end
 SLASH("")
 EXPECT("vendor closed: nothing sold", #STUB_SOLD == 0, SOLD_LIST())
 
+-- The demo guard: with the demo on, an open vendor sells nothing, whatever is clicked or typed.
+SA.demo = true
+OPEN_VENDOR()
+for _, b in ipairs({ StandingOrdersVendorJunkButton, StandingOrdersVendorUpToButton, StandingOrdersVendorSellAllButton }) do
+  CALL("demo: click " .. tostring(b.__name), b.Click, b, "LeftButton")
+  RUN_TIMERS()
+end
+SLASH("")
+SLASH("junk")
+SLASH("upto epic")
+EXPECT("demo: nothing sold (autopilot, buttons, commands)", #STUB_SOLD == 0, SOLD_LIST())
+EXPECT("demo: the refusal says so", LAST_CHAT and LAST_CHAT:find("Not in demo mode", 1, true), LAST_CHAT)
+SA.demo = nil
+CLOSE_VENDOR()
+StandingOrdersVendorDB.quality = 1 -- "upto epic" above changed it
+
 -- Autopilot (Junk) sells only the gray item.
 OPEN_VENDOR()
 EXPECT("autopilot sold the gray item", SOLD(100))

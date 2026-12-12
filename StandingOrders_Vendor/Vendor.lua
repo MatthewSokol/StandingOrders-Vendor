@@ -119,6 +119,15 @@ local function Err(msg)
   Print("|cffff4040%s|r", msg)
 end
 
+-- The demo tour (Demo.lua, /sov demo) shows features but never acts: while SA.demo is on, every action
+-- that sells, marks or writes another addon's data starts here and stops. quiet: automatic runs say nothing.
+local function DemoBlocked(quiet)
+  if not SA.demo then return false end
+  if not quiet then Print("Not in demo mode: the tour only shows what this does. /sov demo off ends it.") end
+  return true
+end
+SA.DemoBlocked = DemoBlocked
+
 local function Money(copper)
   if copper < 0 then return "-" .. Money(-copper) end
   if GetCoinTextureString then return GetCoinTextureString(copper) end
@@ -268,6 +277,7 @@ local run = 0
 -- onDone(soldStacks, moneyGained, stacksLeft): called when the run ends (not if a newer run replaced it).
 -- step: the test journal's step id for a run the player started (quiet runs from the autopilot have none).
 local function StartSelling(filter, label, quiet, onDone, step)
+  if DemoBlocked(quiet) then return "demo" end
   if quiet then step = nil end
   if not merchantOpen then
     if not quiet then Err("Talk to a vendor first.") end
@@ -344,6 +354,7 @@ end
 
 -- What the autopilot does when a vendor opens (Settings > AddOns > Vendor).
 local function RunAutopilot()
+  if SA.demo then return end -- paused for the demo (a vendor opening ends it anyway)
   local mode = db.autopilot
   Debug("Vendor opened, autopilot: %s", tostring(mode))
   if mode ~= "off" then Journal("acc-autopilot-" .. tostring(mode), true) end
@@ -363,7 +374,7 @@ local function CustodianAutoMarks() return KS and KS.AUTO_MARKS end
 -- manual: "Mark Junk now" (button or /sov mark), which runs even with the automatic marking off.
 -- Returns how many items it marked.
 local function AutoMark(manual)
-  if not KS or CustodianAutoMarks() or not (manual or db.autoMark) then return 0 end
+  if SA.demo or not KS or CustodianAutoMarks() or not (manual or db.autoMark) then return 0 end
   local marked = {}
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
@@ -392,6 +403,7 @@ end
 
 -- The second and third way to mark: a settings button and /sov mark (the first is automatic).
 function SA:MarkJunkNow()
+  if DemoBlocked() then return end
   if not KS then
     return Print("Marking Junk needs Standing Orders: Custodian (%s).", CUSTODIAN_URL)
   elseif CustodianAutoMarks() then
@@ -736,10 +748,12 @@ local function CreatePanel()
   local last, lastIndent = nil, 0
   if KS and KS.GetScope then
     local acct = Check(panel, "New marks apply to all my characters", h3, 0, -6, function()
+      if DemoBlocked() then return RefreshPanel() end -- Custodian's saved setting
       KS.SetScope("account")
       RefreshPanel()
     end)
     local char = Check(panel, "New marks apply to this character only", acct, 0, -2, function()
+      if DemoBlocked() then return RefreshPanel() end
       KS.SetScope("char")
       RefreshPanel()
     end)
@@ -971,6 +985,7 @@ SlashCmdList.SOV = function(msg)
     Help()
   elseif IsCustodianWord(cmd) then
     -- Item levels and protection are Custodian's (levels, list, intro...): pass them on.
+    if DemoBlocked() then return end -- they can change Custodian's saved marks
     local soc = SlashCmdList.SOC or SlashCmdList.SOQ -- SOQ: Custodian's old name
     if soc then
       soc(msg)
@@ -995,6 +1010,8 @@ SA.internal = {
   KeepWhiteMat = KeepWhiteMat,
   IsCraftingMat = IsCraftingMat,
   SlotLevel = SlotLevel,
+  StartSelling = StartSelling,
+  AutoMark = AutoMark,
   ParseQuality = ParseQuality,
   Custodian = function() return KS end,
   DB = function() return db end,

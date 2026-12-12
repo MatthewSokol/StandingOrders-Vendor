@@ -130,6 +130,24 @@ Add("commands.logupgrade", "Chat logging: your saved level survives the switch t
   return c.result("Saved Basic or Verbose stays; fresh installs start at Off")
 end)
 
+-- The demo guard: with the demo on (switched on quietly here, for this test only), nothing sells or marks.
+-- Quiet calls, so nothing prints; the real demo state comes back whatever happens.
+Add("demo.guard", "The demo tour never sells or marks", "Commands", function()
+  local c, was = Checker(), SA.demo
+  SA.demo = true
+  local ok, err = pcall(function()
+    c.eq("the guard is up", SA.DemoBlocked(true), true)
+    c.eq("Sell All is refused", I.StartSelling(I.SellAllFilter, "Sell All", true), "demo")
+    c.eq("Junk is refused", I.StartSelling(I.JunkFilter, "Junk", true), "demo")
+    c.eq("Up to is refused", I.StartSelling(I.UpToFilter(4), "Up to", true), "demo")
+    c.eq("Mark Junk now marks nothing", I.AutoMark(true), 0)
+  end)
+  SA.demo = was
+  if not ok then c.eq("ran without an error", tostring(err), "no error") end
+  c.eq("the guard is down without the demo", SA.DemoBlocked(true), was and true or false)
+  return c.result("selling and marking refused in the demo")
+end)
+
 ---------------------------------------------------------------------------------------------------
 -- Environment: how Vendor is set up on this character
 
