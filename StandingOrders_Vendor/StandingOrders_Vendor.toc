@@ -12,5 +12,6 @@
 ## X-Curse-Project-ID: 1806465
 
 Vendor.lua
+Demo.lua
 Tests.lua
 Mechanic.lua
