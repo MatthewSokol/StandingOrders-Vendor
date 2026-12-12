@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
 ### Changed
 - First full release. The features of the 0.1.2 Beta, plus 0.2.0: with Standing Orders: Custodian 1.2.0, every sell mode goes by the mark of the copy in each bag slot.
 
