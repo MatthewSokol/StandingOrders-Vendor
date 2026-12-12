@@ -890,6 +890,7 @@ local function Help()
   print("  /sov debug - turn verbose logging on or off")
   print("  /sov test - run the self-tests")
   print("  /sov demo - a two-minute tour of every feature (next, back, off, list, or a step's name). It never sells.")
+  print("  /sov whatsnew - what's new in this version, with a button for the tour")
   if KS then
     print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Custodian: Alt+Click items in your bags, or /soc help.")
   else
@@ -985,6 +986,8 @@ SlashCmdList.SOV = function(msg)
       db.chatLogBeforeDebug = nil
       if before == "default" then SetChatLevel(nil) else SetChatLevel(LOG_LEVELS[before or ""] and before or "basic") end
     end
+  elseif cmd == "whatsnew" and SA.WhatsNewCommand then
+    SA.WhatsNewCommand()
   elseif cmd == "demo" and SA.Demo then
     SA.Demo.Command(rest)
   elseif cmd == "test" and SA.RunTests then
@@ -1061,6 +1064,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     if db.debug then db.chatLog = db.chatLog or "verbose" end -- the old /sov debug switch
     db.debug = nil
     SA.UpgradeChatLog(db, existed, IsDevBuild())
+    SA.freshInstall = not existed -- the welcome popup (WhatsNew.lua)
     Journal("smoke-login", true, "autopilot " .. tostring(db.autopilot))
   elseif event == "PLAYER_LOGIN" then
     MigrateLevels()
