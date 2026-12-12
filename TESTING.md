@@ -194,12 +194,12 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.36 Sell by each copy's mark (#36)</strong> · 0 / 4</summary>
+<details open><summary><strong>2.2.36 Sell by each copy's mark (#36)</strong> · 1 / 4</summary>
 
 Needs Custodian with per-copy marks (MatthewSokol/StandingOrders-Custodian#56, Custodian 1.2.0). Set up first: get a green that says "Binds when equipped" and isn't bound yet (loot one, or buy a cheap one at the auction house), mark its item Junk (`/soc junk` and shift-click it), equip it (now it's soulbound) and take it off again.
 
 - [ ] 2.2.36.1 That green stays in your bags when you click **Junk** and when the Sell Junk autopilot runs (`acc-copy-normal`) `auto validated` [beta]
-- [ ] 2.2.36.2 Away from a vendor, Alt+Click the green until it's Locked "(this copy)" (its item is still Junk). **Junk** and **Up to** leave it in your bags, with no red error from Custodian buying it back (`acc-copy-protected`) `auto validated` [release]
+- [x] 2.2.36.2 Away from a vendor, Alt+Click the green until it's Locked "(this copy)" (its item is still Junk). **Junk** and **Up to** leave it in your bags, with no red error from Custodian buying it back (`acc-copy-protected`) `auto validated` [release]
 - [ ] 2.2.36.3 Ordinary Junk still sells in those runs, and `/sov test` passes with a note counting the bag items that go by their own copy's mark [backlog]
 - [ ] 2.2.36.4 With Custodian 1.1.0 instead (`wow-env profile zip` its 1.1.0 zip, `wow-env restore` after; Claude runs both with the game closed): `/sov test` notes "Per-copy marks: not in this Custodian build", and Junk sells by each item's mark as before. Bank the green first: 1.1.0 would sell it [backlog]
 
