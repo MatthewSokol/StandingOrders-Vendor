@@ -148,6 +148,24 @@ Add("demo.guard", "The demo tour never sells or marks", "Commands", function()
   return c.result("selling and marking refused in the demo")
 end)
 
+-- The What's new highlights (WhatsNew.lua): newest first, plain X.Y.Z, short lines, none ahead of a release build.
+Add("whatsnew.table", "What's new highlights are well formed", "Commands", function()
+  local c, list = Checker(), SA.WhatsNew or {}
+  c.eq("there are highlights", #list > 0, true)
+  for i, e in ipairs(list) do
+    c.eq(tostring(e.v) .. " is X.Y.Z", type(e.v) == "string" and e.v:match("^%d+%.%d+%.%d+$") ~= nil, true)
+    if i > 1 then c.eq(tostring(e.v) .. " is older than the one above", SA.VersionNewer(list[i - 1].v, e.v), true) end
+    c.eq(tostring(e.v) .. " has 1 to 3 lines", #e >= 1 and #e <= 3, true)
+    for n, line in ipairs(e) do c.eq(e.v .. " line " .. n .. " fits (90 characters)", #line <= 90, true) end
+  end
+  local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+  local v = get and get("StandingOrders_Vendor", "Version") or ""
+  if list[1] and v:match("^%d+%.%d+%.%d+$") then
+    c.eq("the newest isn't ahead of this release (" .. v .. ")", SA.VersionNewer(list[1].v, v), false)
+  end
+  return c.result(#list .. " versions")
+end)
+
 ---------------------------------------------------------------------------------------------------
 -- Environment: how Vendor is set up on this character
 

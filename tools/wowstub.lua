@@ -4,7 +4,7 @@
 -- Only events that exist on Forever: registering an unknown event throws in game and stops the file
 -- loading, so the stub does the same. Check an event exists before adding it here.
 KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, MERCHANT_SHOW = true, MERCHANT_CLOSED = true,
-  BAG_UPDATE_DELAYED = true }
+  BAG_UPDATE_DELAYED = true, PLAYER_ENTERING_WORLD = true, PLAYER_REGEN_ENABLED = true }
 
 local frames = {}
 local function stub(name)
@@ -149,11 +149,14 @@ MerchantFrameTab2 = CreateFrame("Button", "MerchantFrameTab2") -- the Buyback ta
 debugprofilestop = function() return 0 end
 SettingsPanel = CreateFrame("Frame", "SettingsPanel")
 HideUIPanel = function(f) f:Hide() end
+UISpecialFrames = {}
+tinsert = table.insert
+InCombatLockdown = function() return STUB_COMBAT or false end
 time = os.time
 C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "test" or nil end }
 
 -- Optional globals Vendor checks for on purpose; reading them while they're nil is fine.
-local OPTIONAL = { LAST_CHAT = true, StandingOrdersCustodian = true, StandingOrdersQuartermaster = true, VendorFlip = true, LibStub = true, MenuUtil = true, StandingOrdersVendorDB = true,
+local OPTIONAL = { LAST_CHAT = true, STUB_COMBAT = true, StandingOrdersCustodian = true, StandingOrdersQuartermaster = true, VendorFlip = true, LibStub = true, MenuUtil = true, StandingOrdersVendorDB = true,
   StandingOrdersVendorSellAllButton = true, InterfaceOptions_AddCategory = true, InterfaceOptionsFrame_OpenToCategory = true,
   GetMoneyString = true, ITEM_QUALITY_COLORS = true, GetAddOnMetadata = true, InterfaceOptionsFrame = true }
 setmetatable(_G, { __index = function(_, k)
