@@ -205,6 +205,14 @@ Needs Custodian with per-copy marks (MatthewSokol/StandingOrders-Custodian#56, C
 
 </details>
 
+<details open><summary><strong>2.2.62 Demo tour and What's new (#62, #63, #64, #65)</strong> · 0 / 3</summary>
+
+- [ ] 2.2.62.1 `/sov demo`: step through the whole tour with Next (8 steps). Each step's window (Demo Merchant, or the settings page) and the tour panel beside it say DEMO; the text shows in the panel and in chat. Clicking Sell All, Up to and Junk in the Demo Merchant window, and `/sov junk`, say "Not in demo mode" and sell nothing. Finish (or End tour) brings back your own settings and the buttons sit under the vendor window again [beta]
+- [ ] 2.2.62.2 After installing this build over 1.0.0, the What's new popup shows once a few seconds after login, listing 1.1.0's two lines; Take the tour starts the tour; after a `/reload` it doesn't show again (`acc-whatsnew`) `auto validated` [beta]
+- [ ] 2.2.62.3 Start `/sov demo`, then talk to a vendor: chat says the demo ended, and the autopilot then works as usual [release]
+
+</details>
+
 </details>
 
 <details open><summary><strong>2.3 Gate</strong> · 0 / 2</summary>
