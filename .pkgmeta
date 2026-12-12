@@ -6,6 +6,7 @@ move-folders:
   StandingOrders_Vendor/StandingOrders_Vendor: StandingOrders_Vendor
 
 ignore:
+  - StandingOrders_Vendor/DemoShots.lua # dev-only demo screenshot mode
   - tools
   - dist
   - docs
