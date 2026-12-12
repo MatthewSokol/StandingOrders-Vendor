@@ -21,5 +21,5 @@ read_globals = {
   "GetMoney", "GetMoneyString", "InterfaceOptions_AddCategory", "InterfaceOptionsFrame_OpenToCategory",
   "ITEM_QUALITY_COLORS", "LibStub", "MenuUtil", "MerchantFrame", "NUM_BAG_SLOTS", "Settings", "UIErrorsFrame",
   "StandingOrdersVendorSellAllButton", "StandingOrdersVendorUpToButton", "StandingOrdersVendorJunkButton",
-  "StandingOrdersQuartermaster", "VendorFlip",
+  "StandingOrdersQuartermaster", "VendorFlip", "UIParent", "SettingsPanel", "HideUIPanel", "InterfaceOptionsFrame",
 }

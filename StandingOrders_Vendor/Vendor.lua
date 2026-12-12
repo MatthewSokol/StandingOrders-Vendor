@@ -555,6 +555,7 @@ local function CreateMerchantButtons()
     ProtectionLine(tip)
     tip:AddLine("Also skips what VendorFlip is holding to post on the AH or to disenchant.", 1, 1, 1, true)
   end)
+  SA.merchantRow = { junk = junk, pick = pick, upTo = upTo, all = all } -- the demo shows them on their own
 end
 
 -- The row sits right-aligned under the vendor window, beside its Merchant and Buyback tabs. When the
@@ -674,6 +675,10 @@ local function CreatePanel()
   local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
   title:SetText("Standing Orders: Vendor")
+  local demoMark = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+  demoMark:SetPoint("LEFT", title, "RIGHT", 10, 0)
+  demoMark:SetText("|cffff4040DEMO|r") -- while the tour runs: these settings aren't kept
+  panelRefreshers[#panelRefreshers + 1] = function() demoMark:SetShown(SA.demo and not SA.demoShots or false) end
 
   -- When a vendor opens: a dropdown with a line saying what the choice does, then the quality that
   -- "Sell up to" (here and on the vendor button) goes to.
@@ -884,6 +889,7 @@ local function Help()
   print("  /sov log off||basic||verbose - how much the addon logs to chat (now: " .. LogText() .. ")")
   print("  /sov debug - turn verbose logging on or off")
   print("  /sov test - run the self-tests")
+  print("  /sov demo - a two-minute tour of every feature (next, back, off, list, or a step's name). It never sells.")
   if KS then
     print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Custodian: Alt+Click items in your bags, or /soc help.")
   else
@@ -979,6 +985,8 @@ SlashCmdList.SOV = function(msg)
       db.chatLogBeforeDebug = nil
       if before == "default" then SetChatLevel(nil) else SetChatLevel(LOG_LEVELS[before or ""] and before or "basic") end
     end
+  elseif cmd == "demo" and SA.Demo then
+    SA.Demo.Command(rest)
   elseif cmd == "test" and SA.RunTests then
     SA.RunTests()
   elseif cmd == "help" or cmd == "?" then
@@ -1016,6 +1024,13 @@ SA.internal = {
   Custodian = function() return KS end,
   DB = function() return db end,
   Category = function() return category end,
+  -- The demo swaps the saved settings for an in-memory copy, and puts them back.
+  UseDB = function(t) db = t end,
+  RefreshPanel = function() RefreshPanel() end,
+  RefreshPickers = function() RefreshPickers() end,
+  Money = Money,
+  QualityText = QualityText,
+  Err = Err,
   Print = Print,
   Journal = Journal,
 }
@@ -1056,6 +1071,11 @@ f:SetScript("OnEvent", function(_, event, arg1)
   elseif event == "MERCHANT_SHOW" then
     merchantOpen = true
     Debug("MERCHANT_SHOW")
+    -- A real vendor is where you could act: the demo ends first, so its buttons are back and real.
+    if SA.demo and SA.Demo then
+      SA.Demo.Stop(true)
+      Print("Demo ended: you opened a vendor, and that always uses your real settings. /sov demo starts the tour again.")
+    end
     LayoutMerchantButtons()
     C_Timer.After(0.3, RunAutopilot)
   elseif event == "MERCHANT_CLOSED" then

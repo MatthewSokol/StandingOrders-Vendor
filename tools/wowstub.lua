@@ -44,6 +44,10 @@ function CreateFrame(kind, name, parent, template)
   frames[#frames + 1] = f
   if name then _G[name] = f end
   if template == "UICheckButtonTemplate" then rawset(f, "Text", stub((name or kind) .. ".Text")) end
+  if template == "BasicFrameTemplateWithInset" then
+    rawset(f, "TitleText", stub((name or kind) .. ".TitleText"))
+    rawset(f, "CloseButton", stub((name or kind) .. ".CloseButton"))
+  end
   return f
 end
 
@@ -129,7 +133,7 @@ Settings = {
     return STUB_CATEGORY
   end,
   RegisterAddOnCategory = function() end,
-  OpenToCategory = function(id) STUB_OPENED = id end,
+  OpenToCategory = function(id) STUB_OPENED = id; SettingsPanel:Show() end,
 }
 
 Enum = { ItemClass = { Tradegoods = 7, Reagent = 5 } }
@@ -143,13 +147,15 @@ UIParent = stub("UIParent")
 MerchantFrame = CreateFrame("Frame", "MerchantFrame")
 MerchantFrameTab2 = CreateFrame("Button", "MerchantFrameTab2") -- the Buyback tab
 debugprofilestop = function() return 0 end
+SettingsPanel = CreateFrame("Frame", "SettingsPanel")
+HideUIPanel = function(f) f:Hide() end
 time = os.time
 C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "test" or nil end }
 
 -- Optional globals Vendor checks for on purpose; reading them while they're nil is fine.
 local OPTIONAL = { LAST_CHAT = true, StandingOrdersCustodian = true, StandingOrdersQuartermaster = true, VendorFlip = true, LibStub = true, MenuUtil = true, StandingOrdersVendorDB = true,
   StandingOrdersVendorSellAllButton = true, InterfaceOptions_AddCategory = true, InterfaceOptionsFrame_OpenToCategory = true,
-  GetMoneyString = true, ITEM_QUALITY_COLORS = true, GetAddOnMetadata = true }
+  GetMoneyString = true, ITEM_QUALITY_COLORS = true, GetAddOnMetadata = true, InterfaceOptionsFrame = true }
 setmetatable(_G, { __index = function(_, k)
   if OPTIONAL[k] or (type(k) == "string" and k:match("^ITEM_QUALITY%d_DESC$")) then return nil end
   print("UNDEFINED global read: " .. tostring(k))
