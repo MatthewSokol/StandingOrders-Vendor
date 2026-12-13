@@ -70,7 +70,7 @@ SLASH("")
 SLASH("junk")
 SLASH("upto epic")
 EXPECT("demo: nothing sold (buttons, commands)", #STUB_SOLD == 0, SOLD_LIST())
-EXPECT("demo: the refusal says so", LAST_CHAT and LAST_CHAT:find("Not in demo mode", 1, true), LAST_CHAT)
+EXPECT("demo: a sale shows a simulated summary marked DEMO", LAST_CHAT and LAST_CHAT:find("Up to Epic: sold", 1, true) and LAST_CHAT:find("nothing was sold", 1, true), LAST_CHAT)
 SA.demo = nil
 CLOSE_VENDOR()
 StandingOrdersVendorDB.quality, StandingOrdersVendorDB.autopilot = 1, "junk" -- put back what this changed
