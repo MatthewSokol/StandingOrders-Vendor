@@ -40,6 +40,7 @@ docs/logo.png
 - docs/screenshots/tooltip.png | Protected items are always skipped.
 - docs/screenshots/settings.png | Choose what happens when a vendor opens, auto-marking Junk, and chat logging.
 - docs/screenshots/demo-tour.png | New here? /sov demo walks you through every feature, on a stand-in window that never sells anything.
+- docs/screenshots/whats-new.png | After an update, What's new shows what changed, with a button for the tour.
 
 ## Description
 README.md
