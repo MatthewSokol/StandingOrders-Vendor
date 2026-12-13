@@ -79,6 +79,10 @@ if (staticOnly) {
 const src = files.filter((f) => f.endsWith(".lua")).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
 /db\.debug\s*=\s*true/.test(src) ? fail("Debug off by default") : pass("Debug off by default");
 
+// 6. The demo builds its tooltips from text: a real item's tooltip picks up other addons' data about the player.
+const demo = ["Demo.lua", "DemoShots.lua"].filter((f) => fs.existsSync(path.join(dir, f))).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+/:Set(ItemByID|Hyperlink|BagItem|InventoryItem)\(/.test(demo) ? fail("Demo tooltips hold no real item", "use SetText and AddLine") : pass("Demo tooltips hold no real item");
+
 // Report
 let failed = 0, warned = 0;
 for (const [status, name, detail] of results) {

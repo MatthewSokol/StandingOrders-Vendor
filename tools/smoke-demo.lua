@@ -7,6 +7,12 @@ STUB_BAGS[0] = {
 
 LOGIN()
 local SA = StandingOrdersVendor
+-- Demo tooltips never hold a real item (wow-mod-dev 1.24.0): other addons add the player's own data to
+-- SetItemByID, SetHyperlink and SetBagItem tooltips. Count those calls for the whole run.
+local realItemTips = 0
+for _, m in ipairs({ "SetItemByID", "SetHyperlink", "SetBagItem", "SetInventoryItem" }) do
+  rawset(GameTooltip, m, function() realItemTips = realItemTips + 1 end)
+end
 local saved = StandingOrdersVendorDB
 local journalBefore = #(saved.journal or {})
 EXPECT("the demo is loaded", SA.Demo and #SA.Demo.STEPS >= 6, SA.Demo and #SA.Demo.STEPS)
@@ -104,3 +110,4 @@ CALL("demo: click Sell All in screenshot mode", StandingOrdersVendorSellAllButto
 EXPECT("demo: screenshot mode hides the DEMO marker on the summary", LAST_CHAT and LAST_CHAT:find("Sell All: sold 14 of 14", 1, true) and not LAST_CHAT:find("DEMO", 1, true), LAST_CHAT)
 SA.demoShots, SA.demo = nil, nil
 EXPECT("demo: the simulated sales sold nothing", #STUB_SOLD == soldBefore, SOLD_LIST())
+EXPECT("no demo tooltip held a real item (SetItemByID, SetHyperlink, SetBagItem)", realItemTips == 0, realItemTips)

@@ -14,11 +14,11 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 
 ## Demo
 
-`/sov demo` (`Demo.lua`) is the tour; `/sov demo shots` (`DemoShots.lua`, dev builds only) hides the markers for screenshots. The real buttons move to a stand-in Demo Merchant window, since an addon can't open a vendor; opening a real vendor ends the demo. The guard is `SA.DemoBlocked` (Vendor.lua); settings are an in-memory copy (`internal.UseDB`). The popups are `WhatsNew.lua` (`SA.WhatsNew`: add a version's lines at its candidate).
+`/sov demo` (`Demo.lua`) is the tour; `/sov demo shots` (`DemoShots.lua`, dev builds only) hides the markers for screenshots. The real buttons move to a stand-in Demo Merchant window, since an addon can't open a vendor; opening a real vendor ends the demo. The guard is `SA.DemoBlocked` (Vendor.lua); settings are an in-memory copy (`internal.UseDB`). Demo tooltips are built from text (the buttons' own), never a real item: `check-all.js` and `smoke-demo.lua` check it. Every listing screenshot is staged from a step plus `demo shots`, on any character. The popups are `WhatsNew.lua` (`SA.WhatsNew`: add a version's lines at its candidate).
 
 | Step | Shows | Screenshot |
 |---|---|---|
-| buttons | The three buttons in the Demo Merchant window | vendor-buttons (better from a real vendor) |
+| buttons | The three buttons in the Demo Merchant window; clicking one prints a simulated sale summary | vendor-buttons, sale-summary (click Junk) |
 | quality | Up to set to Uncommon, its tooltip | quality-menu (click the arrow) |
 | mats | Settings: Include white crafting materials | settings |
 | autopilot | Settings: When a vendor opens | settings |
