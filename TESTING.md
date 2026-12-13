@@ -27,7 +27,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: d913737 (candidate 0.1.1), stamped 2026-11-30        Open problems: 0
-Waiting since the last release (none yet): 17 changes, 65 rows
+Waiting since the last release (none yet): 17 changes, 66 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -54,7 +54,7 @@ Waiting since the last release (none yet): 17 changes, 65 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 65</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 66</summary>
 
 Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; the gate (2.3) is standing.
 
@@ -205,11 +205,12 @@ Needs Custodian with per-copy marks (MatthewSokol/StandingOrders-Custodian#56, C
 
 </details>
 
-<details open><summary><strong>2.2.62 Demo tour and What's new (#62, #63, #64, #65)</strong> · 0 / 3</summary>
+<details open><summary><strong>2.2.62 Demo tour and What's new (#62, #63, #64, #65)</strong> · 0 / 4</summary>
 
 - [ ] 2.2.62.1 `/sov demo`: step through the whole tour with Next (8 steps). Each step's window (Demo Merchant, or the settings page) and the tour panel beside it say DEMO; the text shows in the panel and in chat. Clicking Sell All, Up to and Junk in the Demo Merchant window, and `/sov junk`, say "Not in demo mode" and sell nothing. Finish (or End tour) brings back your own settings and the buttons sit under the vendor window again [beta]
 - [ ] 2.2.62.2 After installing this build over 1.0.0, the What's new popup shows once a few seconds after login, listing 1.1.0's two lines; Take the tour starts the tour; after a `/reload` it doesn't show again (`acc-whatsnew`) `auto validated` [beta]
 - [ ] 2.2.62.3 Start `/sov demo`, then talk to a vendor: chat says the demo ended, and the autopilot then works as usual [release]
+- [ ] 2.2.62.4 During `/sov demo`, clicking Junk on the stand-in window prints "Junk: sold 6 of 6 stacks for 1g 20s" with DEMO (nothing was sold), and with `/sov demo shots` on the same line has no DEMO marker [backlog]
 
 </details>
 

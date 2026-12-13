@@ -28,6 +28,8 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 
 ## How to use it
 
+New here? Type `/sov demo` for a two-minute tour of every feature. It never sells anything.
+
 Talk to any vendor. Three buttons sit under the vendor window:
 
 | Button | Sells |
@@ -58,7 +60,7 @@ It only sells while a vendor window you opened is open, with the same action as 
 
 ## Commands
 
-`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov mark` (mark Junk now), `/sov config`, `/sov status`, `/sov log off|basic|verbose`, `/sov debug` (verbose on or off), `/sov test` (self-tests), `/sov help` (or `/sov ?`). An unknown word just points to `/sov help`.
+`/sov` (Sell All), `/sov upto [poor|common|uncommon|rare|epic]`, `/sov junk`, `/sov auto off|junk|quality|all`, `/sov mark` (mark Junk now), `/sov config`, `/sov status`, `/sov log off|basic|verbose`, `/sov debug` (verbose on or off), `/sov test` (self-tests), `/sov demo` (the tour: `next`, `back`, `off`, `list`), `/sov whatsnew` (what's new in this version), `/sov help` (or `/sov ?`). An unknown word just points to `/sov help`.
 
 Item levels and protection belong to Standing Orders: Custodian (`/soc help`). `/sov lock <item>`, `/sov list` and `/sov intro` are passed on to it. VendorFlip's autopilot can run Sell All for you at vendors (`/vf auto sellall on`).
 

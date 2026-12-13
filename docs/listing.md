@@ -39,6 +39,7 @@ docs/logo.png
 - docs/screenshots/sale-summary.png | One click sells it all, and chat tells you what you made.
 - docs/screenshots/tooltip.png | Protected items are always skipped.
 - docs/screenshots/settings.png | Choose what happens when a vendor opens, auto-marking Junk, and chat logging.
+- docs/screenshots/demo-tour.png | New here? /sov demo walks you through every feature, on a stand-in window that never sells anything.
 
 ## Description
 README.md

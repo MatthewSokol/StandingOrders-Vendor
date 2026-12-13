@@ -42,6 +42,9 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 ![Choose what happens when a vendor opens, auto-marking Junk, and chat logging.](docs/screenshots/settings.png)
 *Choose what happens when a vendor opens, auto-marking Junk, and chat logging.*
 
+![New here? /sov demo walks you through every feature, on a stand-in window that never sells anything.](docs/screenshots/demo-tour.png)
+*New here? /sov demo walks you through every feature, on a stand-in window that never sells anything.*
+
 ## How to use it
 
 New here? Type `/sov demo` for a two-minute tour of every feature. It never sells anything.
