@@ -26,7 +26,7 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 | ways | Keybindings and `/sov` commands | none |
 | automark | Settings: Auto-mark Junk, chat logging | settings |
 | start | How to start for real (panel at top center) | none |
-| (tour, step 1, markers on) | The Demo Merchant window and the tour panel | demo-tour |
+| (tour, step 1, markers painted out) | The Demo Merchant window and the tour panel | demo-tour |
 | (`/sov whatsnew`) | The What's new popup and Take the tour | whats-new |
 
 ## Notes
