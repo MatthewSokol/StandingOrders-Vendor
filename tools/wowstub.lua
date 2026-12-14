@@ -20,7 +20,7 @@ local function stub(name)
       if k == "SetPoint" then rawset(t, "__point", a); return end
       if k == "GetLeft" or k == "GetRight" or k == "GetTop" or k == "GetBottom" then return rawget(t, "__" .. k:sub(4):lower()) end
       if k == "GetText" then return rawget(t, "__text") or "" end
-      if k == "SetText" then rawset(t, "__text", a[1]); return end
+      if k == "SetText" then rawset(t, "__text", a[1]); rawset(_G, "SET_TEXTS", (rawget(_G, "SET_TEXTS") or "") .. "\n" .. tostring(a[1])); return end
       if k == "IsShown" or k == "IsVisible" then return rawget(t, "__shown") or false end
       if k == "Show" then rawset(t, "__shown", true); return end
       if k == "Hide" then rawset(t, "__shown", false); return end

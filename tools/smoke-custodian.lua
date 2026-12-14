@@ -11,11 +11,14 @@ StandingOrdersCustodian = {
   Guard = function() return false end,
   SetLevel = function(id, level) levels[id] = level end,
   ImportLevels = function(t) for id, lv in pairs(t) do levels[id] = lv; imported = imported + 1 end return imported end,
-  GetScope = function() return "account" end,
-  SetScope = function() end,
+  GetScope = function() return STUB_SCOPE or "account" end,
+  SetScope = function(s) STUB_SCOPE = s end,
+  SCOPES = { "account", "char", "copy" },
+  SCOPE_NAMES = { account = "Account wide", char = "Per character", copy = "Per copy" },
   OpenSettings = function() CUSTODIAN_SETTINGS_OPENED = true end,
 }
 
+STUB_SCOPE, SET_TEXTS = nil, nil
 local registered, logged = {}, {}
 local MechanicLib = {
   Categories = { CORE = "[Core]" },
@@ -83,7 +86,11 @@ CLOSE_VENDOR()
 
 -- Custodian does the auto-marking, so Vendor's panel points there.
 SLASH("status")
+STUB_SCOPE, SET_TEXTS = "copy", ""
 CALL("panel OnShow", STUB_CATEGORY.panel:GetScript("OnShow"))
+EXPECT("settings: Default marking shows Custodian's choice (Per copy)", SET_TEXTS and SET_TEXTS:find("Per copy", 1, true), "")
+EXPECT("settings: no old scope checkboxes", not SET_TEXTS:find("New marks apply to", 1, true), "")
+STUB_SCOPE = nil
 
 -- Commands Vendor doesn't know go to Custodian.
 local passed
