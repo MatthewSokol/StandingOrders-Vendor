@@ -12,6 +12,23 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 - **How to test:** mention `/sov status` and `/sov debug` where they help. Install Custodian too when testing (`install.ps1` in its repo).
 - **Releases:** [RELEASING.md](RELEASING.md) maps the release pipeline onto the skills; `TESTING.md` is the staged checklist (step ids match the test journal, `StandingOrdersVendorDB.journal`, which `tools/release-check.js` reads after the game exits). `package.ps1` builds `dist/StandingOrders_Vendor-<version>.zip` from the `vX.Y.Z` tag on HEAD (`-Version` for a test build).
 
+## Demo
+
+`/sov demo` (`Demo.lua`) is the tour; `/sov demo shots` (`DemoShots.lua`, dev builds only) hides the markers for screenshots. The real buttons move to a stand-in Demo Merchant window, since an addon can't open a vendor; opening a real vendor ends the demo. The guard is `SA.DemoBlocked` (Vendor.lua); settings are an in-memory copy (`internal.UseDB`). Demo tooltips are built from text (the buttons' own), never a real item: `check-all.js` and `smoke-demo.lua` check it. Every listing screenshot is staged from a step plus `demo shots`, on any character. The popups are `WhatsNew.lua` (`SA.WhatsNew`: add a version's lines at its candidate).
+
+| Step | Shows | Screenshot |
+|---|---|---|
+| buttons | The three buttons in the Demo Merchant window; clicking one prints a simulated sale summary | vendor-buttons, sale-summary (click Junk) |
+| quality | Up to set to Uncommon, its tooltip | quality-menu (click the arrow) |
+| mats | Settings: Include white crafting materials | settings |
+| autopilot | Settings: When a vendor opens | settings |
+| protect | The Sell All tooltip: what it skips | tooltip |
+| ways | Keybindings and `/sov` commands | none |
+| automark | Settings: Auto-mark Junk, chat logging | settings |
+| start | How to start for real (panel at top center) | none |
+| (tour, step 1, markers painted out) | The Demo Merchant window and the tour panel | demo-tour |
+| (`/sov whatsnew`) | The What's new popup and Take the tour | whats-new |
+
 ## Notes
 
 - Use Custodian for anything about item levels or locks (`StandingOrdersCustodian.GetLevel`, `IsLocked`, `Guard`). `StandingOrdersVendor.IsLocked`/`Guard`/`GetLevel` are kept only as aliases for VendorFlip, and stay the item's mark.

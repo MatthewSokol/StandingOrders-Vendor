@@ -27,7 +27,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: d913737 (candidate 0.1.1), stamped 2026-11-30        Open problems: 0
-Waiting since the last release (none yet): 17 changes, 65 rows
+Waiting since the last release (none yet): 17 changes, 66 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -54,7 +54,7 @@ Waiting since the last release (none yet): 17 changes, 65 rows
 
 </details>
 
-<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 65</summary>
+<details open><summary><strong>2.2 Stage 2: <code>_forever_</code> acceptance</strong> · 0 / 66</summary>
 
 Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) open. One group per unit of work since the last release; the gate (2.3) is standing.
 
@@ -194,14 +194,23 @@ Start with `/sov log verbose`, and keep BugSack (or Mechanic's `/mech errors`) o
 
 </details>
 
-<details open><summary><strong>2.2.36 Sell by each copy's mark (#36)</strong> · 0 / 4</summary>
+<details open><summary><strong>2.2.36 Sell by each copy's mark (#36)</strong> · 1 / 4</summary>
 
 Needs Custodian with per-copy marks (MatthewSokol/StandingOrders-Custodian#56, Custodian 1.2.0). Set up first: get a green that says "Binds when equipped" and isn't bound yet (loot one, or buy a cheap one at the auction house), mark its item Junk (`/soc junk` and shift-click it), equip it (now it's soulbound) and take it off again.
 
 - [ ] 2.2.36.1 That green stays in your bags when you click **Junk** and when the Sell Junk autopilot runs (`acc-copy-normal`) `auto validated` [beta]
-- [ ] 2.2.36.2 Away from a vendor, Alt+Click the green until it's Locked "(this copy)" (its item is still Junk). **Junk** and **Up to** leave it in your bags, with no red error from Custodian buying it back (`acc-copy-protected`) `auto validated` [release]
+- [x] 2.2.36.2 Away from a vendor, Alt+Click the green until it's Locked "(this copy)" (its item is still Junk). **Junk** and **Up to** leave it in your bags, with no red error from Custodian buying it back (`acc-copy-protected`) `auto validated` [release]
 - [ ] 2.2.36.3 Ordinary Junk still sells in those runs, and `/sov test` passes with a note counting the bag items that go by their own copy's mark [backlog]
 - [ ] 2.2.36.4 With Custodian 1.1.0 instead (`wow-env profile zip` its 1.1.0 zip, `wow-env restore` after; Claude runs both with the game closed): `/sov test` notes "Per-copy marks: not in this Custodian build", and Junk sells by each item's mark as before. Bank the green first: 1.1.0 would sell it [backlog]
+
+</details>
+
+<details open><summary><strong>2.2.62 Demo tour and What's new (#62, #63, #64, #65)</strong> · 0 / 4</summary>
+
+- [ ] 2.2.62.1 `/sov demo`: step through the whole tour with Next (8 steps). Each step's window (Demo Merchant, or the settings page) and the tour panel beside it say DEMO; the text shows in the panel and in chat. Clicking Sell All, Up to and Junk in the Demo Merchant window, and `/sov junk`, say "Not in demo mode" and sell nothing. Finish (or End tour) brings back your own settings and the buttons sit under the vendor window again [beta]
+- [ ] 2.2.62.2 After installing this build over 1.0.0, the What's new popup shows once a few seconds after login, listing 1.1.0's two lines; Take the tour starts the tour; after a `/reload` it doesn't show again (`acc-whatsnew`) `auto validated` [beta]
+- [ ] 2.2.62.3 Start `/sov demo`, then talk to a vendor: chat says the demo ended, and the autopilot then works as usual [release]
+- [ ] 2.2.62.4 During `/sov demo`, clicking Junk on the stand-in window prints "Junk: sold 6 of 6 stacks for 1g 20s" with DEMO (nothing was sold), and with `/sov demo shots` on the same line has no DEMO marker [backlog]
 
 </details>
 

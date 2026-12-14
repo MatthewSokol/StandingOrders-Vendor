@@ -121,9 +121,22 @@ end
 
 -- The demo tour (Demo.lua, /sov demo) shows features but never acts: while SA.demo is on, every action
 -- that sells, marks or writes another addon's data starts here and stops. quiet: automatic runs say nothing.
-local function DemoBlocked(quiet)
+-- A sell button clicked during the demo shows the summary a real sale would print, with made-up numbers
+-- and a DEMO marker (hidden in screenshot mode), and sells nothing.
+local DEMO_SALES = { ["Junk"] = { 6, 12000 }, ["Sell All"] = { 14, 34500 } }
+local function DemoBlocked(quiet, saleLabel)
   if not SA.demo then return false end
-  if not quiet then Print("Not in demo mode: the tour only shows what this does. /sov demo off ends it.") end
+  if quiet then return true end
+  if saleLabel then
+    local sale = DEMO_SALES[saleLabel] or { 9, 21000 } -- Up to <quality>
+    local n, copper = sale[1], sale[2]
+    local copperText = GetCoinTextureString and GetCoinTextureString(copper)
+      or (GetMoneyString and GetMoneyString(copper)) or (copper .. "c")
+    Print("%s: sold %d of %d stacks for %s.%s", saleLabel, n, n, copperText,
+      SA.demoShots and "" or "  |cffff4040DEMO|r (nothing was sold)")
+  else
+    Print("Not in demo mode: the tour only shows what this does. /sov demo off ends it.")
+  end
   return true
 end
 SA.DemoBlocked = DemoBlocked
@@ -277,7 +290,7 @@ local run = 0
 -- onDone(soldStacks, moneyGained, stacksLeft): called when the run ends (not if a newer run replaced it).
 -- step: the test journal's step id for a run the player started (quiet runs from the autopilot have none).
 local function StartSelling(filter, label, quiet, onDone, step)
-  if DemoBlocked(quiet) then return "demo" end
+  if DemoBlocked(quiet, label) then return "demo" end
   if quiet then step = nil end
   if not merchantOpen then
     if not quiet then Err("Talk to a vendor first.") end

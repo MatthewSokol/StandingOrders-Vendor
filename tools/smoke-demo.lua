@@ -7,6 +7,12 @@ STUB_BAGS[0] = {
 
 LOGIN()
 local SA = StandingOrdersVendor
+-- Demo tooltips never hold a real item (wow-mod-dev 1.24.0): other addons add the player's own data to
+-- SetItemByID, SetHyperlink and SetBagItem tooltips. Count those calls for the whole run.
+local realItemTips = 0
+for _, m in ipairs({ "SetItemByID", "SetHyperlink", "SetBagItem", "SetInventoryItem" }) do
+  rawset(GameTooltip, m, function() realItemTips = realItemTips + 1 end)
+end
 local saved = StandingOrdersVendorDB
 local journalBefore = #(saved.journal or {})
 EXPECT("the demo is loaded", SA.Demo and #SA.Demo.STEPS >= 6, SA.Demo and #SA.Demo.STEPS)
@@ -91,3 +97,17 @@ SLASH("demo")
 EXPECT("the demo won't start at an open vendor", SA.demo == nil)
 MerchantFrame:Hide()
 CLOSE_VENDOR()
+
+-- A sell button clicked in the demo prints the summary a real sale would (made-up numbers, DEMO marker),
+-- for players to see, and for the screenshot GIF; still nothing is sold.
+local soldBefore = #STUB_SOLD
+SA.demo = true
+LAST_CHAT = nil
+CALL("demo: click Junk again", StandingOrdersVendorJunkButton.Click, StandingOrdersVendorJunkButton, "LeftButton")
+EXPECT("demo: Junk shows a simulated sale summary", LAST_CHAT and LAST_CHAT:find("Junk: sold 6 of 6 stacks for", 1, true) and LAST_CHAT:find("DEMO", 1, true), LAST_CHAT)
+SA.demoShots = true
+CALL("demo: click Sell All in screenshot mode", StandingOrdersVendorSellAllButton.Click, StandingOrdersVendorSellAllButton, "LeftButton")
+EXPECT("demo: screenshot mode hides the DEMO marker on the summary", LAST_CHAT and LAST_CHAT:find("Sell All: sold 14 of 14", 1, true) and not LAST_CHAT:find("DEMO", 1, true), LAST_CHAT)
+SA.demoShots, SA.demo = nil, nil
+EXPECT("demo: the simulated sales sold nothing", #STUB_SOLD == soldBefore, SOLD_LIST())
+EXPECT("no demo tooltip held a real item (SetItemByID, SetHyperlink, SetBagItem)", realItemTips == 0, realItemTips)
