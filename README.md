@@ -39,8 +39,8 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 ![Protected items are always skipped.](docs/screenshots/tooltip.png)
 *Protected items are always skipped.*
 
-![Choose what happens when a vendor opens, auto-marking Junk, and chat logging.](docs/screenshots/settings.png)
-*Choose what happens when a vendor opens, auto-marking Junk, and chat logging.*
+![Choose what happens when a vendor opens, auto-marking Junk, where new marks go, and chat logging.](docs/screenshots/settings.png)
+*Choose what happens when a vendor opens, auto-marking Junk, where new marks go, and chat logging.*
 
 ![New here? /sov demo walks you through every feature, on a stand-in window that never sells anything.](docs/screenshots/demo-tour.png)
 *New here? /sov demo walks you through every feature, on a stand-in window that never sells anything.*
