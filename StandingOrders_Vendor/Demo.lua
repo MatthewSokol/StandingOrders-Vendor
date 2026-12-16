@@ -160,8 +160,8 @@ local STEPS = {
   { key = "protect", title = "Never sells what you protect", frame = "row", run = function() ShowRow(); ShowTip(Row().all) end,
     lines = function()
       return {
-        Custodian() and "Items you mark Disenchant, Confirm, Locked or Always on me in Standing Orders: Custodian are always skipped, as each button's tooltip says."
-          or "Standing Orders: Custodian isn't installed, so nothing is protected yet. With it, items you mark Confirm, Locked or Always on me are always skipped.",
+        Custodian() and "Items you mark Disenchant, Locked or Always on me in Standing Orders: Custodian are always skipped, as each button's tooltip says."
+          or "Standing Orders: Custodian isn't installed, so nothing is protected yet. With it, items you mark Locked or Always on me are always skipped.",
         "Each copy counts on its own: a BoE item you've equipped isn't sold for its item's Junk mark.",
         "Sell All and Up to also leave alone what VendorFlip holds to post on the auction house or to disenchant." }
     end },

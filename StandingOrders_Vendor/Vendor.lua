@@ -495,7 +495,7 @@ end
 
 local function ProtectionLine(tip)
   if KS then
-    tip:AddLine("Skips items you protect with Standing Orders (Confirm, Locked or Always on me).", 1, 1, 1, true)
+    tip:AddLine("Skips items you protect with Standing Orders (Locked or Always on me).", 1, 1, 1, true)
   else
     tip:AddLine("Standing Orders: Custodian isn't installed, so no items are protected. Get it to mark items to keep.", 1, 0.5, 0.25, true)
   end
@@ -783,7 +783,7 @@ local function CreatePanel()
     panelRefreshers[#panelRefreshers + 1] = function() scopePick:Refresh() end
   else
     last = Note(panel, "|cffff8040Standing Orders: Custodian isn't installed, so no items are protected.|r Get it (" .. CUSTODIAN_URL ..
-      ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
+      ") to mark items Junk, Locked or Always on me, for all characters or just one.", h3, 0, -6)
   end
 
   -- Chat logging: a dropdown with Off and Basic, plus Verbose on dev builds (or when it's already the
@@ -857,7 +857,7 @@ end
 local function WarnNoCustodian()
   if KS then return end
   Print("|cffff8040Standing Orders: Custodian isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
-    "Get it (%s) to mark items Junk, Confirm or Locked.", CUSTODIAN_URL)
+    "Get it (%s) to mark items Junk, Locked or Always on me.", CUSTODIAN_URL)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -905,9 +905,9 @@ local function Help()
   print("  /sov demo - a two-minute tour of every feature (next, back, off, list, or a step's name). It never sells.")
   print("  /sov whatsnew - what's new in this version, with a button for the tour")
   if KS then
-    print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Custodian: Alt+Click items in your bags, or /soc help.")
+    print("  Item levels (Junk, Locked, Always on me) are set with Standing Orders: Custodian: Alt+Click items in your bags, or /soc help.")
   else
-    print("  Without Standing Orders: Custodian, Junk means gray items. Install it (" .. CUSTODIAN_URL .. ") to mark items Junk, Confirm or Locked.")
+    print("  Without Standing Orders: Custodian, Junk means gray items. Install it (" .. CUSTODIAN_URL .. ") to mark items Junk, Locked or Always on me.")
   end
 end
 
