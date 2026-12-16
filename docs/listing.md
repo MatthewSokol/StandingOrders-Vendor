@@ -38,7 +38,7 @@ docs/logo.png
 - docs/screenshots/quality-menu.png | Pick how far Up to goes: Poor to Epic, each in its color.
 - docs/screenshots/sale-summary.png | One click sells it all, and chat tells you what you made.
 - docs/screenshots/tooltip.png | Protected items are always skipped.
-- docs/screenshots/settings.png | Choose what happens when a vendor opens, auto-marking Junk, and chat logging.
+- docs/screenshots/settings.png | Choose what happens when a vendor opens, auto-marking Junk, where new marks go, and chat logging.
 - docs/screenshots/demo-tour.png | New here? /sov demo walks you through every feature, on a stand-in window that never sells anything.
 - docs/screenshots/whats-new.png | After an update, What's new shows what changed, with a button for the tour.
 

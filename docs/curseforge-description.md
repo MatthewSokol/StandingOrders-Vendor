@@ -13,7 +13,7 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 
 - **Sell up to any quality, from the vendor window:** pick Poor to Epic on the Up to button, and everything at or below it sells in one click.
 - **Your crafting materials stay:** white cloth, herbs, ore and leather are kept when you sell up to Common or higher, while white gear and weapons still go.
-- **One set of marks protects everywhere:** items you mark Confirm, Locked or Always on me in Standing Orders: Custodian are skipped here, and Custodian also guards them from disenchanting, trading and mailing.
+- **One set of marks protects everywhere:** items you mark Locked or Always on me in Standing Orders: Custodian are skipped here, and Custodian also guards them from disenchanting, trading and mailing.
 - **Sell however you like:** a button, a keybinding, a `/sov` command, or automatically when a vendor opens.
 - **It only sells:** it never destroys or buys anything, and chat tells you what each sale made.
 
@@ -23,7 +23,7 @@ Part of **Standing Orders**, a set of addons that each work on their own: Vendor
 - **Pick the quality:** sell Poor up to Epic, plus everything below it, from a menu with each quality in its color.
 - **Keeps crafting materials:** white cloth, herbs and ore stay in your bags when you sell up to Common, unless you choose to include them.
 - **Sells junk when a vendor opens** (on by default). You can also make it do nothing, sell up to a quality, or Sell All.
-- **Never sells what you protect:** with [Standing Orders: Custodian](https://www.curseforge.com/projects/1806484), items marked Disenchant, Confirm, Locked or Always on me are always skipped. When Custodian marks copies (1.2.0), each copy counts on its own: a BoE item you've equipped isn't sold for its item's Junk mark, and a copy you've locked stays.
+- **Never sells what you protect:** with [Standing Orders: Custodian](https://www.curseforge.com/projects/1806484), items marked Disenchant, Locked or Always on me are always skipped. When Custodian marks copies (1.2.0), each copy counts on its own: a BoE item you've equipped isn't sold for its item's Junk mark, and a copy you've locked stays.
 - **Works with VendorFlip:** Sell All leaves the items VendorFlip is holding to post or disenchant alone.
 
 ## How to use it
@@ -80,7 +80,7 @@ Vendor works on its own, but then nothing is protected: it warns you at login, S
 - **White crafting materials** (cloth, herbs, ore...) are kept when selling up to a quality, unless you include them in the settings.
 - **Settings page** (`/sov config`): what to do when a vendor opens (nothing, Sell Junk, Sell up to a quality, or Sell All; Sell Junk by default), auto-marking new low-quality items as Junk (off by default), and chat logging.
 - **Mark Junk now:** a button in the settings and `/sov mark` mark unmarked items at your auto-mark quality or lower as Junk right away, even with the automatic marking off.
-- **Works with Standing Orders: Custodian** for item protection: every button skips Confirm, Locked and Always on me items, and Junk means items marked Junk there. Choose whether new marks apply to all characters or just one.
+- **Works with Standing Orders: Custodian** for item protection: every button skips Locked and Always on me items, and Junk means items marked Junk there. Choose whether new marks apply to all characters or just one.
 - **Runs without Custodian** too: it warns at login that nothing is protected, and Junk means gray items.
 - **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
 - **Chat logging:** Off, Basic or Verbose, in the settings dropdown or with `/sov log`. Off by default: sales, warnings and replies to your commands always show; Basic adds what it does by itself, such as auto-marking Junk. `/sov debug` switches Verbose on and off.

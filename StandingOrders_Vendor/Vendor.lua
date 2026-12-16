@@ -495,7 +495,7 @@ end
 
 local function ProtectionLine(tip)
   if KS then
-    tip:AddLine("Skips items you protect with Standing Orders (Confirm, Locked or Always on me).", 1, 1, 1, true)
+    tip:AddLine("Skips items you protect with Standing Orders (Locked or Always on me).", 1, 1, 1, true)
   else
     tip:AddLine("Standing Orders: Custodian isn't installed, so no items are protected. Get it to mark items to keep.", 1, 0.5, 0.25, true)
   end
@@ -765,25 +765,25 @@ local function CreatePanel()
   local h3 = Header(panel, "Standing Orders: Custodian", markNote, nil, markIndent)
   local last, lastIndent = nil, 0
   if KS and KS.GetScope then
-    local acct = Check(panel, "New marks apply to all my characters", h3, 0, -6, function()
-      if DemoBlocked() then return RefreshPanel() end -- Custodian's saved setting
-      KS.SetScope("account")
-      RefreshPanel()
-    end)
-    local char = Check(panel, "New marks apply to this character only", acct, 0, -2, function()
-      if DemoBlocked() then return RefreshPanel() end
-      KS.SetScope("char")
-      RefreshPanel()
-    end)
-    last = Note(panel, "Alt+Click an item in your bags to change its level. Alt+Shift+Left-click moves an item's mark between all characters and this character only.", char, 26, -2)
-    lastIndent = 26
-    panelRefreshers[#panelRefreshers + 1] = function()
-      acct:SetChecked(KS.GetScope() ~= "char")
-      char:SetChecked(KS.GetScope() == "char")
-    end
+    -- Custodian's "Default marking" setting, mirrored: one dropdown with Custodian's own choices (an older
+    -- Custodian has only Account wide and Per character).
+    local scopes = KS.SCOPES or { "account", "char" }
+    local scopeNames = KS.SCOPE_NAMES or { account = "Account wide", char = "Per character" }
+    local scopeLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    scopeLabel:SetPoint("TOPLEFT", h3, "BOTTOMLEFT", 0, -12)
+    scopeLabel:SetText("Default marking:")
+    local scopePick = Dropdown(panel, 150, function() return scopes end,
+      function(s) return scopeNames[s] or s end, KS.GetScope, function(s)
+        if DemoBlocked() then return RefreshPanel() end -- Custodian's saved setting
+        KS.SetScope(s)
+        RefreshPanel()
+      end)
+    scopePick:SetPoint("LEFT", scopeLabel, "RIGHT", 8, 0)
+    last = Note(panel, "Where new marks go; the same setting as Custodian's Default marking. Alt+Click an item in your bags to change its level.", scopeLabel, 0, -12)
+    panelRefreshers[#panelRefreshers + 1] = function() scopePick:Refresh() end
   else
     last = Note(panel, "|cffff8040Standing Orders: Custodian isn't installed, so no items are protected.|r Get it (" .. CUSTODIAN_URL ..
-      ") to mark items Junk, Confirm, Locked or Always on me, for all characters or just one.", h3, 0, -6)
+      ") to mark items Junk, Locked or Always on me, for all characters or just one.", h3, 0, -6)
   end
 
   -- Chat logging: a dropdown with Off and Basic, plus Verbose on dev builds (or when it's already the
@@ -857,7 +857,7 @@ end
 local function WarnNoCustodian()
   if KS then return end
   Print("|cffff8040Standing Orders: Custodian isn't installed, so no items are protected: Sell All sells everything with a vendor price.|r " ..
-    "Get it (%s) to mark items Junk, Confirm or Locked.", CUSTODIAN_URL)
+    "Get it (%s) to mark items Junk, Locked or Always on me.", CUSTODIAN_URL)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -905,9 +905,9 @@ local function Help()
   print("  /sov demo - a two-minute tour of every feature (next, back, off, list, or a step's name). It never sells.")
   print("  /sov whatsnew - what's new in this version, with a button for the tour")
   if KS then
-    print("  Item levels (Junk, Confirm, Locked) are set with Standing Orders: Custodian: Alt+Click items in your bags, or /soc help.")
+    print("  Item levels (Junk, Locked, Always on me) are set with Standing Orders: Custodian: Alt+Click items in your bags, or /soc help.")
   else
-    print("  Without Standing Orders: Custodian, Junk means gray items. Install it (" .. CUSTODIAN_URL .. ") to mark items Junk, Confirm or Locked.")
+    print("  Without Standing Orders: Custodian, Junk means gray items. Install it (" .. CUSTODIAN_URL .. ") to mark items Junk, Locked or Always on me.")
   end
 end
 
