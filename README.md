@@ -1,6 +1,6 @@
 # Standing Orders: Vendor
 
-<img src="docs/logo.png" alt="Standing Orders: Vendor logo: a coin pouch tipping gold coins and a gray junk item" width="160" align="right">
+<img src="docs/logo.png" alt="Standing Orders: Vendor logo: one hand trades a cracked clay pot for a gleaming gold coin" width="160" align="right">
 
 Sell junk, everything up to a quality you pick, or your whole bag with one click at any vendor in **WoW Forever**. It skips anything you protect with Standing Orders: Custodian, and can sell your junk by itself as soon as you open a vendor.
 
