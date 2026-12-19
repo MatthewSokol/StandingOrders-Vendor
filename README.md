@@ -104,7 +104,7 @@ Vendor works on its own, but then nothing is protected: it warns you at login, S
 - **White crafting materials** (cloth, herbs, ore...) are kept when selling up to a quality, unless you include them in the settings.
 - **Settings page** (`/sov config`): what to do when a vendor opens (nothing, Sell Junk, Sell up to a quality, or Sell All; Sell Junk by default), auto-marking new low-quality items as Junk (off by default), and chat logging.
 - **Mark Junk now:** a button in the settings and `/sov mark` mark unmarked items at your auto-mark quality or lower as Junk right away, even with the automatic marking off.
-- **Works with Standing Orders: Custodian** for item protection: every button skips Confirm, Locked and Always on me items, and Junk means items marked Junk there. Choose whether new marks apply to all characters or just one.
+- **Works with Standing Orders: Custodian** for item protection: every button skips Locked and Always on me items, and Junk means items marked Junk there. Set Custodian's Default marking from Vendor's settings too.
 - **Runs without Custodian** too: it warns at login that nothing is protected, and Junk means gray items.
 - **VendorFlip:** Sell All and Up to skip items VendorFlip is holding.
 - **Chat logging:** Off, Basic or Verbose, in the settings dropdown or with `/sov log`. Off by default: sales, warnings and replies to your commands always show; Basic adds what it does by itself, such as auto-marking Junk. `/sov debug` switches Verbose on and off.
