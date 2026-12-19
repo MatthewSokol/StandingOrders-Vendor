@@ -16,6 +16,15 @@ gets its own version, and a release publishes one of them.
 - **No more Confirm in the text:** tooltips, help, the demo and the description no longer list Confirm, which Custodian doesn't offer yet.
 - **Default marking:** the settings page now has Custodian's Default marking dropdown (Account wide, Per character, Per copy) in place of two checkboxes that only knew the first two.
 
+### Known issues
+
+Shipped as a Release on request before these were played in game; they're queued for testing:
+
+- The full demo tour (all 8 steps) hasn't been stepped through in game yet.
+- The What's new popup after updating from 1.0.0 hasn't been seen in game yet.
+- Talking to a vendor during the demo (it should end the demo) hasn't been tried in game yet.
+- The Default marking dropdown hasn't been tried in game with Custodian yet.
+
 ## [1.0.0] - 2026-12-12
 
 ### Changed
