@@ -6,6 +6,8 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
 ### Added
 
 - **Demo tour:** `/sov demo` walks you through every feature in two minutes, in the real buttons and settings, with Back, Next and End tour. It never sells or marks anything, keeps none of your changes, and ends when you open a vendor.
