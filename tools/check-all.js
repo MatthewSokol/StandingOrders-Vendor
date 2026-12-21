@@ -66,7 +66,7 @@ if (staticOnly) {
   fail("Smoke tests", "run (cd tools && npm install) first");
 } else {
   const r = spawnSync(process.execPath, [path.join(__dirname, "harness.js"),
-    path.join(__dirname, "smoke.lua"), path.join(__dirname, "smoke-custodian.lua"), path.join(__dirname, "smoke-demo.lua"), path.join(__dirname, "smoke-whatsnew.lua")], { encoding: "utf8" });
+    path.join(__dirname, "smoke.lua"), path.join(__dirname, "smoke-custodian.lua"), path.join(__dirname, "smoke-demo.lua"), path.join(__dirname, "smoke-whatsnew.lua"), path.join(__dirname, "smoke-laglens.lua")], { encoding: "utf8" });
   const summary = (r.stdout.match(/(\d+ checks, \d+ failure\(s\))\s*$/) || [])[1] || "no summary";
   if (r.status === 0) pass("Smoke tests", summary);
   else {
