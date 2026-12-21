@@ -219,7 +219,7 @@ Needs Custodian with per-copy marks (MatthewSokol/StandingOrders-Custodian#56, C
 
 - [ ] 2.2.68.1 With LagLens on, `/reload` shows no Lua errors; sell Junk at a vendor, then `/laglens api`: Vendor is listed with its bagSlots and sell counts, and selling, queued, lastSold and the scan times [beta] [P1]
 - [ ] 2.2.68.2 Without LagLens (disabled), Vendor loads and sells as before, with no Lua errors [beta] [P1]
-- [ ] 2.2.68.3 After a few days of play, LagLens's saved data shows no snapshot whose cpu.top lists Vendor, no watch snapshot triggered by Vendor, and no high ownMaxMs in watchLog[StandingOrders_Vendor] [release] [P2]
+- [ ] 2.2.68.3 After a few days of play, LagLens's saved data shows no snapshot whose cpu.top lists Vendor, no watch snapshot triggered by Vendor, and no slowFrames and no high maxMs in watchLog[StandingOrders_Vendor] [release] [P2]
 
 </details>
 

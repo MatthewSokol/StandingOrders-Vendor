@@ -146,24 +146,40 @@ SA.DemoBlocked = DemoBlocked
 -- words; no item, player or chat text is ever sent.
 local LL = rawget(_G, "LagLens")
 local Clock = rawget(_G, "GetTimePreciseSec")
-local lag = { scanMs = 0, worstScanMs = 0, worstAt = 0, queued = 0, lastSold = 0, selling = false }
+local lag = { scanMs = 0, queued = 0, lastSold = 0, selling = false }
+-- The worst scan in two 30-second slots (this one and the one before), so the worst covers the last 30 to
+-- 60 seconds, ages out with no new scan, and costs no table per scan.
+local slot = { cur = -1, curMs = 0, curAt = 0, prev = -1, prevMs = 0, prevAt = 0 }
 local function LagCount(key, n) if LL and LL.Count then LL.Count(ADDON, key, n) end end
 local function LagMark(text) if LL and LL.Mark then LL.Mark(ADDON, text) end end
--- A bag scan's time in ms, kept as the latest and the worst in the last 60 seconds.
+-- A bag scan's time in ms: the latest, and the slot's worst (see slot above).
 local function LagScan(started, slots)
   LagCount("bagSlots", slots)
   if not (Clock and started) then return end
   local now = Clock()
   local ms = (now - started) * 1000
   lag.scanMs = ms
-  if ms >= lag.worstScanMs or now - lag.worstAt > 60 then lag.worstScanMs, lag.worstAt = ms, now end
+  local b = math.floor(now / 30)
+  if b ~= slot.cur then
+    if slot.cur == b - 1 then slot.prev, slot.prevMs, slot.prevAt = slot.cur, slot.curMs, slot.curAt
+    else slot.prev, slot.prevMs, slot.prevAt = -1, 0, 0 end
+    slot.cur, slot.curMs, slot.curAt = b, 0, 0
+  end
+  if ms >= slot.curMs then slot.curMs, slot.curAt = ms, now end
 end
 if LL and LL.Provide then
   LL.Provide(ADDON, function()
-    local age = (Clock and lag.worstAt > 0) and math.floor(Clock() - lag.worstAt) or -1
+    -- Read only: the worst of the slots still inside the window (0 and age -1 when none are).
+    local worst, at = 0, nil
+    if Clock then
+      local b = math.floor(Clock() / 30)
+      if slot.cur == b or slot.cur == b - 1 then worst, at = slot.curMs, slot.curAt end
+      if slot.prev == b - 1 and slot.prevMs > worst then worst, at = slot.prevMs, slot.prevAt end
+    end
+    local age = at and math.floor(Clock() - at) or -1
     return {
       selling = lag.selling, queued = lag.queued, lastSold = lag.lastSold,
-      scanMs = math.floor(lag.scanMs * 100) / 100, worstScanMs60 = math.floor(lag.worstScanMs * 100) / 100,
+      scanMs = math.floor(lag.scanMs * 100) / 100, worstScanMs = math.floor(worst * 100) / 100,
       worstScanAge = age, autopilot = db and db.autopilot or "?", autoMark = db and db.autoMark or false,
       custodian = KS ~= nil, demo = SA.demo or false,
     }
