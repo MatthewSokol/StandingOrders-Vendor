@@ -6,6 +6,10 @@ gets its own version, and a release publishes one of them.
 
 ## [Unreleased]
 
+### Added
+
+- **Works with LagLens:** with LagLens installed, its lag snapshots show what Vendor was doing: bag scans, items sold, sale runs, and how long its scans took. Nothing changes without LagLens.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added

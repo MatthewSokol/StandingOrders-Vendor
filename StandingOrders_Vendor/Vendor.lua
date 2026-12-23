@@ -141,6 +141,51 @@ local function DemoBlocked(quiet, saleLabel)
 end
 SA.DemoBlocked = DemoBlocked
 
+-- LagLens (optional, API.md): Vendor's work and state in its lag snapshots, so a hitch at a vendor can be
+-- told apart from other addons. Every call is guarded: nothing happens without LagLens. Keys are constant
+-- words; no item, player or chat text is ever sent.
+local LL = rawget(_G, "LagLens")
+local Clock = rawget(_G, "GetTimePreciseSec")
+local lag = { scanMs = 0, queued = 0, lastSold = 0, selling = false }
+-- The worst scan in two 30-second slots (this one and the one before), so the worst covers the last 30 to
+-- 60 seconds, ages out with no new scan, and costs no table per scan.
+local slot = { cur = -1, curMs = 0, curAt = 0, prev = -1, prevMs = 0, prevAt = 0 }
+local function LagCount(key, n) if LL and LL.Count then LL.Count(ADDON, key, n) end end
+local function LagMark(text) if LL and LL.Mark then LL.Mark(ADDON, text) end end
+-- A bag scan's time in ms: the latest, and the slot's worst (see slot above).
+local function LagScan(started, slots)
+  LagCount("bagSlots", slots)
+  if not (Clock and started) then return end
+  local now = Clock()
+  local ms = (now - started) * 1000
+  lag.scanMs = ms
+  local b = math.floor(now / 30)
+  if b ~= slot.cur then
+    if slot.cur == b - 1 then slot.prev, slot.prevMs, slot.prevAt = slot.cur, slot.curMs, slot.curAt
+    else slot.prev, slot.prevMs, slot.prevAt = -1, 0, 0 end
+    slot.cur, slot.curMs, slot.curAt = b, 0, 0
+  end
+  if ms >= slot.curMs then slot.curMs, slot.curAt = ms, now end
+end
+if LL and LL.Provide then
+  LL.Provide(ADDON, function()
+    -- Read only: the worst of the slots still inside the window (0 and age -1 when none are).
+    local worst, at = 0, nil
+    if Clock then
+      local b = math.floor(Clock() / 30)
+      if slot.cur == b or slot.cur == b - 1 then worst, at = slot.curMs, slot.curAt end
+      if slot.prev == b - 1 and slot.prevMs > worst then worst, at = slot.prevMs, slot.prevAt end
+    end
+    local age = at and math.floor(Clock() - at) or -1
+    return {
+      selling = lag.selling, queued = lag.queued, lastSold = lag.lastSold,
+      scanMs = math.floor(lag.scanMs * 100) / 100, worstScanMs = math.floor(worst * 100) / 100,
+      worstScanAge = age, autopilot = db and db.autopilot or "?", autoMark = db and db.autoMark or false,
+      custodian = KS ~= nil, demo = SA.demo or false,
+    }
+  end)
+end
+
 local function Money(copper)
   if copper < 0 then return "-" .. Money(-copper) end
   if GetCoinTextureString then return GetCoinTextureString(copper) end
@@ -265,8 +310,10 @@ end
 -- their own) or "protected" (Disenchant, Mail, Locked or Always on me on their own).
 local function Collect(filter)
   local list, pending, kept = {}, 0, { normal = 0, protected = 0 }
+  local started, slots = Clock and Clock(), 0
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
+      slots = slots + 1
       local info = C.GetContainerItemInfo(bag, slot)
       if info and info.itemID and not info.hasNoValue then
         local allowed, copyLevel = Allowed(filter, info, bag, slot)
@@ -282,6 +329,7 @@ local function Collect(filter)
       end
     end
   end
+  LagScan(started, slots)
   return list, pending, kept
 end
 
@@ -315,11 +363,15 @@ local function StartSelling(filter, label, quiet, onDone, step)
   local startMoney, startCount = GetMoney(), #queue
   local Step, Verify
   Debug("%s: %d stacks queued", label, startCount)
+  lag.selling, lag.queued = true, startCount
+  LagMark("sell started")
 
   local function Finish()
     if id ~= run then return end
     local left = #(Collect(filter))
     local sold, gained = math.max(0, startCount - left), GetMoney() - startMoney
+    lag.selling, lag.queued, lag.lastSold = false, 0, sold
+    LagMark("sell done")
     Print("%s: sold %d of %d stacks for %s.", label, sold, startCount, Money(gained))
     if left > 0 and merchantOpen then Print("%d left (the vendor was busy). Click again to sell the rest.", left) end
     Journal(step, left == 0, ("sold %d of %d"):format(sold, startCount))
@@ -336,8 +388,10 @@ local function StartSelling(filter, label, quiet, onDone, step)
       -- Bags can change mid-run: only sell a slot that still holds the same, still-allowed item.
       if info and info.itemID == item.id and not info.isLocked and Allowed(filter, info, item.bag, item.slot) then
         C.UseContainerItem(item.bag, item.slot)
+        LagCount("sell", 1)
       end
     end
+    lag.queued = #queue
     if #queue > 0 then C_Timer.After(DELAY, Step) else C_Timer.After(SETTLE, Verify) end
   end
 
@@ -370,7 +424,7 @@ local function RunAutopilot()
   if SA.demo then return end -- paused for the demo (a vendor opening ends it anyway)
   local mode = db.autopilot
   Debug("Vendor opened, autopilot: %s", tostring(mode))
-  if mode ~= "off" then Journal("acc-autopilot-" .. tostring(mode), true) end
+  if mode ~= "off" then Journal("acc-autopilot-" .. tostring(mode), true); LagMark("autopilot") end
   if mode == "junk" then SA:SellJunk(true)
   elseif mode == "quality" then SA:SellUpTo(db.quality, true)
   elseif mode == "all" then SA:SellAll(nil, true) end
@@ -389,8 +443,10 @@ local function CustodianAutoMarks() return KS and KS.AUTO_MARKS end
 local function AutoMark(manual)
   if SA.demo or not KS or CustodianAutoMarks() or not (manual or db.autoMark) then return 0 end
   local marked = {}
+  local started, slots = Clock and Clock(), 0
   for bag = 0, NUM_BAGS do
     for slot = 1, C.GetContainerNumSlots(bag) do
+      slots = slots + 1
       local info = C.GetContainerItemInfo(bag, slot)
       local id = info and info.itemID
       if id and not info.hasNoValue and info.quality and info.quality <= db.autoMarkQuality
@@ -404,6 +460,8 @@ local function AutoMark(manual)
       end
     end
   end
+  LagScan(started, slots)
+  LagCount("autoMarked", #marked)
   Debug("Auto-mark: %d items marked Junk", #marked)
   if #marked > 0 then
     local shown = table.concat(marked, ", ", 1, math.min(#marked, 5))

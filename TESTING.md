@@ -27,7 +27,7 @@ The gate needs zero open problems.
 
 ```
 Build under test: d913737 (candidate 0.1.1), stamped 2026-11-30        Open problems: 0
-Waiting since the last release (none yet): 18 changes, 67 rows
+Waiting since the last release (none yet): 19 changes, 70 rows
 ```
 
 `wow-env` below means `node ~/.claude/skills/wow-mod-dev/scripts/wow-env.js`. The game must be fully closed for every wow-env command.
@@ -212,6 +212,14 @@ Needs Custodian with per-copy marks (MatthewSokol/StandingOrders-Custodian#56, C
 - [ ] 2.2.62.3 Start `/sov demo`, then talk to a vendor: chat says the demo ended, and the autopilot then works as usual [backlog] [P2]
 - [ ] 2.2.62.4 During `/sov demo`, clicking Junk on the stand-in window prints "Junk: sold 6 of 6 stacks for 1g 20s" with DEMO (nothing was sold), and with `/sov demo shots` on the same line has no DEMO marker [backlog] [P3]
 - [ ] 2.2.62.5 With Custodian installed, Vendor's settings (and the hub's Vendor tab) show a Default marking dropdown with Account wide, Per character and Per copy; picking one changes Custodian's Default marking too, and no "New marks apply to" checkboxes are left [backlog] [P2]
+
+</details>
+
+<details open><summary><strong>2.2.68 LagLens reports (#68)</strong> · 0 / 3</summary>
+
+- [ ] 2.2.68.1 With LagLens on, `/reload` shows no Lua errors; sell Junk at a vendor, then `/laglens api`: Vendor is listed with its bagSlots and sell counts, and selling, queued, lastSold and the scan times [beta] [P1]
+- [ ] 2.2.68.2 Without LagLens (disabled), Vendor loads and sells as before, with no Lua errors [beta] [P1]
+- [ ] 2.2.68.3 After a few days of play, LagLens's saved data shows no snapshot whose cpu.top lists Vendor, no watch snapshot triggered by Vendor, and no slowFrames and no high maxMs in watchLog[StandingOrders_Vendor] [release] [P2]
 
 </details>
 
