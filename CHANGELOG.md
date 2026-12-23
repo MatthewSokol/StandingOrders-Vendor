@@ -20,10 +20,8 @@ gets its own version, and a release publishes one of them.
 
 ### Known issues
 
-Shipped as a Release on request before these were played in game; they're queued for testing:
+Shipped as a Release on request before these were played in game; they're queued for testing (the demo tour and the What's new popup have since passed):
 
-- The full demo tour (all 8 steps) hasn't been stepped through in game yet.
-- The What's new popup after updating from 1.0.0 hasn't been seen in game yet.
 - Talking to a vendor during the demo (it should end the demo) hasn't been tried in game yet.
 - The Default marking dropdown hasn't been tried in game with Custodian yet.
 
