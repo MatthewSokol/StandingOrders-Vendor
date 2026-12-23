@@ -205,10 +205,10 @@ Needs Custodian with per-copy marks (MatthewSokol/StandingOrders-Custodian#56, C
 
 </details>
 
-<details open><summary><strong>2.2.62 Demo tour and What's new (#62, #63, #64, #65)</strong> · 0 / 5</summary>
+<details open><summary><strong>2.2.62 Demo tour and What's new (#62, #63, #64, #65)</strong> · 2 / 5</summary>
 
-- [ ] 2.2.62.1 `/sov demo`: step through the whole tour with Next (8 steps). Each step's window (Demo Merchant, or the settings page) and the tour panel beside it say DEMO; the text shows in the panel and in chat. Clicking Sell All, Up to and Junk in the Demo Merchant window, and `/sov junk`, say "Not in demo mode" and sell nothing. Finish (or End tour) brings back your own settings and the buttons sit under the vendor window again [backlog] [P2]
-- [ ] 2.2.62.2 After installing this build over 1.0.0, the What's new popup shows once a few seconds after login, listing 1.1.0's two lines; Take the tour starts the tour; after a `/reload` it doesn't show again (`acc-whatsnew`) `auto validated` [backlog] [P2]
+- [x] 2.2.62.1 `/sov demo`: step through the whole tour with Next (8 steps). Each step's window (Demo Merchant, or the settings page) and the tour panel beside it say DEMO; the text shows in the panel and in chat. Clicking Sell All, Up to and Junk in the Demo Merchant window, and `/sov junk`, say "Not in demo mode" and sell nothing. Finish (or End tour) brings back your own settings and the buttons sit under the vendor window again [backlog] [P2]
+- [x] 2.2.62.2 After installing this build over 1.0.0, the What's new popup shows once a few seconds after login, listing 1.1.0's two lines; Take the tour starts the tour; after a `/reload` it doesn't show again (`acc-whatsnew`) `auto validated` [backlog] [P2]
 - [ ] 2.2.62.3 Start `/sov demo`, then talk to a vendor: chat says the demo ended, and the autopilot then works as usual [backlog] [P2]
 - [ ] 2.2.62.4 During `/sov demo`, clicking Junk on the stand-in window prints "Junk: sold 6 of 6 stacks for 1g 20s" with DEMO (nothing was sold), and with `/sov demo shots` on the same line has no DEMO marker [backlog] [P3]
 - [ ] 2.2.62.5 With Custodian installed, Vendor's settings (and the hub's Vendor tab) show a Default marking dropdown with Account wide, Per character and Per copy; picking one changes Custodian's Default marking too, and no "New marks apply to" checkboxes are left [backlog] [P2]
